@@ -41,6 +41,8 @@ def test_redact_removes_digits():
     ("haan wahi hai", "confirm", "yes"),
     ("हाँ जी", "consent", "yes"),
     ("होय", "consent", "yes"),
+    ("हाँ।", "consent", "yes"),
+    ("नहीं।", "confirm", "no"),
     ("nahi", "confirm", "no"),
     ("नहीं, आखिरी 7 है", "transaction_ids", "correction"),
     ("mujhe officer se baat karni hai", None, "ask_human"),

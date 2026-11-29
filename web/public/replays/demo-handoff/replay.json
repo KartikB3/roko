@@ -1,0 +1,193 @@
+{
+ "call_id": "demo-handoff",
+ "kind": "scripted",
+ "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
+ "title": "Threat: handed to an officer at once",
+ "summary": "Extortion is mentioned; Roko hands over immediately with the summary, so the caller repeats nothing.",
+ "channel": "replay",
+ "language": "hi-IN",
+ "duration": 21.0,
+ "metrics": {
+  "time_to_answer": 0.8
+ },
+ "events": [
+  {
+   "type": "call_started",
+   "t": 0.0,
+   "seq": 0,
+   "channel": "replay",
+   "language": "hi",
+   "started_at": "2026-11-30T18:41:00+05:30",
+   "stt": "scripted",
+   "tts": "browser",
+   "nlu": "rules",
+   "msisdn": "+91•••••5566"
+  },
+  {
+   "type": "state",
+   "t": 0.8,
+   "seq": 1,
+   "state": "GREET"
+  },
+  {
+   "type": "metric",
+   "t": 0.8,
+   "seq": 2,
+   "time_to_answer": 0.8
+  },
+  {
+   "type": "say",
+   "t": 0.8,
+   "seq": 3,
+   "who": "roko",
+   "key": "GREET",
+   "text": "नमस्ते, मैं रोको हूँ, 1930 साइबर हेल्पलाइन से। किसी भी भाषा में बताइए, क्या हुआ?",
+   "gloss": "Hello, I'm Roko from the 1930 cyber helpline. Tell me in any language what happened.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "state",
+   "t": 7.45,
+   "seq": 4,
+   "state": "STORY"
+  },
+  {
+   "type": "caption",
+   "t": 13.97,
+   "seq": 5,
+   "who": "caller",
+   "text": "Unhone 30,000 le liye aur ab dhamki de rahe hain ki video viral kar denge.",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "gloss",
+   "t": 13.97,
+   "seq": 6,
+   "of": 5,
+   "text": "They took ₹30,000 and are now threatening to make a video viral."
+  },
+  {
+   "type": "latency",
+   "t": 15.07,
+   "seq": 7,
+   "stt_ms": null,
+   "nlu_ms": 2,
+   "nlu": "rules",
+   "stt": "scripted"
+  },
+  {
+   "type": "flag",
+   "t": 15.07,
+   "seq": 8,
+   "kind": "handoff",
+   "reason": "threat_or_extortion"
+  },
+  {
+   "type": "decision",
+   "t": 15.07,
+   "seq": 9,
+   "text": "Handing over to an officer (threat or extortion) with the full summary"
+  },
+  {
+   "type": "state",
+   "t": 15.07,
+   "seq": 10,
+   "state": "HANDOFF",
+   "reason": "threat_or_extortion"
+  },
+  {
+   "type": "say",
+   "t": 15.07,
+   "seq": 11,
+   "who": "roko",
+   "key": "HANDOFF",
+   "text": "मैं आपको अभी ऑफ़िसर से जोड़ रहा हूँ, आपको दोबारा कुछ नहीं बताना पड़ेगा।",
+   "gloss": "I'm connecting you to an officer now; you won't have to repeat anything.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "handoff",
+   "t": 21.0,
+   "seq": 12,
+   "reason": "threat_or_extortion",
+   "summary_en": "Details incomplete. handoff: threat or extortion."
+  },
+  {
+   "type": "state",
+   "t": 21.0,
+   "seq": 13,
+   "state": "END",
+   "reason": "handoff"
+  },
+  {
+   "type": "call_ended",
+   "t": 21.0,
+   "seq": 14,
+   "reason": "handoff",
+   "complaint": {
+    "call_id": "demo-handoff",
+    "channel": "replay",
+    "language": "hi",
+    "caller_msisdn": "+919844455566",
+    "fraud_type": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "amount_inr": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "fraud_time": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "bank": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "transaction_ids": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "scammer_upi_id": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "scammer_phone": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "account_last4": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "callback_number": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "matched_txns": [],
+    "ongoing_contact": null,
+    "consent_at": null,
+    "story_original": "",
+    "summary_en": "Details incomplete. handoff: threat or extortion.",
+    "handoff_reason": "threat_or_extortion",
+    "ack_no": null
+   }
+  }
+ ]
+}

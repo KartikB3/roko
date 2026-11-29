@@ -16,7 +16,7 @@ DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
 def norm(text: str) -> str:
     """Lower-case, ASCII digits, Devanagari spelling variants folded together."""
-    s = (text or "").translate(DEV_DIGITS).replace(NUKTA, "").replace("ँ", "ं")
+    s = (text or "").translate(DEV_DIGITS).replace(NUKTA, "").replace("ँ", "ं").replace("।", " ").replace("॥", " ")
     return s.lower()
 
 

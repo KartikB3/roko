@@ -1,0 +1,649 @@
+{
+ "call_id": "demo-correction",
+ "kind": "scripted",
+ "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
+ "title": "No bank match: UTR read back and one digit corrected",
+ "summary": "The bank has no match yet, so Roko reads the UTR back in groups; the caller fixes only the last digit.",
+ "channel": "replay",
+ "language": "hi-IN",
+ "duration": 85.5,
+ "metrics": {
+  "time_to_answer": 0.8,
+  "time_to_file": 69.3
+ },
+ "events": [
+  {
+   "type": "call_started",
+   "t": 0.0,
+   "seq": 0,
+   "channel": "replay",
+   "language": "hi",
+   "started_at": "2026-11-30T18:41:00+05:30",
+   "stt": "scripted",
+   "tts": "browser",
+   "nlu": "rules",
+   "msisdn": "+91•••••0099"
+  },
+  {
+   "type": "state",
+   "t": 0.8,
+   "seq": 1,
+   "state": "GREET"
+  },
+  {
+   "type": "metric",
+   "t": 0.8,
+   "seq": 2,
+   "time_to_answer": 0.8
+  },
+  {
+   "type": "say",
+   "t": 0.8,
+   "seq": 3,
+   "who": "roko",
+   "key": "GREET",
+   "text": "नमस्ते, मैं रोको हूँ, 1930 साइबर हेल्पलाइन से। किसी भी भाषा में बताइए, क्या हुआ?",
+   "gloss": "Hello, I'm Roko from the 1930 cyber helpline. Tell me in any language what happened.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "state",
+   "t": 7.45,
+   "seq": 4,
+   "state": "STORY"
+  },
+  {
+   "type": "caption",
+   "t": 12.21,
+   "seq": 5,
+   "who": "caller",
+   "text": "मेरे Kotak खाते से 12,000 रुपये कट गए, दस मिनट पहले।",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "gloss",
+   "t": 12.21,
+   "seq": 6,
+   "of": 5,
+   "text": "₹12,000 was taken from my Kotak account ten minutes ago."
+  },
+  {
+   "type": "latency",
+   "t": 13.31,
+   "seq": 7,
+   "stt_ms": null,
+   "nlu_ms": 2,
+   "nlu": "rules",
+   "stt": "scripted"
+  },
+  {
+   "type": "field",
+   "t": 13.31,
+   "seq": 8,
+   "field": "amount_inr",
+   "value": 12000,
+   "status": "heard",
+   "display": "₹12,000",
+   "attempts": 0
+  },
+  {
+   "type": "field",
+   "t": 13.31,
+   "seq": 9,
+   "field": "fraud_time",
+   "value": "2026-11-30T18:31+05:30",
+   "status": "heard",
+   "display": "18:31 (10 min ago)",
+   "attempts": 0
+  },
+  {
+   "type": "field",
+   "t": 13.31,
+   "seq": 10,
+   "field": "bank",
+   "value": "KOTAK",
+   "status": "heard",
+   "display": "Kotak Bank",
+   "attempts": 0
+  },
+  {
+   "type": "decision",
+   "t": 13.31,
+   "seq": 11,
+   "text": "Heard amount ₹12,000, time 18:31 (10 min ago), bank Kotak Bank (via rules)"
+  },
+  {
+   "type": "say",
+   "t": 13.31,
+   "seq": 12,
+   "who": "roko",
+   "key": "REASSURE",
+   "text": "आपने सही समय पर कॉल किया है। हम मिलकर पैसे रोकने की कोशिश करेंगे।",
+   "gloss": "You called at the right time. Let's try to stop the money together.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "state",
+   "t": 18.76,
+   "seq": 13,
+   "state": "SAFETY"
+  },
+  {
+   "type": "say",
+   "t": 18.76,
+   "seq": 14,
+   "who": "roko",
+   "key": "SAFETY_Q",
+   "text": "क्या कोई अभी भी आपसे OTP या पैसे माँग रहा है?",
+   "gloss": "Is anyone still asking you for an OTP or money?",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "caption",
+   "t": 23.81,
+   "seq": 15,
+   "who": "caller",
+   "text": "नहीं।",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "gloss",
+   "t": 23.81,
+   "seq": 16,
+   "of": 15,
+   "text": "No."
+  },
+  {
+   "type": "latency",
+   "t": 24.91,
+   "seq": 17,
+   "stt_ms": null,
+   "nlu_ms": 2,
+   "nlu": "rules",
+   "stt": "scripted"
+  },
+  {
+   "type": "say",
+   "t": 24.91,
+   "seq": 18,
+   "who": "roko",
+   "key": "LOOKUP",
+   "text": "एक सेकंड, आपके बैंक में देख रहा हूँ।",
+   "gloss": "One second, I'm checking with your bank.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "decision",
+   "t": 28.04,
+   "seq": 19,
+   "text": "Amount, time and bank known: asking the bank to find the debit (registered mobile + amount + time)"
+  },
+  {
+   "type": "match",
+   "t": 28.04,
+   "seq": 20,
+   "status": "searching",
+   "query": {
+    "bank": "KOTAK",
+    "msisdn": "+919800000099",
+    "amount_inr": 12000,
+    "around": "2026-11-30T18:31+05:30"
+   }
+  },
+  {
+   "type": "match",
+   "t": 28.74,
+   "seq": 21,
+   "status": "none"
+  },
+  {
+   "type": "say",
+   "t": 28.74,
+   "seq": 22,
+   "who": "roko",
+   "key": "NO_MATCH",
+   "text": "बैंक में यह ट्रांज़ैक्शन अभी नहीं मिला।",
+   "gloss": "I couldn't find that payment at the bank yet.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "state",
+   "t": 32.11,
+   "seq": 23,
+   "state": "ASK",
+   "expecting": "transaction_ids"
+  },
+  {
+   "type": "say",
+   "t": 32.11,
+   "seq": 24,
+   "who": "roko",
+   "key": "ASK_transaction_ids",
+   "text": "बैंक का SMS देखिए, उसमें 12 अंकों का UTR नंबर है। धीरे-धीरे पढ़िए।",
+   "gloss": "Check your bank's SMS; it has a 12-digit UTR number. Please read it slowly.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "caption",
+   "t": 42.68,
+   "seq": 25,
+   "who": "caller",
+   "text": "चार एक दो सात आठ नौ शून्य तीन दो पांच छह एक",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "gloss",
+   "t": 42.68,
+   "seq": 26,
+   "of": 25,
+   "text": "4 1 2 7 8 9 0 3 2 5 6 1"
+  },
+  {
+   "type": "latency",
+   "t": 43.78,
+   "seq": 27,
+   "stt_ms": null,
+   "nlu_ms": 2,
+   "nlu": "rules",
+   "stt": "scripted"
+  },
+  {
+   "type": "field",
+   "t": 43.78,
+   "seq": 28,
+   "field": "transaction_ids",
+   "value": "412789032561",
+   "status": "heard",
+   "display": "4127 8903 2561",
+   "attempts": 0
+  },
+  {
+   "type": "state",
+   "t": 43.78,
+   "seq": 29,
+   "state": "CONFIRM",
+   "confirming": "transaction_ids"
+  },
+  {
+   "type": "say",
+   "t": 43.78,
+   "seq": 30,
+   "who": "roko",
+   "key": "READBACK_digits",
+   "text": "मैंने सुना 412, 789, 032, 561। सही है?",
+   "gloss": "I heard 412, 789, 032, 561. Is that right?",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "caption",
+   "t": 48.83,
+   "seq": 31,
+   "who": "caller",
+   "text": "नहीं, आखिरी 7 है।",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "gloss",
+   "t": 48.83,
+   "seq": 32,
+   "of": 31,
+   "text": "No, the last one is 7."
+  },
+  {
+   "type": "latency",
+   "t": 49.93,
+   "seq": 33,
+   "stt_ms": null,
+   "nlu_ms": 2,
+   "nlu": "rules",
+   "stt": "scripted"
+  },
+  {
+   "type": "decision",
+   "t": 49.93,
+   "seq": 34,
+   "text": "Correction applied to UTR: last → 7"
+  },
+  {
+   "type": "field",
+   "t": 49.93,
+   "seq": 35,
+   "field": "transaction_ids",
+   "value": "412789032567",
+   "status": "heard",
+   "display": "4127 8903 2567",
+   "attempts": 1
+  },
+  {
+   "type": "state",
+   "t": 49.93,
+   "seq": 36,
+   "state": "CONFIRM",
+   "confirming": "transaction_ids"
+  },
+  {
+   "type": "say",
+   "t": 49.93,
+   "seq": 37,
+   "who": "roko",
+   "key": "READBACK_digits",
+   "text": "मैंने सुना 412, 789, 032, 567। सही है?",
+   "gloss": "I heard 412, 789, 032, 567. Is that right?",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "caption",
+   "t": 54.48,
+   "seq": 38,
+   "who": "caller",
+   "text": "हाँ, सही है।",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "gloss",
+   "t": 54.48,
+   "seq": 39,
+   "of": 38,
+   "text": "Yes, correct."
+  },
+  {
+   "type": "latency",
+   "t": 55.58,
+   "seq": 40,
+   "stt_ms": null,
+   "nlu_ms": 2,
+   "nlu": "rules",
+   "stt": "scripted"
+  },
+  {
+   "type": "field",
+   "t": 55.58,
+   "seq": 41,
+   "field": "transaction_ids",
+   "value": "412789032567",
+   "status": "confirmed",
+   "display": "4127 8903 2567",
+   "attempts": 1
+  },
+  {
+   "type": "decision",
+   "t": 55.58,
+   "seq": 42,
+   "text": "Caller confirmed UTR on read-back"
+  },
+  {
+   "type": "state",
+   "t": 55.58,
+   "seq": 43,
+   "state": "CONSENT"
+  },
+  {
+   "type": "say",
+   "t": 55.58,
+   "seq": 44,
+   "who": "roko",
+   "key": "SUMMARY_CONSENT",
+   "text": "तो, आज शाम 6:31 बजे Kotak खाते से ₹12,000 गए। क्या मैं यह शिकायत अभी दर्ज कर दूँ?",
+   "gloss": "So: ₹12,000 left your Kotak account today at 6:31 pm. Shall I file this complaint now?",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "caption",
+   "t": 63.51,
+   "seq": 45,
+   "who": "caller",
+   "text": "हाँ।",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "gloss",
+   "t": 63.51,
+   "seq": 46,
+   "of": 45,
+   "text": "Yes."
+  },
+  {
+   "type": "latency",
+   "t": 64.61,
+   "seq": 47,
+   "stt_ms": null,
+   "nlu_ms": 2,
+   "nlu": "rules",
+   "stt": "scripted"
+  },
+  {
+   "type": "consent",
+   "t": 64.61,
+   "seq": 48,
+   "at": "2026-11-30T18:42:04+05:30"
+  },
+  {
+   "type": "decision",
+   "t": 64.61,
+   "seq": 49,
+   "text": "Spoken consent recorded: filing the complaint and requesting a hold"
+  },
+  {
+   "type": "field",
+   "t": 64.61,
+   "seq": 50,
+   "field": "amount_inr",
+   "value": 12000,
+   "status": "confirmed",
+   "display": "₹12,000",
+   "attempts": 0
+  },
+  {
+   "type": "field",
+   "t": 64.61,
+   "seq": 51,
+   "field": "fraud_time",
+   "value": "2026-11-30T18:31+05:30",
+   "status": "confirmed",
+   "display": "18:31 (11 min ago)",
+   "attempts": 0
+  },
+  {
+   "type": "field",
+   "t": 64.61,
+   "seq": 52,
+   "field": "bank",
+   "value": "KOTAK",
+   "status": "confirmed",
+   "display": "Kotak Bank",
+   "attempts": 0
+  },
+  {
+   "type": "state",
+   "t": 64.61,
+   "seq": 53,
+   "state": "FILE"
+  },
+  {
+   "type": "say",
+   "t": 64.61,
+   "seq": 54,
+   "who": "roko",
+   "key": "FILING",
+   "text": "दर्ज हो रही है, लाइन पर रहिए।",
+   "gloss": "Filing it now; please stay on the line.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "ticket",
+   "t": 67.18,
+   "seq": 55,
+   "status": "submitting",
+   "summary_en": "₹12,000 debited from Kotak Bank at 18:31 on 30 Nov. UTR 412789032567 (confirmed)."
+  },
+  {
+   "type": "ticket",
+   "t": 69.28,
+   "seq": 56,
+   "status": "lien_requested",
+   "ack_no": "311633845761",
+   "summary_en": "₹12,000 debited from Kotak Bank at 18:31 on 30 Nov. UTR 412789032567 (confirmed).",
+   "banks": [
+    "KOTAK"
+   ]
+  },
+  {
+   "type": "metric",
+   "t": 69.28,
+   "seq": 57,
+   "time_to_file": 69.3
+  },
+  {
+   "type": "sms",
+   "t": 69.28,
+   "seq": 58,
+   "to": "+919800000099",
+   "body": "1930-ROKO: Cyber fraud complaint 3116 3384 5761 filed for Rs 12,000 (Kotak Bank). A hold has been requested with the banks. Roko never calls you; ignore anyone offering to recover money. Call 1930 to add details."
+  },
+  {
+   "type": "state",
+   "t": 69.28,
+   "seq": 59,
+   "state": "ACK"
+  },
+  {
+   "type": "say",
+   "t": 69.28,
+   "seq": 60,
+   "who": "roko",
+   "key": "ACK",
+   "text": "शिकायत दर्ज हो गई। नंबर है 3116 3384 5761। SMS भी भेज दिया।",
+   "gloss": "Your complaint is filed. The number is 3116 3384 5761. I've sent it by SMS too.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "say",
+   "t": 74.25,
+   "seq": 61,
+   "who": "roko",
+   "key": "NEXT_STEPS",
+   "text": "अब बैंक को कॉल करके कार्ड या UPI ब्लॉक करवाइए। पैसे वापस दिलाने वाला कोई कॉल आए तो मत मानिए, रोको कभी कॉल नहीं करता।",
+   "gloss": "Now call your bank and block your card or UPI. Ignore anyone who calls offering to recover money; Roko never calls you.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "say",
+   "t": 83.78,
+   "seq": 62,
+   "who": "roko",
+   "key": "GOODBYE",
+   "text": "ध्यान रखिए। नमस्ते।",
+   "gloss": "Take care. Goodbye.",
+   "lang": "hi",
+   "slow": false,
+   "browser_voice": true
+  },
+  {
+   "type": "state",
+   "t": 85.55,
+   "seq": 63,
+   "state": "END",
+   "reason": "filed"
+  },
+  {
+   "type": "call_ended",
+   "t": 85.55,
+   "seq": 64,
+   "reason": "filed",
+   "complaint": {
+    "call_id": "demo-correction",
+    "channel": "replay",
+    "language": "hi",
+    "caller_msisdn": "+919800000099",
+    "fraud_type": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "amount_inr": {
+     "value": 12000,
+     "status": "confirmed",
+     "attempts": 0
+    },
+    "fraud_time": {
+     "value": "2026-11-30T18:31+05:30",
+     "status": "confirmed",
+     "attempts": 0
+    },
+    "bank": {
+     "value": "KOTAK",
+     "status": "confirmed",
+     "attempts": 0
+    },
+    "transaction_ids": {
+     "value": "412789032567",
+     "status": "confirmed",
+     "attempts": 1
+    },
+    "scammer_upi_id": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "scammer_phone": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "account_last4": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "callback_number": {
+     "value": null,
+     "status": "missing",
+     "attempts": 0
+    },
+    "matched_txns": [],
+    "ongoing_contact": false,
+    "consent_at": "2026-11-30T18:42:04+05:30",
+    "story_original": "मेरे Kotak खाते से 12,000 रुपये कट गए, दस मिनट पहले।",
+    "summary_en": "₹12,000 debited from Kotak Bank at 18:31 on 30 Nov. UTR 412789032567 (confirmed).",
+    "handoff_reason": null,
+    "ack_no": "311633845761"
+   }
+  }
+ ]
+}

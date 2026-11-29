@@ -1,0 +1,102 @@
+{
+ "replays": [
+  {
+   "id": "demo-hinglish",
+   "title": "Hinglish: ₹48,000 UPI fraud, bank-matched and filed",
+   "summary": "Story in one breath, one safety question, one 'haan' on the bank's own record, spoken consent, filed.",
+   "kind": "scripted",
+   "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
+   "language": "hi-IN",
+   "duration": 78.3,
+   "metrics": {
+    "time_to_answer": 0.8,
+    "time_to_file": 62.0
+   },
+   "featured": true
+  },
+  {
+   "id": "demo-english",
+   "title": "English: Roko asks only for what is missing",
+   "summary": "The caller leaves out the time and bank; Roko asks two short questions, then matches and files.",
+   "kind": "scripted",
+   "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
+   "language": "en-IN",
+   "duration": 80.4,
+   "metrics": {
+    "time_to_answer": 0.8,
+    "time_to_file": 64.1
+   },
+   "featured": false
+  },
+  {
+   "id": "demo-marathi",
+   "title": "Marathi: the same call, answered in Marathi",
+   "summary": "The caller speaks Marathi; every reply switches to Marathi.",
+   "kind": "scripted",
+   "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
+   "language": "mr-IN",
+   "duration": 73.2,
+   "metrics": {
+    "time_to_answer": 0.8,
+    "time_to_file": 56.2
+   },
+   "featured": false
+  },
+  {
+   "id": "demo-correction",
+   "title": "No bank match: UTR read back and one digit corrected",
+   "summary": "The bank has no match yet, so Roko reads the UTR back in groups; the caller fixes only the last digit.",
+   "kind": "scripted",
+   "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
+   "language": "hi-IN",
+   "duration": 85.5,
+   "metrics": {
+    "time_to_answer": 0.8,
+    "time_to_file": 69.3
+   },
+   "featured": false
+  },
+  {
+   "id": "demo-noise",
+   "title": "Bus noise: one detail asked again, nothing else repeated",
+   "summary": "The bank name is lost in traffic noise; Roko asks for that one detail only.",
+   "kind": "scripted",
+   "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
+   "language": "hi-IN",
+   "duration": 80.8,
+   "metrics": {
+    "time_to_answer": 0.8,
+    "reasks": 1,
+    "time_to_file": 64.5
+   },
+   "featured": false
+  },
+  {
+   "id": "demo-otp",
+   "title": "OTP stop: Roko interrupts before a code is shared",
+   "summary": "The caller starts reading out an OTP; Roko stops them and keeps it out of every log.",
+   "kind": "scripted",
+   "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
+   "language": "hi-IN",
+   "duration": 83.9,
+   "metrics": {
+    "time_to_answer": 0.8,
+    "time_to_file": 67.7
+   },
+   "featured": false
+  },
+  {
+   "id": "demo-handoff",
+   "title": "Threat: handed to an officer at once",
+   "summary": "Extortion is mentioned; Roko hands over immediately with the summary, so the caller repeats nothing.",
+   "kind": "scripted",
+   "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
+   "language": "hi-IN",
+   "duration": 21.0,
+   "metrics": {
+    "time_to_answer": 0.8
+   },
+   "featured": false
+  }
+ ]
+}

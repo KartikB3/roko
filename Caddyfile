@@ -1,0 +1,11 @@
+# One entry point on :8080. The API owns /api, /ws and /twilio; everything else is the web app.
+:8080 {
+	encode gzip
+	@api path /api/* /ws/* /twilio/* /docs /openapi.json
+	handle @api {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

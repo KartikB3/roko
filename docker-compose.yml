@@ -1,0 +1,45 @@
+# docker compose up  →  http://localhost:8080
+# Works with no .env at all: replays, the console and no-key live calls (browser speech +
+# rule-based understanding). Add keys to .env for Gemini, Claude and Google voices.
+services:
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_VIDEO_URL: ${NEXT_PUBLIC_VIDEO_URL:-}
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GOVMOCK_URL: http://govmock:8100
+      DATA_DIR: /data
+    volumes:
+      - roko-data:/data
+    depends_on:
+      govmock:
+        condition: service_healthy
+
+  govmock:
+    build: ./govmock
+    environment:
+      GOVMOCK_DELAY_S: "2"
+
+volumes:
+  roko-data:

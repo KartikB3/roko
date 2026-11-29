@@ -100,7 +100,7 @@ export function useReplay(id: string | null, source: "static" | "api" = "static"
     const sp = speaker.current;
     if (e.type === "say" || (e.type === "caption" && !e.redacted)) {
       if (e.clip) {
-        sp.stop();
+        // recorded calls are retimed so each clip starts after the previous one ends
         sp.push({ url: clipBase + e.clip, text: e.text, lang: e.lang || e.language || "hi" });
       } else if (voiceRef.current && !e.unclear) {
         sp.stop();

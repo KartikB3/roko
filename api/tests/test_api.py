@@ -93,3 +93,11 @@ def test_caller_number_is_masked_everywhere():
     pub = c.public()
     assert pub["caller_msisdn"] == "+91••••••5678" and pub["callback_number"]["value"] == "+91••••••5678"
     assert mask_msisdn("+919812345678").endswith("5678")
+
+
+def test_replay_retiming_plays_lines_in_sequence():
+    from app.session import retime
+    evs = [{"type": "say", "t": 1.0, "dur": 3.0}, {"type": "say", "t": 1.01, "dur": 2.0},
+           {"type": "state", "t": 1.02}, {"type": "caption", "t": 7.5}, {"type": "say", "t": 8.6, "dur": 1.0}]
+    out = retime(evs)
+    assert [e["t"] for e in out] == [1.0, 4.0, 4.0, 7.5, 8.6]

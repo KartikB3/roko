@@ -82,6 +82,7 @@ export default function Live() {
                 </label>
               ) : null}
               <button className="btn" onClick={() => startText()} disabled={health === null}>Type instead</button>
+              <span className="small muted">Best with headphones, so Roko doesn&apos;t hear itself.</span>
             </div>
           ) : null}
           {call.status === "ended" ? <button className="btn primary" onClick={() => location.reload()}>New call</button> : null}

@@ -41,6 +41,27 @@ def now_ist() -> datetime:
     return datetime.now(IST)
 
 
+def retime(events: list[dict]) -> list[dict]:
+    """Event times as the caller heard them. Lines are emitted back to back but play one
+    after another, so each line starts when the previous one ends, and nothing that came
+    after a line is shown before that line starts."""
+    head = 0.0      # when the audio queued so far finishes
+    floor = 0.0     # no event may move before this
+    out = []
+    for e in events:
+        e = dict(e)
+        t = max(e["t"], floor)
+        if e["type"] == "say":
+            t = max(t, head)
+            head = t + float(e.get("dur") or 0)
+        elif e["type"] in ("caption", "barge_in"):
+            head = min(head, t) if e["type"] == "barge_in" else head
+        e["t"] = round(t, 2)
+        floor = t
+        out.append(e)
+    return out
+
+
 class CallSession:
     def __init__(self, *, call_id: str, channel: str, language: str = "hi", msisdn: Optional[str] = None,
                  visitor: Optional[str] = None, stt_mode: str = "server", tts_mode: str = "server",
@@ -208,6 +229,9 @@ class CallSession:
                     clip = self.save_clip(f"{self.seq:03d}-roko.wav", wav_bytes(ulaw_to_pcm16(audio), 8000))
         if clip:
             payload["clip"] = clip
+        if audio:
+            # MP3 from Google TTS is 32 kbps; phone audio is 8,000 mu-law bytes a second
+            payload["dur"] = round(len(audio) * 8 / 32000 if fmt == "mp3" else len(audio) / 8000, 2)
         payload["speech"] = speech
         if audio is None:
             payload["browser_voice"] = True
@@ -331,14 +355,15 @@ class CallSession:
 
     def replay(self) -> dict:
         when = self.started_at.strftime("%d %b %Y, %H:%M IST")
+        events = retime([{k: v for k, v in e.items() if k != "call_id"} for e in self.events])
         return {
             "call_id": self.call_id,
             "kind": "recorded",
             "label": f"Replay of a real call, recorded {when}",
             "channel": self.channel,
             "language": T.LANG_BCP47.get(self.complaint.language, "hi-IN"),
-            "duration": self.events[-1]["t"] if self.events else 0,
-            "events": [{k: v for k, v in e.items() if k != "call_id"} for e in self.events],
+            "duration": round(max((e["t"] + e.get("dur", 0) for e in events), default=0), 2),
+            "events": events,
         }
 
     def snapshot(self) -> dict:

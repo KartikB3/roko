@@ -26,6 +26,7 @@ export function useLiveCall() {
   const started = useRef<number>(0);
   const stateRef = useRef<CallState>(state);
   const recLang = useRef("hi-IN");
+  const sttRef = useRef<"server" | "browser" | "text">("text");
 
   const send = (obj: unknown) => {
     if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify(obj));
@@ -56,7 +57,7 @@ export function useLiveCall() {
     const s = reduce(stateRef.current, e);
     stateRef.current = s;
     setState(s);
-    if (e.type === "language" && rec.current && stt === "browser") {
+    if (e.type === "language" && rec.current && sttRef.current === "browser") {
       recLang.current = bcp47(e.language);
     }
     if (e.type === "say") {
@@ -66,7 +67,7 @@ export function useLiveCall() {
       setStatus("ended");
       setTimeout(() => { cleanup(); ws.current?.close(); }, 9000);
     }
-  }, [cleanup, stt]);
+  }, [cleanup]);
 
   const start = useCallback(async (opts: { mode: "voice" | "text"; language?: string }) => {
     setMessage(null);
@@ -94,6 +95,7 @@ export function useLiveCall() {
       return;
     }
     setStt(body.stt);
+    sttRef.current = body.stt;
     const sp = new Speaker();
     speaker.current = sp;
     sp.onStart = () => { rec.current?.stop(); setListening(false); };

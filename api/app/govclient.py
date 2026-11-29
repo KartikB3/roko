@@ -7,7 +7,9 @@ contract is identical either way. If the HTTP service is down, calls fall back i
 from __future__ import annotations
 
 import logging
+import sys
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Optional
 
 import httpx
@@ -18,7 +20,11 @@ log = logging.getLogger("roko.gov")
 
 
 def _inprocess() -> httpx.AsyncClient:
-    from govmock.app import app as gov_app
+    try:
+        from govmock.app import app as gov_app
+    except ModuleNotFoundError:   # running from api/ in a checkout: govmock/ sits next to it
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+        from govmock.app import app as gov_app
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=gov_app), base_url="http://govmock.local", timeout=15)
 
 

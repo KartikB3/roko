@@ -859,4 +859,5 @@ class CallFlow:
             notes.append("scammer was still in contact")
         if c.handoff_reason:
             notes.append(f"handoff: {c.handoff_reason.replace('_', ' ')}")
-        return line + (". " + "; ".join(notes) + "." if notes else ".")
+        tail = "; ".join(notes)
+        return line + (". " + tail[:1].upper() + tail[1:] + "." if notes else ".")

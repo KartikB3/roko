@@ -67,6 +67,7 @@ class CallSession:
         self.fired: set[int] = set()
         self.lock = asyncio.Lock()
         self.closed = False
+        self.answered = False
         self.dir = settings.data_dir / "calls" / call_id
         self.events: list[dict] = []
         self.complaint = Complaint(call_id=call_id, channel=channel, language=language, caller_msisdn=msisdn)
@@ -190,6 +191,8 @@ class CallSession:
             pass
 
     async def _on_flow_event(self, kind: str, payload: dict) -> None:
+        if kind == "metric" and "time_to_answer" in payload:
+            return   # measured below, once the first line's audio is actually ready
         if kind != "say":
             await self.emit(kind, payload)
             return
@@ -211,6 +214,9 @@ class CallSession:
         if audio is None:
             payload["browser_voice"] = True
         self.speaking = True
+        if not self.answered:
+            self.answered = True
+            await self.emit("metric", {"time_to_answer": round(time.monotonic() - self.started, 1)})
         if self.play and audio and fmt == "ulaw8k":
             await self.emit(kind, payload)
             await self.play(audio, f"say-{self.seq - 1}")

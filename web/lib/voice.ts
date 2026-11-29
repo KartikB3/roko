@@ -1,0 +1,88 @@
+// Plays Roko's lines in order: server audio when the voice key is set, otherwise the
+// browser's own speechSynthesis. Reports when everything queued has finished.
+
+export interface SpeakItem {
+  audio?: string;        // base64
+  mime?: string;
+  url?: string;          // replay clip
+  text: string;
+  lang: string;          // hi | en | mr
+  slow?: boolean;
+  caller?: boolean;      // replays: voice the caller too, differently
+}
+
+function voiceFor(lang: string): SpeechSynthesisVoice | undefined {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return undefined;
+  const voices = window.speechSynthesis.getVoices();
+  const want = lang === "en" ? ["en-IN", "en-GB", "en-US"] : lang === "mr" ? ["mr-IN", "hi-IN"] : ["hi-IN"];
+  for (const w of want) {
+    const v = voices.find((x) => x.lang.replace("_", "-").toLowerCase() === w.toLowerCase());
+    if (v) return v;
+  }
+  return voices.find((x) => x.lang.toLowerCase().startsWith(lang === "en" ? "en" : "hi"));
+}
+
+export class Speaker {
+  private queue: SpeakItem[] = [];
+  private playing = false;
+  private current: HTMLAudioElement | null = null;
+  onIdle: () => void = () => {};
+  onStart: () => void = () => {};
+  muted = false;
+
+  push(item: SpeakItem) {
+    this.queue.push(item);
+    if (!this.playing) this.next();
+  }
+
+  get busy() {
+    return this.playing;
+  }
+
+  stop() {
+    this.queue = [];
+    if (this.current) {
+      this.current.pause();
+      this.current = null;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    this.playing = false;
+  }
+
+  private next() {
+    const item = this.queue.shift();
+    if (!item) {
+      this.playing = false;
+      this.onIdle();
+      return;
+    }
+    this.playing = true;
+    this.onStart();
+    if (this.muted) {
+      setTimeout(() => this.next(), 50);
+      return;
+    }
+    const done = () => this.next();
+    if (item.audio || item.url) {
+      const a = new Audio(item.url || `data:${item.mime || "audio/mpeg"};base64,${item.audio}`);
+      this.current = a;
+      a.onended = done;
+      a.onerror = done;
+      a.play().catch(done);
+      return;
+    }
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      setTimeout(done, 400);
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(item.text);
+    u.lang = item.lang === "en" ? "en-IN" : item.lang === "mr" ? "mr-IN" : "hi-IN";
+    const v = voiceFor(item.lang);
+    if (v) u.voice = v;
+    u.rate = item.slow ? 0.85 : item.caller ? 1.05 : 0.98;
+    u.pitch = item.caller ? 1.25 : 1.0;
+    u.onend = done;
+    u.onerror = done;
+    window.speechSynthesis.speak(u);
+  }
+}

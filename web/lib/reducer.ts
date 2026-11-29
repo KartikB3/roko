@@ -1,0 +1,215 @@
+// One reducer turns the event stream of a call (live or replayed) into what the phone and
+// the officer console show. Live calls and replays use exactly the same events.
+
+export type FieldStatus = "missing" | "heard" | "confirmed" | "unverified";
+
+export interface Field {
+  value: unknown;
+  status: FieldStatus;
+  display?: string;
+  attempts?: number;
+}
+
+export interface Line {
+  seq: number;
+  t: number;
+  who: "roko" | "caller";
+  text: string;
+  gloss?: string | null;
+  lang?: string;
+  key?: string;
+  redacted?: boolean;
+  unclear?: boolean;
+  clip?: string;
+  audio?: string;
+  audioMime?: string;
+  browserVoice?: boolean;
+  slow?: boolean;
+}
+
+export interface Txn {
+  ref: string;
+  amount_inr: number;
+  at: string;
+  channel: string;
+  beneficiary: string;
+  beneficiary_bank?: string | null;
+}
+
+export interface CallEvent {
+  type: string;
+  t: number;
+  seq: number;
+  call_id?: string;
+  [k: string]: any;
+}
+
+export interface CallState {
+  callId: string;
+  channel: string;
+  startedAt?: string;
+  state: string;
+  language: string;
+  fields: Record<string, Field>;
+  transcript: Line[];
+  decisions: { t: number; text: string }[];
+  match: { status: string; candidate?: Txn; candidates?: Txn[]; query?: any } | null;
+  registry: { identifier: string; reports_last_hour: number; total_reports?: number; first_seen?: string } | null;
+  ticket: { status: string; ack_no?: string; summary_en?: string; banks?: string[] } | null;
+  sms: { to: string; body: string; t: number }[];
+  flags: { kind: string; t: number; [k: string]: any }[];
+  metrics: { time_to_answer?: number; time_to_file?: number; reasks?: number };
+  latency: { stt_ms?: number | null; nlu_ms?: number; nlu?: string; stt?: string | null } | null;
+  providers: { stt?: string; tts?: string; nlu?: string };
+  consentAt?: string;
+  ended: { reason: string } | null;
+  speaking: boolean;
+  t: number;
+  msisdn?: string;
+}
+
+export const FIELD_ORDER: { key: string; label: string; optional?: boolean }[] = [
+  { key: "amount_inr", label: "Amount" },
+  { key: "fraud_time", label: "Time of debit" },
+  { key: "bank", label: "Victim's bank" },
+  { key: "transaction_ids", label: "Transaction ID (UTR)" },
+  { key: "scammer_upi_id", label: "Money went to (UPI)", optional: true },
+  { key: "scammer_phone", label: "Scammer's phone", optional: true },
+  { key: "fraud_type", label: "Fraud type", optional: true },
+];
+
+export const BANK_NAMES: Record<string, string> = {
+  SBI: "SBI", HDFC: "HDFC Bank", ICICI: "ICICI Bank", AXIS: "Axis Bank", KOTAK: "Kotak Bank", PNB: "PNB",
+  BOB: "Bank of Baroda", CANARA: "Canara Bank", UNION: "Union Bank", BOI: "Bank of India", IDFC: "IDFC First",
+  INDUSIND: "IndusInd Bank", YES: "Yes Bank", PAYTM: "Paytm Payments Bank", AIRTEL: "Airtel Payments Bank",
+};
+
+export function emptyState(callId = ""): CallState {
+  const fields: Record<string, Field> = {};
+  for (const f of FIELD_ORDER) fields[f.key] = { value: null, status: "missing" };
+  return {
+    callId,
+    channel: "web",
+    state: "IDLE",
+    language: "hi",
+    fields,
+    transcript: [],
+    decisions: [],
+    match: null,
+    registry: null,
+    ticket: null,
+    sms: [],
+    flags: [],
+    metrics: {},
+    latency: null,
+    providers: {},
+    ended: null,
+    speaking: false,
+    t: 0,
+  };
+}
+
+export function reduce(s: CallState, e: CallEvent): CallState {
+  const n: CallState = { ...s, t: Math.max(s.t, e.t || 0) };
+  switch (e.type) {
+    case "call_started":
+      n.callId = e.call_id || s.callId;
+      n.channel = e.channel || s.channel;
+      n.startedAt = e.started_at;
+      n.language = e.language || s.language;
+      n.providers = { stt: e.stt, tts: e.tts, nlu: e.nlu };
+      n.msisdn = e.msisdn;
+      n.state = "GREET";
+      break;
+    case "state":
+      n.state = e.state;
+      break;
+    case "language":
+      n.language = e.language;
+      break;
+    case "say":
+      n.transcript = [...s.transcript, {
+        seq: e.seq, t: e.t, who: "roko", text: e.text, gloss: e.gloss, lang: e.lang, key: e.key,
+        clip: e.clip, audio: e.audio, audioMime: e.audio_mime, browserVoice: e.browser_voice, slow: e.slow,
+      }];
+      n.speaking = true;
+      break;
+    case "caption":
+      n.transcript = [...s.transcript, {
+        seq: e.seq, t: e.t, who: "caller", text: e.text, lang: e.language, redacted: e.redacted, unclear: e.unclear, clip: e.clip,
+      }];
+      n.speaking = false;
+      break;
+    case "gloss":
+      n.transcript = s.transcript.map((l) => (l.seq === e.of ? { ...l, gloss: e.text } : l));
+      break;
+    case "field":
+      n.fields = { ...s.fields, [e.field]: { value: e.value, status: e.status, display: e.display, attempts: e.attempts } };
+      break;
+    case "decision":
+      n.decisions = [...s.decisions, { t: e.t, text: e.text }];
+      break;
+    case "match":
+      if (e.status === "confirmed") n.match = { ...(s.match || {}), status: "confirmed", candidate: e.candidate };
+      else if (e.status === "rejected") n.match = { ...(s.match || {}), status: "rejected" };
+      else n.match = { status: e.status, candidate: e.candidate, candidates: e.candidates, query: e.query ?? s.match?.query };
+      break;
+    case "registry":
+      n.registry = { identifier: e.identifier, reports_last_hour: e.reports_last_hour, total_reports: e.total_reports, first_seen: e.first_seen };
+      break;
+    case "ticket":
+      n.ticket = { status: e.status, ack_no: e.ack_no ?? s.ticket?.ack_no, summary_en: e.summary_en ?? s.ticket?.summary_en, banks: e.banks };
+      break;
+    case "consent":
+      n.consentAt = e.at;
+      break;
+    case "sms":
+      n.sms = [...s.sms, { to: e.to, body: e.body, t: e.t }];
+      break;
+    case "flag":
+      n.flags = [...s.flags, { ...e, kind: e.kind, t: e.t }];
+      break;
+    case "metric":
+      n.metrics = { ...s.metrics, ...pick(e, ["time_to_answer", "time_to_file", "reasks"]) };
+      break;
+    case "latency":
+      n.latency = { stt_ms: e.stt_ms, nlu_ms: e.nlu_ms, nlu: e.nlu, stt: e.stt };
+      break;
+    case "handoff":
+      n.flags = [...s.flags, { kind: "handoff", reason: e.reason, t: e.t }];
+      break;
+    case "call_ended":
+      n.ended = { reason: e.reason };
+      n.state = "END";
+      n.speaking = false;
+      break;
+  }
+  return n;
+}
+
+function pick(o: any, keys: string[]) {
+  const out: any = {};
+  for (const k of keys) if (o[k] !== undefined && o[k] !== null) out[k] = o[k];
+  return out;
+}
+
+export function fmtClock(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export function langLabel(l: string): string {
+  return ({ hi: "हिन्दी · Hinglish", mr: "मराठी", en: "English" } as Record<string, string>)[l] || l;
+}
+
+export function bcp47(l: string): string {
+  return ({ hi: "hi-IN", mr: "mr-IN", en: "en-IN" } as Record<string, string>)[l] || "hi-IN";
+}
+
+export const END_REASON: Record<string, string> = {
+  filed: "Request filed",
+  handoff: "Handed to an officer",
+  silence: "Caller went silent: partial saved",
+  caller_hung_up: "Caller hung up",
+  time_limit: "Demo time limit reached",
+};

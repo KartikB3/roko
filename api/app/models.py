@@ -16,6 +16,13 @@ DIGIT_FIELDS = {"transaction_ids", "scammer_phone"}
 READBACK_FIELDS = {"amount_inr", "transaction_ids", "scammer_upi_id", "scammer_phone"}
 
 
+def mask_msisdn(n: Optional[str]) -> Optional[str]:
+    """+919812345678 -> +91••••••5678. Full numbers never reach a screen or a replay."""
+    if not n or len(n) < 8:
+        return n
+    return n[:3] + "•" * (len(n) - 7) + n[-4:]
+
+
 class Slot(BaseModel):
     value: Any = None
     status: Status = "missing"
@@ -55,6 +62,15 @@ class Complaint(BaseModel):
 
     def slot(self, name: str) -> Slot:
         return getattr(self, name)
+
+    def public(self) -> dict:
+        """The complaint as shown on screens, logs and replays: caller numbers masked."""
+        d = self.model_dump(mode="json")
+        d["caller_msisdn"] = mask_msisdn(d.get("caller_msisdn"))
+        cb = d.get("callback_number") or {}
+        if cb.get("value"):
+            cb["value"] = mask_msisdn(cb["value"])
+        return d
 
     def ready_to_file(self) -> bool:
         core = all(self.slot(f).status in ("heard", "confirmed") for f in ("amount_inr", "fraud_time", "bank"))

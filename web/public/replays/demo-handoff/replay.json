@@ -116,7 +116,7 @@
    "t": 21.0,
    "seq": 12,
    "reason": "threat_or_extortion",
-   "summary_en": "Details incomplete. handoff: threat or extortion."
+   "summary_en": "Details incomplete. Handoff: threat or extortion."
   },
   {
    "type": "state",
@@ -134,7 +134,7 @@
     "call_id": "demo-handoff",
     "channel": "replay",
     "language": "hi",
-    "caller_msisdn": "+919844455566",
+    "caller_msisdn": "+91••••••5566",
     "fraud_type": {
      "value": null,
      "status": "missing",
@@ -184,7 +184,7 @@
     "ongoing_contact": null,
     "consent_at": null,
     "story_original": "",
-    "summary_en": "Details incomplete. handoff: threat or extortion.",
+    "summary_en": "Details incomplete. Handoff: threat or extortion.",
     "handoff_reason": "threat_or_extortion",
     "ack_no": null
    }

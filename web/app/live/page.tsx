@@ -55,7 +55,7 @@ export default function Live() {
       <div className="replay-head">
         <div>
           <h1>Try it live</h1>
-          <p className="muted">Talk to Roko in Hindi, Hinglish, Marathi or English. Pretend money was just taken from your account. The bank, ticket system and SMS are simulated.</p>
+          <p className="muted">Talk to Roko in Hindi, Hinglish, Marathi or English. Pretend money was just taken from your account. The bank, ticket system and SMS are simulated. Test calls show on the public officer console, so please don't share real personal details.</p>
         </div>
       </div>
       {health === null ? (

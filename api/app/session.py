@@ -20,7 +20,7 @@ from .config import settings
 from .db import DB
 from .flow import IST, CallFlow
 from .govclient import GovClient
-from .models import Complaint, NLUResult
+from .models import Complaint, NLUResult, mask_msisdn
 from .nlu import rules, understand
 from .speech import stt, tts
 from .speech.audio import ulaw_to_pcm16, wav_bytes
@@ -94,9 +94,7 @@ class CallSession:
 
     @staticmethod
     def mask(msisdn: Optional[str]) -> Optional[str]:
-        if not msisdn or len(msisdn) < 6:
-            return msisdn
-        return msisdn[:3] + "•" * (len(msisdn) - 7) + msisdn[-4:]
+        return mask_msisdn(msisdn)
 
     @staticmethod
     def nlu_name() -> str:
@@ -314,7 +312,7 @@ class CallSession:
         self.closed = True
         if self._ticker_task and self._ticker_task is not asyncio.current_task():
             self._ticker_task.cancel()
-        complaint = self.complaint.model_dump(mode="json")
+        complaint = self.complaint.public()
         try:
             _db.call_ended(self.call_id, evt.get("reason", ""), complaint, self.cost)
         except Exception as e:
@@ -346,4 +344,4 @@ class CallSession:
     def snapshot(self) -> dict:
         return {"call_id": self.call_id, "channel": self.channel, "state": self.flow.state,
                 "started_at": self.started_at.isoformat(timespec="seconds"), "ended": self.flow.ended,
-                "complaint": self.complaint.model_dump(mode="json"), "events": self.events[-300:]}
+                "complaint": self.complaint.public(), "events": self.events[-300:]}

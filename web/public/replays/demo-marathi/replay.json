@@ -209,7 +209,7 @@
    "status": "searching",
    "query": {
     "bank": "SBI",
-    "msisdn": "+919822000077",
+    "msisdn": "+91••••••0077",
     "amount_inr": 25000,
     "around": "2026-11-30T18:31+05:30"
    }
@@ -454,15 +454,15 @@
    "t": 54.07,
    "seq": 48,
    "status": "submitting",
-   "summary_en": "₹25,000 debited from SBI at 18:31 on 30 Nov to refund.help@ybl. bank-matched txn 665515898425 confirmed by caller."
+   "summary_en": "₹25,000 debited from SBI at 18:31 on 30 Nov to refund.help@ybl. Bank-matched txn 665515898425 confirmed by caller."
   },
   {
    "type": "ticket",
    "t": 56.17,
    "seq": 49,
    "status": "lien_requested",
-   "ack_no": "316278107114",
-   "summary_en": "₹25,000 debited from SBI at 18:31 on 30 Nov to refund.help@ybl. bank-matched txn 665515898425 confirmed by caller.",
+   "ack_no": "311902644655",
+   "summary_en": "₹25,000 debited from SBI at 18:31 on 30 Nov to refund.help@ybl. Bank-matched txn 665515898425 confirmed by caller.",
    "banks": [
     "SBI",
     "YES"
@@ -478,8 +478,8 @@
    "type": "sms",
    "t": 56.17,
    "seq": 51,
-   "to": "+919822000077",
-   "body": "1930-ROKO: Cyber fraud complaint 3162 7810 7114 filed for Rs 25,000 (SBI). A hold has been requested with the banks. Roko never calls you; ignore anyone offering to recover money. Call 1930 to add details."
+   "to": "+91••••••0077",
+   "body": "1930-ROKO: Cyber fraud complaint 3119 0264 4655 filed for Rs 25,000 (SBI). A hold has been requested with the banks. Roko never calls you; ignore anyone offering to recover money. Call 1930 to add details."
   },
   {
    "type": "state",
@@ -493,8 +493,8 @@
    "seq": 53,
    "who": "roko",
    "key": "ACK",
-   "text": "तक्रार नोंदवली गेली. नंबर आहे 3162 7810 7114. SMS पण पाठवला.",
-   "gloss": "Your complaint is filed. The number is 3162 7810 7114. I've sent it by SMS too.",
+   "text": "तक्रार नोंदवली गेली. नंबर आहे 3119 0264 4655. SMS पण पाठवला.",
+   "gloss": "Your complaint is filed. The number is 3119 0264 4655. I've sent it by SMS too.",
    "lang": "mr",
    "slow": false,
    "browser_voice": true
@@ -539,7 +539,7 @@
     "call_id": "demo-marathi",
     "channel": "replay",
     "language": "mr",
-    "caller_msisdn": "+919822000077",
+    "caller_msisdn": "+91••••••0077",
     "fraud_type": {
      "value": null,
      "status": "missing",
@@ -598,9 +598,9 @@
     "ongoing_contact": false,
     "consent_at": "2026-11-30T18:41:51+05:30",
     "story_original": "माझ्या स्टेट बँक खात्यातून 25,000 रुपये गेले, दहा मिनिटांपूर्वी.",
-    "summary_en": "₹25,000 debited from SBI at 18:31 on 30 Nov to refund.help@ybl. bank-matched txn 665515898425 confirmed by caller.",
+    "summary_en": "₹25,000 debited from SBI at 18:31 on 30 Nov to refund.help@ybl. Bank-matched txn 665515898425 confirmed by caller.",
     "handoff_reason": null,
-    "ack_no": "316278107114"
+    "ack_no": "311902644655"
    }
   }
  ]

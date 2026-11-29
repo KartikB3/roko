@@ -84,3 +84,12 @@ def test_expired_call_id_is_rejected():
     with TestClient(app) as c:
         with c.websocket_connect("/ws/call/web-nope") as ws:
             assert ws.receive_json()["type"] == "error"
+
+
+def test_caller_number_is_masked_everywhere():
+    from app.models import Complaint, mask_msisdn
+    c = Complaint(call_id="x", caller_msisdn="+919812345678")
+    c.callback_number.value = "+919812345678"
+    pub = c.public()
+    assert pub["caller_msisdn"] == "+91••••••5678" and pub["callback_number"]["value"] == "+91••••••5678"
+    assert mask_msisdn("+919812345678").endswith("5678")

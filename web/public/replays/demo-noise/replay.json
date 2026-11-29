@@ -323,7 +323,7 @@
    "status": "searching",
    "query": {
     "bank": "ICICI",
-    "msisdn": "+919811122233",
+    "msisdn": "+91••••••2233",
     "amount_inr": 20000,
     "around": "2026-11-30T18:39+05:30"
    }
@@ -580,15 +580,15 @@
    "t": 62.44,
    "seq": 63,
    "status": "submitting",
-   "summary_en": "₹20,000 debited from ICICI Bank at 18:35 on 30 Nov to refund.help@ybl. bank-matched txn 633880770330 confirmed by caller."
+   "summary_en": "₹20,000 debited from ICICI Bank at 18:35 on 30 Nov to refund.help@ybl. Bank-matched txn 633880770330 confirmed by caller."
   },
   {
    "type": "ticket",
    "t": 64.54,
    "seq": 64,
    "status": "lien_requested",
-   "ack_no": "314654941470",
-   "summary_en": "₹20,000 debited from ICICI Bank at 18:35 on 30 Nov to refund.help@ybl. bank-matched txn 633880770330 confirmed by caller.",
+   "ack_no": "310484590597",
+   "summary_en": "₹20,000 debited from ICICI Bank at 18:35 on 30 Nov to refund.help@ybl. Bank-matched txn 633880770330 confirmed by caller.",
    "banks": [
     "ICICI",
     "YES"
@@ -604,8 +604,8 @@
    "type": "sms",
    "t": 64.54,
    "seq": 66,
-   "to": "+919811122233",
-   "body": "1930-ROKO: Cyber fraud complaint 3146 5494 1470 filed for Rs 20,000 (ICICI Bank). A hold has been requested with the banks. Roko never calls you; ignore anyone offering to recover money. Call 1930 to add details."
+   "to": "+91••••••2233",
+   "body": "1930-ROKO: Cyber fraud complaint 3104 8459 0597 filed for Rs 20,000 (ICICI Bank). A hold has been requested with the banks. Roko never calls you; ignore anyone offering to recover money. Call 1930 to add details."
   },
   {
    "type": "state",
@@ -619,8 +619,8 @@
    "seq": 68,
    "who": "roko",
    "key": "ACK",
-   "text": "शिकायत दर्ज हो गई। नंबर है 3146 5494 1470। SMS भी भेज दिया।",
-   "gloss": "Your complaint is filed. The number is 3146 5494 1470. I've sent it by SMS too.",
+   "text": "शिकायत दर्ज हो गई। नंबर है 3104 8459 0597। SMS भी भेज दिया।",
+   "gloss": "Your complaint is filed. The number is 3104 8459 0597. I've sent it by SMS too.",
    "lang": "hi",
    "slow": true,
    "browser_voice": true
@@ -665,7 +665,7 @@
     "call_id": "demo-noise",
     "channel": "replay",
     "language": "hi",
-    "caller_msisdn": "+919811122233",
+    "caller_msisdn": "+91••••••2233",
     "fraud_type": {
      "value": null,
      "status": "missing",
@@ -724,9 +724,9 @@
     "ongoing_contact": false,
     "consent_at": "2026-11-30T18:41:59+05:30",
     "story_original": "Mere 20,000 rupaye kat gaye abhi abhi, bahut darr lag raha hai.",
-    "summary_en": "₹20,000 debited from ICICI Bank at 18:35 on 30 Nov to refund.help@ybl. bank-matched txn 633880770330 confirmed by caller.",
+    "summary_en": "₹20,000 debited from ICICI Bank at 18:35 on 30 Nov to refund.help@ybl. Bank-matched txn 633880770330 confirmed by caller.",
     "handoff_reason": null,
-    "ack_no": "314654941470"
+    "ack_no": "310484590597"
    }
   }
  ]

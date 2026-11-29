@@ -17,7 +17,7 @@ from typing import Any, Awaitable, Callable, Optional, Protocol
 
 from . import templates as T
 from .banks import display_name
-from .models import Complaint, NLUResult, TxnCandidate
+from .models import Complaint, NLUResult, TxnCandidate, mask_msisdn
 from .numbers import norm
 from .validators import (clean_phone, fmt_inr, group_digits, validate_amount, validate_phone,
                          validate_upi, validate_utr)
@@ -633,7 +633,7 @@ class CallFlow:
         around = self.fraud_dt() or self.now()
         await self.decide("Amount, time and bank known: asking the bank to find the debit (registered mobile + amount + time)")
         await self.emit("match", {"status": "searching", "query": {
-            "bank": self.c.bank.value, "msisdn": self.c.caller_msisdn, "amount_inr": amount,
+            "bank": self.c.bank.value, "msisdn": mask_msisdn(self.c.caller_msisdn), "amount_inr": amount,
             "around": around.isoformat(timespec="minutes")}})
         try:
             cands = await self.gov.bank_lookup(self.c.bank.value, self.c.caller_msisdn, amount, around,
@@ -756,7 +756,7 @@ class CallFlow:
             await self.gov.send_sms(to, body)
         except Exception:
             pass
-        await self.emit("sms", {"to": to, "body": body})
+        await self.emit("sms", {"to": mask_msisdn(to), "body": body})
 
     async def save_partial(self, reason: str) -> None:
         self.c.summary_en = self.summary()
@@ -778,7 +778,7 @@ class CallFlow:
     async def end(self, reason: str) -> None:
         self.ended = True
         await self.set_state("END", reason=reason)
-        await self.emit("call_ended", {"reason": reason, "complaint": self.c.model_dump()})
+        await self.emit("call_ended", {"reason": reason, "complaint": self.c.public()})
 
     async def repeat_question(self) -> None:
         if self.last_question:

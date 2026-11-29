@@ -1,0 +1,44 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r api/requirements-dev.txt
+      - name: Tests (call flow, number parsing, validators, API, phone plumbing)
+        run: cd api && python -m pytest -q
+      - name: Seed replays still generate
+        run: cd api && PYTHONPATH=.. python scripts/make_seed_replays.py
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: cd web && npm ci && npm run typecheck && npm run build
+
+  compose:
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Boots with no .env
+        run: docker compose up --build -d --wait
+      - name: Landing page, replays and health answer through the proxy
+        run: |
+          curl -fsS http://localhost:8080/ > /dev/null
+          curl -fsS http://localhost:8080/replays/index.json > /dev/null
+          curl -fsS http://localhost:8080/api/health | grep -q '"mode":"no-key"'
+      - if: always()
+        run: docker compose logs --tail 50 && docker compose down -v

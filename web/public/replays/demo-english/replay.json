@@ -283,7 +283,7 @@
    "status": "searching",
    "query": {
     "bank": "HDFC",
-    "msisdn": "+919876500011",
+    "msisdn": "+91••••••0011",
     "amount_inr": 50000,
     "around": "2026-11-30T18:21+05:30"
    }
@@ -514,15 +514,15 @@
    "t": 62.04,
    "seq": 54,
    "status": "submitting",
-   "summary_en": "₹50,000 debited from HDFC Bank at 18:20 on 30 Nov to refund.help@ybl. bank-matched txn 620391106717 confirmed by caller."
+   "summary_en": "₹50,000 debited from HDFC Bank at 18:20 on 30 Nov to refund.help@ybl. Bank-matched txn 620391106717 confirmed by caller."
   },
   {
    "type": "ticket",
    "t": 64.14,
    "seq": 55,
    "status": "lien_requested",
-   "ack_no": "317123486831",
-   "summary_en": "₹50,000 debited from HDFC Bank at 18:20 on 30 Nov to refund.help@ybl. bank-matched txn 620391106717 confirmed by caller.",
+   "ack_no": "311707967405",
+   "summary_en": "₹50,000 debited from HDFC Bank at 18:20 on 30 Nov to refund.help@ybl. Bank-matched txn 620391106717 confirmed by caller.",
    "banks": [
     "HDFC",
     "YES"
@@ -538,8 +538,8 @@
    "type": "sms",
    "t": 64.14,
    "seq": 57,
-   "to": "+919876500011",
-   "body": "1930-ROKO: Cyber fraud complaint 3171 2348 6831 filed for Rs 50,000 (HDFC Bank). A hold has been requested with the banks. Roko never calls you; ignore anyone offering to recover money. Call 1930 to add details."
+   "to": "+91••••••0011",
+   "body": "1930-ROKO: Cyber fraud complaint 3117 0796 7405 filed for Rs 50,000 (HDFC Bank). A hold has been requested with the banks. Roko never calls you; ignore anyone offering to recover money. Call 1930 to add details."
   },
   {
    "type": "state",
@@ -553,7 +553,7 @@
    "seq": 59,
    "who": "roko",
    "key": "ACK",
-   "text": "Your complaint is filed. The number is 3171 2348 6831. I've sent it by SMS too.",
+   "text": "Your complaint is filed. The number is 3117 0796 7405. I've sent it by SMS too.",
    "gloss": null,
    "lang": "en",
    "slow": false,
@@ -599,7 +599,7 @@
     "call_id": "demo-english",
     "channel": "replay",
     "language": "en",
-    "caller_msisdn": "+919876500011",
+    "caller_msisdn": "+91••••••0011",
     "fraud_type": {
      "value": null,
      "status": "missing",
@@ -658,9 +658,9 @@
     "ongoing_contact": false,
     "consent_at": "2026-11-30T18:41:59+05:30",
     "story_original": "Someone called pretending to be from my bank and I lost fifty thousand rupees.",
-    "summary_en": "₹50,000 debited from HDFC Bank at 18:20 on 30 Nov to refund.help@ybl. bank-matched txn 620391106717 confirmed by caller.",
+    "summary_en": "₹50,000 debited from HDFC Bank at 18:20 on 30 Nov to refund.help@ybl. Bank-matched txn 620391106717 confirmed by caller.",
     "handoff_reason": null,
-    "ack_no": "317123486831"
+    "ack_no": "311707967405"
    }
   }
  ]

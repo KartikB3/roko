@@ -1,0 +1,76 @@
+"""Settings, read once from the environment. Every key is optional: without keys Roko
+runs in no-key mode (rule-based understanding, the browser's own speech, replays)."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+def _env(name: str, default: str = "") -> str:
+    return os.environ.get(name, default).strip()
+
+
+def _float(name: str, default: float) -> float:
+    try:
+        return float(_env(name, str(default)))
+    except ValueError:
+        return default
+
+
+@dataclass
+class Settings:
+    gemini_api_key: str = field(default_factory=lambda: _env("GEMINI_API_KEY"))
+    anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY"))
+    google_tts_api_key: str = field(default_factory=lambda: _env("GOOGLE_TTS_API_KEY"))
+    twilio_account_sid: str = field(default_factory=lambda: _env("TWILIO_ACCOUNT_SID"))
+    twilio_auth_token: str = field(default_factory=lambda: _env("TWILIO_AUTH_TOKEN"))
+    twilio_number: str = field(default_factory=lambda: _env("TWILIO_NUMBER"))
+    public_base_url: str = field(default_factory=lambda: _env("PUBLIC_BASE_URL").rstrip("/"))
+    govmock_url: str = field(default_factory=lambda: _env("GOVMOCK_URL"))
+    data_dir: Path = field(default_factory=lambda: Path(_env("DATA_DIR", "./data")))
+    allowed_origins: str = field(default_factory=lambda: _env("ALLOWED_ORIGINS", "*"))
+
+    stt_model: str = field(default_factory=lambda: _env("STT_MODEL", "gemini-3.1-flash-lite"))
+    stt_fallback_model: str = field(default_factory=lambda: _env("STT_FALLBACK_MODEL", "gemini-2.5-flash"))
+    nlu_model: str = field(default_factory=lambda: _env("NLU_MODEL", "claude-haiku-5-5"))
+    nlu_fallback_model: str = field(default_factory=lambda: _env("NLU_FALLBACK_MODEL", "gemini-3.1-flash-lite"))
+    tts_voice: str = field(default_factory=lambda: _env("TTS_VOICE", "Chirp3-HD-Charon"))
+    tts_fallback_voice: str = field(default_factory=lambda: _env("TTS_FALLBACK_VOICE", "Wavenet-B"))
+
+    stt_timeout_s: float = field(default_factory=lambda: _float("STT_TIMEOUT_S", 4.0))
+    nlu_timeout_s: float = field(default_factory=lambda: _float("NLU_TIMEOUT_S", 3.0))
+    tts_timeout_s: float = field(default_factory=lambda: _float("TTS_TIMEOUT_S", 4.0))
+
+    daily_spend_cap_usd: float = field(default_factory=lambda: _float("DAILY_SPEND_CAP_USD", 5.0))
+    calls_per_visitor_per_day: int = field(default_factory=lambda: int(_float("CALLS_PER_VISITOR_PER_DAY", 3)))
+    max_call_seconds: int = field(default_factory=lambda: int(_float("MAX_CALL_SECONDS", 360)))
+    record_audio: bool = field(default_factory=lambda: _env("RECORD_AUDIO", "1") not in ("0", "false", "no"))
+
+    @property
+    def has_stt(self) -> bool:
+        return bool(self.gemini_api_key)
+
+    @property
+    def has_nlu(self) -> bool:
+        return bool(self.anthropic_api_key or self.gemini_api_key)
+
+    @property
+    def has_tts(self) -> bool:
+        return bool(self.google_tts_api_key)
+
+    @property
+    def has_twilio(self) -> bool:
+        return bool(self.twilio_account_sid and self.twilio_auth_token and self.public_base_url)
+
+    def missing_keys(self) -> list[str]:
+        out = []
+        for name, val in [("GEMINI_API_KEY", self.gemini_api_key), ("ANTHROPIC_API_KEY", self.anthropic_api_key),
+                          ("GOOGLE_TTS_API_KEY", self.google_tts_api_key), ("TWILIO_ACCOUNT_SID", self.twilio_account_sid),
+                          ("TWILIO_AUTH_TOKEN", self.twilio_auth_token), ("PUBLIC_BASE_URL", self.public_base_url)]:
+            if not val:
+                out.append(name)
+        return out
+
+
+settings = Settings()

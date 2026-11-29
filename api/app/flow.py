@@ -32,7 +32,8 @@ Emit = Callable[[str, dict], Awaitable[None]]
 
 
 class Gov(Protocol):
-    async def bank_lookup(self, bank: str, msisdn: Optional[str], amount_inr: int, around: datetime) -> list[TxnCandidate]: ...
+    async def bank_lookup(self, bank: str, msisdn: Optional[str], amount_inr: int, around: datetime,
+                          hint: Optional[str] = None) -> list[TxnCandidate]: ...
     async def file_ticket(self, complaint: Complaint) -> dict: ...
     async def send_sms(self, msisdn: str, body: str) -> None: ...
     async def registry(self, identifier: str) -> dict: ...
@@ -635,7 +636,8 @@ class CallFlow:
             "bank": self.c.bank.value, "msisdn": self.c.caller_msisdn, "amount_inr": amount,
             "around": around.isoformat(timespec="minutes")}})
         try:
-            cands = await self.gov.bank_lookup(self.c.bank.value, self.c.caller_msisdn, amount, around)
+            cands = await self.gov.bank_lookup(self.c.bank.value, self.c.caller_msisdn, amount, around,
+                                               hint=self.c.scammer_upi_id.value)
         except Exception as e:  # the bank being down must never block filing
             await self.decide(f"Bank lookup failed ({type(e).__name__}): falling back to the UTR")
             cands = []

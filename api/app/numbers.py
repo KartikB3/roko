@@ -73,12 +73,12 @@ DIGIT_WORDS = {w: int(v) for w, v in WORD_NUMBERS.items() if v < 10 and w not in
 DIGIT_WORDS["oh"] = 0
 REPEATS = {"double": 2, "डबल": 2, "triple": 3, "ट्रिपल": 3}
 
-MULT = r"(?P<mult>करोड|कोटी|crore|crores|लाख|lakh|lakhs|lac|हजार|hazaar|hazar|hajar|thousand|k|सौ|hundred)"
+MULT = r"(?P<mult>करोड|कोटी|crore|crores|लाख|lakh|lakhs|lac|हजार|hazaar|hazar|hajar|thousand|k|सौ|sau|hundred)"
 MULT_VALUE = {
     "करोड": 10**7, "कोटी": 10**7, "crore": 10**7, "crores": 10**7,
     "लाख": 10**5, "lakh": 10**5, "lakhs": 10**5, "lac": 10**5,
     "हजार": 1000, "hazaar": 1000, "hazar": 1000, "hajar": 1000, "thousand": 1000, "k": 1000,
-    "सौ": 100, "hundred": 100,
+    "सौ": 100, "sau": 100, "hundred": 100,
 }
 
 _WORD_RE = re.compile(r"[\wऀ-ॿ']+", re.UNICODE)
@@ -90,7 +90,7 @@ def _words_to_digits(s: str) -> str:
         w = m.group(0)
         if w in FRACTIONS:
             return str(FRACTIONS[w])
-        if w in WORD_NUMBERS and w not in {"oh", "do", "k"}:
+        if w in WORD_NUMBERS and w not in {"oh", "do", "k", "सौ", "sau", "hundred"}:
             v = WORD_NUMBERS[w]
             return str(int(v))
         return w
@@ -105,11 +105,14 @@ def _fractions(s: str) -> str:
     """"साढ़े तीन लाख" -> "3.5 लाख"; "सवा दो" -> "2.25"."""
     def repl(m: re.Match) -> str:
         return str(float(m.group(2)) + _HALF[m.group(1)])
-    return re.sub(r"(" + "|".join(_HALF) + r")\s+(\d+)", repl, s)
+    s = re.sub(r"(" + "|".join(_HALF) + r")\s+(\d+)", repl, s)
+    # "सवा लाख" = 1.25 lakh
+    return re.sub(r"(" + "|".join(_HALF) + r")\s+(?=(लाख|lakh|करोड|crore|हजार|hazaar|thousand))",
+                  lambda m: str(1 + _HALF[m.group(1)]) + " ", s)
 
 
 def _strip_non_amounts(s: str) -> str:
-    s = re.sub(r"\b\d{1,2}[:.]\d{2}\b", " ", s)
+    s = re.sub(r"\b\d{1,2}[:.]\d{2}\b(?!\s*(लाख|lakh|lac|करोड|कोटी|crore|हजार|hazaar|thousand))", " ", s)
     s = re.sub(r"\d+\s*(बजे|baje|बजकर|वाजता|वाजले|o'?clock|am|pm)\b", " ", s)
     s = re.sub(r"\d+\s*(मिनट|मिनिट\S*|minutes?|mins?|min|घंटे|घंटा|ghante|ghanta|hours?|hrs?|तास\S*|सेकंड|seconds?)", " ", s)
     return s

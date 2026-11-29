@@ -45,7 +45,7 @@ def match_bank(text: str) -> Optional[str]:
     for token in s.split():
         if not token.isascii() or len(token) < 4:
             continue
-        hit = difflib.get_close_matches(token, list(latin_aliases), n=1, cutoff=0.85)
+        hit = difflib.get_close_matches(token, list(latin_aliases), n=1, cutoff=0.8)
         if hit:
             return latin_aliases[hit[0]]
     return None

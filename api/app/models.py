@@ -73,4 +73,6 @@ class NLUResult(BaseModel):
     sensitive: Optional[str] = None
     distress: float = 0.0
     threat: bool = False
+    gloss_en: Optional[str] = None
     source: str = "rules"
+    latency_ms: Optional[int] = None

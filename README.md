@@ -36,7 +36,7 @@ The phone channel needs a public HTTPS address for Twilio, so it runs on the dep
 - [x] Call recording and replay: every call leaves an event log (plus audio clips with keys) that the replay player runs; replays are static files, so they play even when the voice server sleeps
 - [x] Simulated ticket system (NCRP/CFCFRMS-style), bank lookup, SMS gateway and scammer registry, all labelled "Simulated", behind the same contracts a real integration would use
 - [x] Cost guard for the public link: 3 live calls per visitor per day, a $5 daily spend cap, past which the site offers replays
-- [x] 77 tests and CI: the call flow end to end in three languages, spoken numbers (हज़ार, lakh, डेढ़, साढ़े), digits spoken in Hindi, Marathi and English, validators, the API over WebSockets, the phone plumbing; GitHub Actions also builds and boots the Docker stack with no `.env`
+- [x] 78 tests and CI: the call flow end to end in three languages, spoken numbers (हज़ार, lakh, डेढ़, साढ़े), digits spoken in Hindi, Marathi and English, validators, the API over WebSockets, a whole phone call over the Twilio protocol with fake speech services; GitHub Actions also builds and boots the Docker stack with no `.env`
 
 **Opens in Round 3:** an Indian number, WhatsApp, "Ask Roko before you pay" (catching a scam while it is happening), more languages, voice takeover by an officer, an evidence PDF, and real integrations with the 1930 ticket system and banks.
 

@@ -5,8 +5,8 @@ Roko is an AI first responder for financial fraud in India. A victim calls, tell
 **Why voice.** Victims find out with the phone still in their hand: scared, often elderly, often not comfortable reading English. Telling the story takes two minutes; typing a 12-digit transaction ID in that state does not happen. A call works on any phone, even one without data. Banks can still hold stolen money if it is reported fast, ideally within the first hour, but in Mumbai victims averaged 15 attempts to reach the 1930 helpline and one call in four was answered. In 2025, Indians filed 24,02,579 financial-fraud complaints and reported ₹22,495 crore lost.
 
 - **Demo video (3 min):** _link added at submission_
-- **Live link:** _link added at submission_ (start with **Watch a call**: it plays a full call in one click)
-- **Deck:** `docs/Roko-deck.pdf` (added at submission)
+- **Live link:** https://roko-five.vercel.app (start with **Watch a call**: it plays a full call in one click; **Try it live** needs Chrome and a microphone, 3 calls per visitor per day)
+- **Deck:** [`docs/Roko-deck.pdf`](docs/Roko-deck.pdf)
 
 ## Run it
 

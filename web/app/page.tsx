@@ -22,14 +22,14 @@ export default function Home() {
           <h1>Say what happened.<br /><span>Roko stops the money.</span></h1>
           <p className="lede">
             Fraud victims call in panic, often elderly, often not in English. Roko answers at once, in Hindi, Marathi or English,
-            on any phone, asks only what is missing, and files the bank freeze request while the money can still be held.
+            asks only what is missing, and files the bank freeze request while the money can still be held.
           </p>
           <div className="cta">
             <Link className="btn big primary" href={featured ? `/watch?id=${featured.id}` : "/watch"}>▶ {hasRecorded ? "Watch a real call" : "Watch a call"}</Link>
             <Link className="btn big" href="/live">Try it live</Link>
-            <button className="btn big ghost" onClick={() => setPhoneNote((v) => !v)}>Phone line</button>
+            <button className="btn big ghost" onClick={() => setPhoneNote((v) => !v)}>Phone line: Round 3</button>
           </div>
-          {phoneNote ? <div className="note">The phone line is built and tested; the public number opens for the Round 3 finale.</div> : null}
+          {phoneNote ? <div className="note">The phone channel (Twilio Media Streams) is built and tested end to end over the Twilio protocol; a public Indian number opens in Round 3. Today, live calls run in the browser, including on a phone.</div> : null}
           {featured ? (
             <div className="hero-stats">
               <div><b>{featured.metrics.time_to_answer?.toFixed(1) ?? "0.8"} s</b><span>to answer</span></div>
@@ -52,7 +52,7 @@ export default function Home() {
       </section>
 
       <section className="why">
-        <div className="why-item"><b>15 attempts</b><span>Average tries to reach 1930 in Mumbai; one call in four answered (Aug–Oct).</span></div>
+        <div className="why-item"><b>15 attempts</b><span>Average tries to reach 1930 in Mumbai; one call in four answered (Aug–Oct 2023).</span></div>
         <div className="why-item"><b>₹22,495 crore</b><span>Reported lost to financial fraud in 2025, across 24 lakh complaints.</span></div>
         <div className="why-item"><b>The golden hour</b><span>Banks can still hold stolen money if it is reported fast. Every unanswered minute costs.</span></div>
       </section>

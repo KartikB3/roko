@@ -17,10 +17,10 @@ docker compose up
 
 No keys are needed. Without a `.env`, the landing page, every replay and the officer console work, and **Try it live** runs a real call in no-key mode: the browser's own speech recognition and voice (Chrome), the rule-based parser and the simulated bank and ticket systems. You can also type replies.
 
-With keys, live calls use Gemini for speech-to-text, Claude Haiku 5.5 for understanding and Google Chirp 3 HD voices:
+With keys, live calls use server speech-to-text (Gemini, or Google Cloud Speech-to-Text on the Google key alone; the live demo runs on Cloud Speech-to-Text), Claude Haiku 5.5 for understanding and Google Chirp 3 HD voices:
 
 ```bash
-cp .env.example .env    # add GEMINI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_TTS_API_KEY
+cp .env.example .env    # add ANTHROPIC_API_KEY, GOOGLE_TTS_API_KEY and optionally GEMINI_API_KEY
 docker compose up --build
 ```
 
@@ -35,8 +35,8 @@ The phone channel needs a public HTTPS address for Twilio, so it runs on the dep
 - [x] Real-life failure handling: noise (asks again for that one detail only), wrong-length numbers (says what is wrong, offers the keypad, then marks unverified so filing never waits), OTP/PIN/CVV read-outs (stopped and removed before any log or model sees them), language switches mid-call, distress (slower voice), threats or a request for a human (immediate handoff), silence (5 s, 15 s, 30 s), 6-minute limit
 - [x] Call recording and replay: every call leaves an event log (plus audio clips with keys) that the replay player runs; replays are static files, so they play even when the voice server sleeps
 - [x] Simulated ticket system (NCRP/CFCFRMS-style), bank lookup, SMS gateway and scammer registry, all labelled "Simulated", behind the same contracts a real integration would use
-- [x] Cost guard for the public link: 3 live calls per visitor per day, a $5 daily spend cap, past which the site offers replays
-- [x] 78 tests and CI: the call flow end to end in three languages, spoken numbers (हज़ार, lakh, डेढ़, साढ़े), digits spoken in Hindi, Marathi and English, validators, the API over WebSockets, a whole phone call over the Twilio protocol with fake speech services; GitHub Actions also builds and boots the Docker stack with no `.env`
+- [x] Cost guard for the public link: 3 live calls per visitor per day, a $5 daily spend cap, past which the site offers replays, and hard caps per provider (Anthropic $2, Gemini $3, Google Cloud $5); past a cap Roko stops calling that provider and falls back down its chain
+- [x] 83 tests and CI: the call flow end to end in three languages, spoken numbers (हज़ार, lakh, डेढ़, साढ़े), digits spoken in Hindi, Marathi and English, validators, the API over WebSockets, a whole phone call over the Twilio protocol with fake speech services; GitHub Actions also builds and boots the Docker stack with no `.env`
 
 **Opens in Round 3:** an Indian number, WhatsApp, "Ask Roko before you pay" (catching a scam while it is happening), more languages, voice takeover by an officer, an evidence PDF, and real integrations with the 1930 ticket system and banks.
 

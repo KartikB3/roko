@@ -63,7 +63,7 @@ export default function Live() {
       ) : keyless ? (
         <div className="note">Keys not set on this server: running in <b>no-key mode</b> with the browser&apos;s own speech and the rule-based parser. Live AI voices need the keys in <code>.env</code>. <Link href="/watch">Or watch a recorded call</Link>.</div>
       ) : health ? (
-        <div className="note ok">Live: {health.providers.stt.chain?.[0]} hears you, {health.providers.nlu.chain?.[0]} understands, {health.providers.tts.chain?.[0]} speaks. {health.calls_left_today !== null ? `${health.calls_left_today} live calls left for you today.` : ""}</div>
+        <div className="note ok">Live: {nice(health.providers.stt.chain?.[0])} hears you, {nice(health.providers.nlu.chain?.[0])} understands, {nice(health.providers.tts.chain?.[0])} speaks. {health.calls_left_today !== null ? `${health.calls_left_today} live calls left for you today.` : ""}</div>
       ) : null}
       {call.message ? <div className="note warn">{call.message} {call.status === "limited" || call.status === "error" ? <Link href="/watch">Watch a recorded call</Link> : null}</div> : null}
 
@@ -109,6 +109,20 @@ export default function Live() {
       </div>
     </main>
   );
+}
+
+const NICE: Record<string, string> = {
+  "cloud-speech": "Google Speech-to-Text",
+  "claude-haiku-5-5": "Claude Haiku 5.5",
+  "gemini-3.1-flash-lite": "Gemini 3.1 Flash-Lite",
+  "gemini-2.5-flash": "Gemini 2.5 Flash",
+};
+function nice(id?: string): string {
+  if (!id) return "";
+  if (NICE[id]) return NICE[id];
+  if (id.startsWith("Chirp3-HD")) return "Google Chirp 3 HD voice";
+  if (id.startsWith("Wavenet")) return "Google WaveNet voice";
+  return id;
 }
 
 function busNoise(): { stop: () => void } {

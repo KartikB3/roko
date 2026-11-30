@@ -226,7 +226,7 @@ code { background: #eef2f8; padding: 1px 6px; border-radius: 6px; font-size: 0.9
 .txn-st.confirmed { color: var(--ok); }
 .match-confirmed { border-color: #bfe5cf; box-shadow: 0 0 0 3px rgba(29, 138, 75, 0.08); }
 .match-found { border-color: #f1d8a7; box-shadow: 0 0 0 3px rgba(224, 164, 58, 0.12); }
-.sim { position: absolute; right: 12px; bottom: 10px; font-size: 10px; font-weight: 700; color: #98a2b3; text-transform: uppercase; letter-spacing: 0.05em; }
+.sim { display: block; text-align: right; margin-top: 8px; font-size: 10px; font-weight: 700; color: #98a2b3; text-transform: uppercase; letter-spacing: 0.05em; }
 .registry { border-color: #f5c2c2; background: #fff8f8; animation: rise 0.35s ease-out; }
 .registry-badge { font-size: 11px; font-weight: 800; color: #b42318; text-transform: uppercase; letter-spacing: 0.06em; }
 .registry-id { font-size: 18px; font-weight: 700; margin: 2px 0; }
@@ -279,7 +279,19 @@ code { background: #eef2f8; padding: 1px 6px; border-radius: 6px; font-size: 0.9
   .nav { flex-direction: column; gap: 8px; }
   .nav nav { gap: 14px; font-size: 14px; flex-wrap: wrap; justify-content: center; }
   .hero h1 { font-size: 38px; }
+  .hero-stats { flex-wrap: wrap; gap: 18px; }
   .steps, .why { grid-template-columns: 1fr; }
-  .phone { width: 100%; max-width: 380px; height: 700px; }
-  .field { grid-template-columns: 110px 1fr auto; }
+  .landing, .split-page { padding-left: 16px; padding-right: 16px; }
+  .replay-head h1 { font-size: 22px; }
+  .replay-head p { font-size: 14px; }
+  /* On a real phone the call fills the screen: no phone drawing inside the phone. */
+  .phone { width: 100%; max-width: none; height: min(80svh, 680px); min-height: 520px; border: 0; border-radius: 22px; box-shadow: none; }
+  .phone-notch, .phone-status { display: none; }
+  .phone-tabs { margin-top: 14px; }
+  .dial-num { font-size: 56px; }
+  .cap { font-size: 17px; }
+  .field { grid-template-columns: 96px 1fr auto; }
+  .strip { grid-template-columns: repeat(2, 1fr); }
+  .metric { border-bottom: 1px solid var(--line); }
+  .typebox input { min-width: 0; }
 }

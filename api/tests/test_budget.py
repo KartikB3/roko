@@ -102,3 +102,32 @@ async def test_voice_plays_cached_lines_but_buys_nothing_new_past_its_cap(monkey
     assert (await tts.synthesize("Naya vakya", "hi"))[0] is None   # new audio: not bought
     assert bought == ["Namaste"]
     assert not settings.has_tts
+
+
+async def test_wispr_hears_first_and_google_takes_over_if_it_fails(monkeypatch):
+    monkeypatch.setattr(settings, "wispr_api_key", "test")
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    monkeypatch.setattr(settings, "google_tts_api_key", "test")
+    tried = []
+
+    async def fake_wispr(audio, lang_hint):
+        tried.append("wispr")
+        return stt.Transcript("48000 kat gaye", "hi", 0.8, "wispr", 300, 0.0)
+
+    async def fake_cloud(audio, mime, rate, lang_hint):
+        tried.append("cloud")
+        return stt.Transcript("48000 kat gaye", "hi", 0.9, "cloud-speech", 900, 0.001)
+
+    monkeypatch.setattr(stt, "_wispr", fake_wispr)
+    monkeypatch.setattr(stt, "_cloud_speech", fake_cloud)
+    wav = b"RIFF" + b"\0" * 100
+    assert (await stt.transcribe(wav, "audio/wav", 16000)).provider == "wispr"
+
+    async def down(audio, lang_hint):
+        tried.append("wispr")
+        raise RuntimeError("wispr down")
+
+    monkeypatch.setattr(stt, "_wispr", down)
+    assert (await stt.transcribe(wav, "audio/wav", 16000)).provider == "cloud-speech"
+    assert tried == ["wispr", "wispr", "cloud"]
+    assert (await stt.transcribe(wav, "audio/wav", 8000)).provider == "cloud-speech"   # phone audio: 8 kHz, not for Wispr

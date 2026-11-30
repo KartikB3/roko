@@ -113,6 +113,7 @@ export default function Live() {
 }
 
 const NICE: Record<string, string> = {
+  "wispr": "Wispr Flow",
   "cloud-speech": "Google Speech-to-Text",
   "claude-haiku-5-5": "Claude Haiku 5.5",
   "gemini-3.1-flash-lite": "Gemini 3.1 Flash-Lite",

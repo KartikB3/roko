@@ -20,6 +20,7 @@ def _float(name: str, default: float) -> float:
 
 @dataclass
 class Settings:
+    wispr_api_key: str = field(default_factory=lambda: _env("WISPR_API_KEY"))
     gemini_api_key: str = field(default_factory=lambda: _env("GEMINI_API_KEY"))
     anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY"))
     google_tts_api_key: str = field(default_factory=lambda: _env("GOOGLE_TTS_API_KEY"))
@@ -56,7 +57,8 @@ class Settings:
     def has_stt(self) -> bool:
         from .budget import ok
         # Gemini first; Cloud Speech-to-Text on the Google key also serves on its own.
-        return bool(self.gemini_api_key and ok("gemini")) or bool(self.google_tts_api_key and ok("google"))
+        return (bool(self.wispr_api_key) or bool(self.gemini_api_key and ok("gemini"))
+                or bool(self.google_tts_api_key and ok("google")))
 
     @property
     def has_nlu(self) -> bool:

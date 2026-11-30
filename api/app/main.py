@@ -81,7 +81,8 @@ async def health(request: Request, visitor: Optional[str] = None) -> dict:
         "mode": mode(),
         "providers": {
             "stt": {"live": settings.has_stt, "chain": (
-                ([settings.stt_model, settings.stt_fallback_model] if settings.gemini_api_key else [])
+                (["wispr"] if settings.wispr_api_key else [])
+                + ([settings.stt_model, settings.stt_fallback_model] if settings.gemini_api_key else [])
                 + (["cloud-speech"] if settings.google_tts_api_key else [])) if settings.has_stt else ["browser (Web Speech API)"]},
             "nlu": {"live": settings.has_nlu, "chain": ([settings.nlu_model] if settings.anthropic_api_key else [])
                     + ([settings.nlu_fallback_model] if settings.gemini_api_key else []) + ["rules"]},

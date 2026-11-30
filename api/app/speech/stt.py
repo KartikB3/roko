@@ -1,4 +1,6 @@
-"""Speech-to-text: Gemini 3.1 Flash-Lite → Gemini 2.5 Flash → Cloud Speech-to-Text.
+"""Speech-to-text: Wispr Flow → Gemini 3.1 Flash-Lite → Gemini 2.5 Flash → Cloud Speech-to-Text.
+
+Each provider is used only when its key is set.
 
 Each provider gets a timeout; on a timeout or error the next one handles that turn."""
 from __future__ import annotations
@@ -52,6 +54,31 @@ async def _gemini(model: str, audio: bytes, mime: str) -> Transcript:
                       model, int((time.perf_counter() - t0) * 1000), cost)
 
 
+WISPR_URL = "https://platform-api.wisprflow.ai/api/v1/dash/api"
+
+
+async def _wispr(audio: bytes, lang_hint: str) -> Transcript:
+    """Wispr Flow REST transcription: base64 16 kHz WAV in, text and detected language out.
+    The API returns no confidence, so a clear non-empty transcript counts as 0.8."""
+    t0 = time.perf_counter()
+    langs = {"mr": ["mr", "hi", "en"], "en": ["en", "hi"]}.get(lang_hint, ["hi", "en"])
+    body = {"audio": base64.b64encode(audio).decode(), "language": langs,
+            "context": {"app": {"type": "other", "name": "Roko 1930 helpline"},
+                        "dictionary_context": ["Roko", "UPI", "OTP", "SBI", "HDFC", "ICICI", "UTR", "1930"]}}
+    r = await client().post(WISPR_URL, json=body, headers={"Authorization": f"Bearer {settings.wispr_api_key}"},
+                            timeout=settings.stt_timeout_s)
+    if r.status_code in (400, 422):   # the OpenAPI spec also lists the legacy "properties" as required
+        body["properties"] = {}
+        r = await client().post(WISPR_URL, json=body, headers={"Authorization": f"Bearer {settings.wispr_api_key}"},
+                                timeout=settings.stt_timeout_s)
+    r.raise_for_status()
+    data = r.json()
+    text = (data.get("text") or "").strip()
+    det = (data.get("detected_language") or lang_hint or "hi")[:2].lower()
+    lang = det if det in ("hi", "mr", "en") else "hi"
+    return Transcript(text, lang, 0.8 if text else 0.0, "wispr", int((time.perf_counter() - t0) * 1000), 0.0)
+
+
 async def _cloud_speech(audio: bytes, mime: str, rate: int, lang_hint: str) -> Transcript:
     """Last resort: Cloud Speech-to-Text v1p1beta1 with Indian language alternatives."""
     t0 = time.perf_counter()
@@ -74,21 +101,26 @@ async def _cloud_speech(audio: bytes, mime: str, rate: int, lang_hint: str) -> T
 
 async def transcribe(audio: bytes, mime: str = "audio/wav", rate: int = 16000, lang_hint: str = "hi") -> Optional[Transcript]:
     chain = []
+    if settings.wispr_api_key and mime == "audio/wav" and rate == 16000:
+        chain.append(("wispr", ""))
     if settings.gemini_api_key:
         chain += [("gemini", settings.stt_model), ("gemini", settings.stt_fallback_model)]
     if settings.google_tts_api_key and mime == "audio/wav":
         chain.append(("cloud", ""))
     for kind, model in chain:
-        provider = "gemini" if kind == "gemini" else "google"
-        if not budget.ok(provider):
+        provider = {"gemini": "gemini", "wispr": "wispr"}.get(kind, "google")
+        if provider != "wispr" and not budget.ok(provider):   # Wispr publishes no price to count
             continue
         try:
-            if kind == "gemini":
+            if kind == "wispr":
+                tr = await asyncio.wait_for(_wispr(audio, lang_hint), timeout=settings.stt_timeout_s + 0.5)
+            elif kind == "gemini":
                 tr = await asyncio.wait_for(_gemini(model, audio, mime), timeout=settings.stt_timeout_s + 0.5)
             else:
                 pcm = audio[44:] if audio[:4] == b"RIFF" else audio
                 tr = await asyncio.wait_for(_cloud_speech(pcm, mime, rate, lang_hint), timeout=settings.stt_timeout_s + 0.5)
-            budget.add(provider, tr.cost_usd)
+            if provider != "wispr":
+                budget.add(provider, tr.cost_usd)
             return tr
         except Exception as e:
             log.warning("stt %s %s failed: %s", kind, model, repr(e)[:200])

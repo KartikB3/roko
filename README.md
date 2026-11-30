@@ -67,6 +67,11 @@ The phone channel needs a public HTTPS address for Twilio, so it runs on the dep
 
 More in [docs/DESIGN.md](docs/DESIGN.md).
 
+## Built with Wispr Flow
+
+- **How it was built:** Roko was built by voice. Prompts, design notes and this README were dictated with Wispr Flow, the same idea Roko rests on: people say things faster and more completely than they type them.
+- **In the product:** Roko's speech-to-text chain starts with the **Wispr Flow API** (`api/app/speech/stt.py`): each caller turn goes to Wispr as 16 kHz WAV, with Hindi, Marathi and English as the expected languages and helpline words (UPI, OTP, UTR, bank names) as dictionary context. If Wispr fails or is slow on a turn, Google Cloud Speech-to-Text takes that turn, so a call never breaks. The Wispr API is by approved access; it switches on when `WISPR_API_KEY` is set. The live demo runs on Google Cloud Speech-to-Text until that key is in place.
+
 ## Outside services, cost and risk
 
 | Service | Used for | Price (30 Nov 2026) | If it fails |

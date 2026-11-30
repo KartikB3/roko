@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roko deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  :root { --blue:#0b3d91; --teal:#0f8b8d; --green:#0e9f6e; --grey:#5b6b82; --ink:#1c2533; --line:#d7e0ec; --soft:#f3f7fb; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:#fff; color:var(--ink); font-family:"Noto Sans","Noto Sans Devanagari",Arial,sans-serif; }
+  .slide { width:13.333in; height:7.5in; padding:0.6in 0.75in 0.5in; position:relative; page-break-after:always; break-after:page; overflow:hidden; display:flex; flex-direction:column; }
+  .label { font-size:11pt; font-weight:600; letter-spacing:.12em; color:var(--teal); text-transform:uppercase; margin-bottom:10px; }
+  h1 { font-size:32pt; line-height:1.15; color:var(--blue); margin:0 0 18px; font-weight:700; max-width:11.5in; }
+  h2 { font-size:28pt; line-height:1.2; color:var(--blue); margin:0 0 18px; font-weight:700; max-width:11.5in; }
+  p, li { font-size:16.5pt; line-height:1.45; margin:0 0 10px; }
+  ul { margin:0; padding-left:1.1em; }
+  .foot { position:absolute; left:0.75in; right:0.75in; bottom:0.28in; display:flex; justify-content:space-between; font-size:9.5pt; color:var(--grey); border-top:1px solid var(--line); padding-top:6px; }
+  .foot .src { max-width:10.5in; }
+  .grid { display:grid; gap:18px; }
+  .g2 { grid-template-columns:1fr 1fr; } .g3 { grid-template-columns:repeat(3,1fr); } .g4 { grid-template-columns:repeat(4,1fr); }
+  .card { border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--soft); }
+  .card b { color:var(--blue); }
+  .card p { font-size:14.5pt; margin:0; }
+  .big { font-size:34pt; font-weight:700; color:var(--blue); line-height:1.1; }
+  .big.green { color:var(--green); }
+  .cap { font-size:13pt; color:var(--grey); margin-top:6px; }
+  .flow { display:flex; gap:10px; align-items:stretch; margin-top:8px; }
+  .flow .step { flex:1; border:2px solid var(--teal); border-radius:12px; padding:12px; font-size:13.5pt; line-height:1.35; background:#fff; }
+  .flow .step b { display:block; color:var(--teal); font-size:11pt; letter-spacing:.08em; margin-bottom:4px; }
+  .flow .step.done { border-color:var(--green); } .flow .step.done b { color:var(--green); }
+  .arrow { align-self:center; color:var(--teal); font-size:20pt; }
+  table { border-collapse:collapse; width:100%; font-size:13pt; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; line-height:1.35; }
+  th { color:var(--teal); font-size:11pt; letter-spacing:.06em; text-transform:uppercase; }
+  .quote { font-size:22pt; color:var(--blue); line-height:1.4; border-left:5px solid var(--teal); padding-left:20px; margin:10px 0 16px; }
+  .quote small { display:block; font-size:15pt; color:var(--grey); margin-top:6px; }
+  .bar { display:flex; height:46px; border-radius:8px; overflow:hidden; margin:6px 0 4px; font-size:11.5pt; color:#fff; }
+  .bar span { display:flex; align-items:center; justify-content:center; white-space:nowrap; }
+  .title { justify-content:center; }
+  .title h1 { font-size:46pt; }
+  .tag { display:inline-block; background:var(--green); color:#fff; border-radius:6px; padding:2px 10px; font-size:12pt; font-weight:600; }
+  .nest { position:relative; height:3.3in; }
+  .nest div { position:absolute; border:2px solid var(--teal); border-radius:14px; padding:10px 14px; font-size:13pt; }
+  a { color:var(--blue); }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <div class="label">Wispr Flow · Build for Bharat · Round 2</div>
+  <h1>Roko: say what happened,<br>Roko stops the money</h1>
+  <p style="font-size:20pt;max-width:10.5in">An AI first responder for India's 1930 cyber-fraud helpline. Any victim, in Hindi, Marathi, English or a mix, tells the story once, and Roko files the bank freeze request within minutes, while the money can still be held.</p>
+  <div class="quote" style="margin-top:18px">"मेरे SBI खाते से 48,000 कट गए, आधा घंटा पहले।"<small>"₹48,000 went from my SBI account half an hour ago." Roko: one question, one "haan", filed.</small></div>
+  <p style="font-size:14pt;color:var(--grey)">Kartik Bulusu · Repo: github.com/KartikB3/roko</p>
+  <div class="foot"><span>Roko</span><span>1</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="label">Problem</div>
+  <h2>Fraud victims lose the golden hour waiting to be heard</h2>
+  <div class="grid g3" style="margin:6px 0 18px">
+    <div class="card"><div class="big">24,02,579</div><p>financial-fraud complaints in 2025, with <b>₹22,495 crore</b> reported lost</p></div>
+    <div class="card"><div class="big">3.24 crore</div><p>calls to 1930 in 2025: about one a second, more than triple 2023's daily volume</p></div>
+    <div class="card"><div class="big">70–80% vs 15–20%</div><p>success rate of reports in the first two hours vs later (Mumbai police, 2023)</p></div>
+  </div>
+  <p>Speed decides whether money comes back, and victims can't get through. In Mumbai, callers needed <b>15 attempts</b> on average and <b>one call in four</b> was answered (Aug–Oct 2023). Every unanswered minute is money that leaves the first bank account.</p>
+  <div class="foot"><span class="src">Sources: MoS Home Affairs, Rajya Sabha reply (11 Feb 2026); The Mainstream (1930 call volume); Free Press Journal (8 Nov 2023)</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="label">Problem · Users</div>
+  <h2>The people who need 1930 most are the least able to wait or type</h2>
+  <div class="grid g4" style="margin-top:6px">
+    <div class="card"><b>Victims</b><p>Scared, often elderly, often not comfortable in English, often on a basic phone. They find out with the phone in hand.</p></div>
+    <div class="card"><b>Family</b><p>A son or daughter calling for a parent, retelling a story they only half know.</p></div>
+    <div class="card"><b>1930 officers</b><p>Telangana's 15-person centre takes about 1,400 calls a day; one complaint can take 20 minutes to register.</p></div>
+    <div class="card"><b>Bank fraud desks</b><p>Can hold money only on a precise request (amount, time, transaction) that arrives fast.</p></div>
+  </div>
+  <p style="margin-top:20px">Roko serves all four from one call: the victim talks, the officer supervises, the bank gets a complete, checked request.</p>
+  <div class="foot"><span class="src">Source: Hyderabad Mail, Telangana AI voice agent pilot (6 Feb 2026)</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="label">Problem · Why voice</div>
+  <h2>Voice is the only interface that works in that moment</h2>
+  <div class="quote">"Bank wala ban ke call aaya, OTP le liya, mere SBI account se 48,000 kat gaye."<small>"Someone posing as the bank called, took my OTP, and ₹48,000 went from my SBI account."</small></div>
+  <ul>
+    <li>Telling the story takes two minutes. Typing a 12-digit transaction ID while panicking does not happen.</li>
+    <li>A spoken story already holds most of the complaint: amount, bank, time, how it happened.</li>
+    <li>Voice needs no app, no literacy in English and, over a phone line, no data.</li>
+  </ul>
+  <div class="foot"><span>Roko</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="label">Solution</div>
+  <h2>One call, and the freeze request is filed within minutes</h2>
+  <div class="flow">
+    <div class="step"><b>1 · ANSWER</b>Answered at once, in Hindi, Marathi or English</div><div class="arrow">→</div>
+    <div class="step"><b>2 · STORY</b>The caller tells it their way; Roko listens</div><div class="arrow">→</div>
+    <div class="step"><b>3 · SAFETY</b>Checks no one is still asking for an OTP</div><div class="arrow">→</div>
+    <div class="step"><b>4 · ASK</b>At most two questions, only for what is missing</div><div class="arrow">→</div>
+    <div class="step"><b>5 · CONFIRM</b>Bank finds the debit; the caller says one "haan"</div><div class="arrow">→</div>
+    <div class="step done"><b>6 · FILED</b>Spoken consent, request filed, SMS acknowledgement</div>
+  </div>
+  <p style="margin-top:22px"><b>Confirm, don't dictate.</b> Once amount, time and bank are known, the bank lookup finds the debit from the caller's registered mobile, and the caller confirms it with one "haan" instead of reading 12 digits. If there is no match, Roko reads the UTR back in groups and accepts a one-digit fix ("nahi, aakhri 7 hai").</p>
+  <p>An officer watches every call live on a console and can take over with full context.</p>
+  <div class="foot"><span>Roko</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="label">Solution · Working prototype</div>
+  <h2>It works today, end to end, in three languages</h2>
+  <div class="grid g2">
+    <div>
+      <ul>
+        <li><b>Live calls</b> in the browser, including on a phone: mic with turn detection and interruptions, keypad entry, typed replies.</li>
+        <li><b>Officer console:</b> colour-coded complaint card, golden-hour timer, bank-match panel, scammer-list badge, filed banner with acknowledgement number, transcript with English translation, take over.</li>
+        <li><b>Real-life failures handled:</b> noise, misheard digits, OTP read-outs, language switches, threats, silence.</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><b>Phone channel</b> over Twilio Media Streams: built and tested end to end over the Twilio protocol; the public Indian number opens in Round 3.</li>
+        <li><b>83 automated tests</b> and CI; <code>docker compose up</code> runs the whole system with no keys at all.</li>
+        <li><b>Replays</b> of calls play in one click on the site; scripted ones are labelled "scripted simulation".</li>
+        <li>Ticket system, bank lookup, SMS and scammer list are <b>simulated</b> and labelled, behind real-integration contracts.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="cap">Video, live link and repo: see the last slide.</p>
+  <div class="foot"><span class="src">Every claim is checkable in the repo README, the video and the live link</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="label">Solution · How it's built</div>
+  <h2>AI understands, code decides</h2>
+  <div class="flow" style="margin-bottom:16px">
+    <div class="step"><b>SPEECH → TEXT</b>Wispr Flow API → Google Speech-to-Text → browser speech</div><div class="arrow">→</div>
+    <div class="step"><b>OTP CHECK</b>Rules; an OTP never reaches a model</div><div class="arrow">→</div>
+    <div class="step"><b>UNDERSTAND</b>Claude Haiku 5.5 → Gemini → rules, strict JSON</div><div class="arrow">→</div>
+    <div class="step"><b>VALIDATE</b>Code checks every number; digits count only if spoken</div><div class="arrow">→</div>
+    <div class="step"><b>CALL FLOW</b>Fixed, tested state machine picks the next step</div><div class="arrow">→</div>
+    <div class="step"><b>VOICE</b>Reviewed line per language → Chirp 3 HD, cached</div>
+  </div>
+  <p><b>Built with Wispr Flow:</b> Roko was built by voice, with prompts and docs dictated in Wispr Flow, and its speech-to-text chain starts with the Wispr Flow API (switched on with an API key; Google Speech-to-Text takes any turn Wispr misses).</p>
+  <p>The models only turn speech into text and text into checked fields. They never choose the next step and never write what Roko says: every line is written in advance in Hindi, Marathi and English. Every provider has a fallback, and every decision goes into an audit log that the console and replays show.</p>
+  <div class="foot"><span>Roko · api/app/flow.py, api/app/templates.py, api/app/nlu/</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="label">Solution · Safety</div>
+  <h2>Built to be trusted by scared people and by the state</h2>
+  <div class="grid g3">
+    <div class="card"><b>Never asks for an OTP, PIN or CVV</b><p>If a caller starts reading one out, Roko stops them and the digits are removed before any log or model sees them.</p></div>
+    <div class="card"><b>Never calls anyone</b><p>Updates come only by SMS, and every call ends with that warning: "refund recovery" calls are the next scam.</p></div>
+    <div class="card"><b>Spoken consent</b><p>Recorded before anything is filed.</p></div>
+    <div class="card"><b>Privacy</b><p>Caller numbers masked on every screen, log and replay; only an account's last four digits stored.</p></div>
+    <div class="card"><b>People first</b><p>Threats, distress or "I want an officer" hand the call straight to a person.</p></div>
+    <div class="card"><b>Audit and spend limits</b><p>Every decision logged; hard spending caps per AI provider with automatic fallback.</p></div>
+  </div>
+  <div class="foot"><span>Roko · docs/SAFETY.md</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="label">Addressable market</div>
+  <h2>Every 1930 call in India, and states are already buying AI for it</h2>
+  <div class="grid g2">
+    <div>
+      <ul>
+        <li><b>Volume:</b> 3.24 crore calls to 1930 and 24 lakh financial-fraud complaints in 2025.</li>
+        <li><b>Buyers:</b> I4C's national 1930 centre and 36 state and UT cyber cells, then bank fraud desks and other helplines.</li>
+        <li><b>Demand is real:</b> the Home Minister's directive to revamp 1930 with AI and multilingual support (17 June 2026); Telangana's AI voice agent pilot for 1930 overflow (Feb 2026).</li>
+        <li><b>Size:</b> at an assumed ₹10 per handled call, 1930 alone is about ₹32 crore a year (price to be confirmed with a pilot).</li>
+      </ul>
+    </div>
+    <div class="nest">
+      <div style="inset:0;background:var(--soft)">Banks and other helplines</div>
+      <div style="inset:0.45in 0.3in 0.3in 0.3in;background:#fff">National 1930: 3.24 crore calls a year</div>
+      <div style="inset:1.05in 0.7in 0.65in 0.7in;background:var(--soft);border-color:var(--green)"><b style="color:var(--green)">Start:</b> one state's 1930 overflow</div>
+    </div>
+  </div>
+  <div class="foot"><span class="src">Sources: The Mainstream; MoS Home Affairs reply (11 Feb 2026); Asianet Newsable (June 2026); Hyderabad Mail (6 Feb 2026)</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="label">Third-party dependencies: cost and availability risks</div>
+  <h2>Every outside service has a price, a risk and a fallback</h2>
+  <table>
+    <tr><th>Service</th><th>Used for</th><th>Price (Nov 2026)</th><th>Risk</th><th>Fallback</th></tr>
+    <tr><td>Wispr Flow API</td><td>Speech to text, first choice</td><td>Usage-based; access by approval</td><td>Access, language coverage</td><td>Google Speech-to-Text takes the turn</td></tr>
+    <tr><td>Google Speech-to-Text / Gemini</td><td>Speech to text</td><td>$0.016 a minute / about ₹5.5 an hour of audio</td><td>Outage, prepaid credit, price change</td><td>Each other, then the browser's own recognition</td></tr>
+    <tr><td>Claude Haiku 5.5</td><td>Understanding, strict JSON</td><td>$0.10 in, $0.50 out per million tokens</td><td>Outage, slow reply</td><td>Gemini, then the rule-based parser</td></tr>
+    <tr><td>Google Chirp 3 HD</td><td>Roko's voice</td><td>$30 per million characters; first million a month free</td><td>Voice not offered in a language</td><td>WaveNet, then the browser's voice; fixed lines cached</td></tr>
+    <tr><td>Twilio</td><td>Phone number and audio stream</td><td>$1.15 a month + $0.0125 a minute</td><td>US number; cost of calls from India</td><td>Browser calls; Indian telephony in production</td></tr>
+    <tr><td>Cloud Run, Vercel</td><td>Voice server, website, replays</td><td>Free tiers</td><td>Cold starts, limits</td><td>Replays are static files and keep working</td></tr>
+  </table>
+  <p style="margin-top:12px">Production path: an Indian telephony provider and India-hosted models; hard spending caps per provider are already in the code.</p>
+  <div class="foot"><span>Roko · docs/COSTS.md, README</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="label">Third-party dependencies · Cost</div>
+  <h2>₹2.4–6 a call, against ₹22,495 crore lost</h2>
+  <p><b>Production cost per 4-minute call in India</b> (upper end shown):</p>
+  <div class="bar">
+    <span style="width:25%;background:var(--blue)">Phone line ₹1.52</span>
+    <span style="width:4.3%;background:var(--teal)"></span>
+    <span style="width:4.1%;background:#3aa6a8"></span>
+    <span style="width:24.6%;background:#6c8fc9">Voice ₹1.50</span>
+    <span style="width:6%;background:var(--grey)"></span>
+    <span style="width:36%;background:#c9d6e8;color:var(--ink)">headroom to ₹6</span>
+  </div>
+  <p class="cap">Phone line ₹1.52 · speech-to-text ₹0.26 · understanding ₹0.25 · voice ₹1.50 (fixed lines reused) · SMS ₹0.36</p>
+  <ul style="margin-top:12px">
+    <li>At 3.24 crore calls a year: <b>₹8–20 crore</b>, under <b>0.1%</b> of the money reported lost in 2025.</li>
+    <li>Fast reporting has already saved over <b>₹8,189 crore</b> since 2021. Holding just 0.1% more of what is lost would pay for every 1930 call.</li>
+    <li>Prototype: about ₹9 a phone call, about ₹4.50 a browser call.</li>
+  </ul>
+  <div class="foot"><span class="src">Sources: docs/COSTS.md (prices checked 30 Nov 2026, ₹95 to the dollar); MoS Home Affairs reply (11 Feb 2026)</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="label">Go-to-market</div>
+  <h2>Start as overflow for one state's 1930 line, then go national</h2>
+  <div class="grid g3">
+    <div class="card"><b>Months 0–3 · Pilot</b><p>Overflow for one state cyber cell, filing into the existing NCRP flow. Measure calls answered, time to file and money held.</p></div>
+    <div class="card"><b>Months 3–12 · National</b><p>I4C's national 1930 centre, more languages, listing on the Government e-Marketplace so other states can buy directly.</p></div>
+    <div class="card"><b>Then · Banks</b><p>Bank partnerships for direct lookups and holds, and "Ask Roko before you pay" to stop scams while they happen.</p></div>
+  </div>
+  <p style="margin-top:20px"><b>Pricing:</b> per handled call, so a state pays only for calls Roko actually takes. <b>Why states say yes:</b> no new hardware, the officer stays in control, and every call leaves an audit log.</p>
+  <div class="foot"><span>Roko</span><span>12</span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="label">Impact and next</div>
+  <h2>Every call answered, every freeze request filed in minutes</h2>
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card"><div class="big green">Every call</div><p>answered at once (target), instead of one in four</p></div>
+    <div class="card"><div class="big green">Minutes</div><p>from "hello" to a filed freeze request (target: under 3), measured on every call</p></div>
+    <div class="card"><div class="big green">1 officer</div><p>supervising many calls instead of typing one complaint for 20 minutes</p></div>
+  </div>
+  <p><b>Round 3:</b> an Indian phone number, WhatsApp, more languages, officer voice takeover, evidence PDF, real integrations with the 1930 ticket system and banks.</p>
+  <p><b>Built with Wispr Flow</b>, by voice. <b>Team:</b> Kartik Bulusu: B.Tech EXTC with a Data Science minor, VJTI Mumbai (2027); payments compliance engineering at a global bank.</p>
+  <p><b>Links:</b> repo <a href="https://github.com/KartikB3/roko">github.com/KartikB3/roko</a> · live link <a id="live" href="https://roko-five.vercel.app">roko-five.vercel.app</a></p>
+  <div class="foot"><span>Roko · impact figures are targets for the pilot</span><span>13</span></div>
+</section>
+
+<!-- A1 -->
+<section class="slide">
+  <div class="label">Appendix</div>
+  <h2>How Roko handles real calls</h2>
+  <p><b>Flow:</b> GREET → STORY → SAFETY → ASK ⇄ CONFIRM → CONSENT → FILE → ACK → END, with exits from any step to officer handoff, the OTP stop and the silence ladder. Roko files once amount, time and bank are confirmed and there is one identifier: a bank-matched transaction, a UTR, or the scammer's UPI ID or phone.</p>
+  <table>
+    <tr><th>Situation</th><th>What Roko does</th></tr>
+    <tr><td>Noise or an unclear answer</td><td>Asks again for that one detail only</td></tr>
+    <tr><td>Wrong-length number</td><td>Says what is wrong, offers the keypad, then marks it unverified so filing never waits</td></tr>
+    <tr><td>OTP, PIN or CVV read out</td><td>Stops the caller; digits removed before any log or model sees them</td></tr>
+    <tr><td>Language switch mid-call</td><td>Follows the caller into Hindi, Marathi or English</td></tr>
+    <tr><td>Distress</td><td>Speaks more slowly</td></tr>
+    <tr><td>Threat, or "I want an officer"</td><td>Immediate handoff to a person</td></tr>
+    <tr><td>Silence</td><td>Prompts at 5, 15 and 30 seconds; calls end politely at 6 minutes</td></tr>
+  </table>
+  <div class="foot"><span>Roko · README, docs/DESIGN.md</span><span>14</span></div>
+</section>
+
+<!-- A2 -->
+<section class="slide">
+  <div class="label">Appendix</div>
+  <h2>Cost model</h2>
+  <p>A 4-minute call: the caller speaks about 2 minutes, Roko about 1.5 minutes (about 1,300 characters), 12 turns.</p>
+  <table>
+    <tr><th>Cost per call</th><th>Prototype phone</th><th>Browser</th><th>Production in India</th></tr>
+    <tr><td>Phone line</td><td>₹4.75</td><td>₹0</td><td>₹1.52 (Indian provider at ₹0.38 a minute)</td></tr>
+    <tr><td>Speech-to-text</td><td>₹0.26</td><td>₹0.26</td><td>₹0.26</td></tr>
+    <tr><td>Understanding</td><td>₹0.25</td><td>₹0.25</td><td>₹0.25</td></tr>
+    <tr><td>Voice</td><td>₹3.70</td><td>₹3.70</td><td>₹1.50 (fixed lines reused)</td></tr>
+    <tr><td>SMS</td><td>simulated</td><td>simulated</td><td>₹0.36</td></tr>
+    <tr><td><b>Total</b></td><td><b>about ₹9</b></td><td><b>about ₹4.50</b></td><td><b>₹2.4–6</b></td></tr>
+  </table>
+  <p style="margin-top:12px">Guards on the public demo: 3 live calls per visitor per day, a $5 daily spend cap, hard caps per AI provider, 6-minute calls.</p>
+  <div class="foot"><span>Roko · docs/COSTS.md (prices checked 30 Nov 2026)</span><span>15</span></div>
+</section>
+
+<!-- A3 -->
+<section class="slide">
+  <div class="label">Appendix</div>
+  <h2>Sources</h2>
+  <ul style="font-size:13pt">
+    <li style="font-size:13pt">Financial-fraud complaints (24,02,579), losses (₹22,495 crore) and money saved (₹8,189 crore since 2021): Minister of State for Home Affairs, Rajya Sabha reply, via Dynamite News, 11 Feb 2026. dynamitenews.com</li>
+    <li style="font-size:13pt">Calls to 1930 in 2025 (3.24 crore, about 88,976 a day; 26,411 a day in 2023): The Mainstream. themainstream.co.in/?p=120850</li>
+    <li style="font-size:13pt">Golden hours (70–80% vs 15–20%) and reaching 1930 in Mumbai (15 attempts, one call in four answered, Aug–Oct 2023): Free Press Journal, 8 Nov 2023. freepressjournal.in</li>
+    <li style="font-size:13pt">Telangana AI voice agent pilot, 15 staff, about 1,400 calls a day, up to 20 minutes per complaint: Hyderabad Mail, 6 Feb 2026. hyderabadmail.com</li>
+    <li style="font-size:13pt">Home Minister's directive to revamp 1930 with AI and multilingual support, 17 June 2026: Asianet Newsable. newsable.asianetnews.com</li>
+    <li style="font-size:13pt">Prices of outside services: provider pricing pages, listed in docs/COSTS.md, checked 30 Nov 2026.</li>
+    <li style="font-size:13pt">Product claims: the repository README, the code and the demo video.</li>
+  </ul>
+  <div class="foot"><span>Roko</span><span>16</span></div>
+</section>
+
+</body>
+</html>

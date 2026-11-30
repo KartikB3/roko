@@ -72,6 +72,13 @@ export function useReplay(id: string | null, source: "static" | "api" = "static"
     if (last.current === null) last.current = ts;
     const dt = (ts - last.current) / 1000;
     last.current = ts;
+    // Scripted calls are voiced by the browser, whose lines run longer than the script's
+    // timings: hold the clock while a line is still being spoken, so no line is cut off
+    // and the screen stays in step with what you hear.
+    if (data.kind === "scripted" && voiceRef.current && speaker.current?.busy) {
+      raf.current = requestAnimationFrame(tick);
+      return;
+    }
     posRef.current += dt;
     const events = data.events;
     let s: CallState | null = null;
@@ -103,7 +110,6 @@ export function useReplay(id: string | null, source: "static" | "api" = "static"
         // recorded calls are retimed so each clip starts after the previous one ends
         sp.push({ url: clipBase + e.clip, text: e.text, lang: e.lang || e.language || "hi" });
       } else if (voiceRef.current && !e.unclear) {
-        sp.stop();
         sp.push({ text: e.text, lang: e.lang || e.language || "hi", caller: e.type === "caption", slow: e.slow });
       }
     }

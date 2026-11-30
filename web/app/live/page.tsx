@@ -7,10 +7,10 @@ import Phone from "@/components/Phone";
 import { apiBase, getHealth, Health, visitorId } from "@/lib/api";
 import { useLiveCall } from "@/lib/useLiveCall";
 
-const CALLERS: { name: string; lines: string[] }[] = [
-  { name: "Hinglish · UPI fraud", lines: ["Bank wala ban ke call aaya, OTP le liya, mere SBI account se 48,000 kat gaye, aadha ghanta pehle.", "Nahi, ab call kat gaya hai.", "Haan, wahi hai.", "Haan, kar dijiye."] },
-  { name: "English · missing details", lines: ["Someone called pretending to be from my bank and I lost fifty thousand rupees.", "No.", "About twenty minutes ago.", "HDFC Bank.", "Yes, that's it.", "Yes please."] },
-  { name: "मराठी · State Bank", lines: ["माझ्या स्टेट बँक खात्यातून 25,000 रुपये गेले, दहा मिनिटांपूर्वी.", "नाही, आता कोणी फोन करत नाही.", "होय, बरोबर आहे.", "होय, नोंदवा."] },
+const CALLERS: { name: string; lang: string; lines: string[] }[] = [
+  { name: "Hinglish · UPI fraud", lang: "hi", lines: ["Bank wala ban ke call aaya, OTP le liya, mere SBI account se 48,000 kat gaye, aadha ghanta pehle.", "Nahi, ab call kat gaya hai.", "Haan, wahi hai.", "Haan, kar dijiye."] },
+  { name: "English · missing details", lang: "en", lines: ["Someone called pretending to be from my bank and I lost fifty thousand rupees.", "No.", "About twenty minutes ago.", "HDFC Bank.", "Yes, that's it.", "Yes please."] },
+  { name: "मराठी · State Bank", lang: "mr", lines: ["माझ्या स्टेट बँक खात्यातून 25,000 रुपये गेले, दहा मिनिटांपूर्वी.", "नाही, आता कोणी फोन करत नाही.", "होय, बरोबर आहे.", "होय, नोंदवा."] },
 ];
 const CHIPS = ["Mere account se 48,000 kat gaye, aadha ghanta pehle", "SBI", "Haan", "Nahi", "Pata nahi", "Mujhe officer se baat karni hai"];
 
@@ -19,7 +19,7 @@ export default function Live() {
   const [health, setHealth] = useState<Health | null | undefined>(undefined);
   const [text, setText] = useState("");
   const [lang, setLang] = useState("hi");
-  const [script, setScript] = useState<{ lines: string[]; i: number } | null>(null);
+  const [script, setScript] = useState<{ lines: string[]; lang: string; i: number } | null>(null);
   const [noise, setNoise] = useState(false);
   const noiseRef = useRef<{ stop: () => void } | null>(null);
 
@@ -31,10 +31,11 @@ export default function Live() {
     if (!script || call.status !== "live" || !lastRoko || lastRoko.who !== "roko" || call.state.ended) return;
     const id = setTimeout(() => {
       if (script.i < script.lines.length) {
-        call.sendText(script.lines[script.i]);
+        // spoken in a caller voice, queued after Roko's own audio, then sent
+        call.sayAsCaller(script.lines[script.i], script.lang);
         setScript({ ...script, i: script.i + 1 });
       }
-    }, 2600 + Math.min(4000, lastRoko.text.length * 45));
+    }, 1200);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastRoko?.seq, call.status]);
@@ -48,7 +49,7 @@ export default function Live() {
   const live = call.status === "live" || call.status === "connecting";
   const keyless = health && health.mode === "no-key";
   const startVoice = () => { setScript(null); call.start({ mode: "voice", language: lang }); };
-  const startText = (lines?: string[]) => { setScript(lines ? { lines, i: 0 } : null); call.start({ mode: "text", language: lang }); };
+  const startText = (lines?: string[], scriptLang = "hi") => { setScript(lines ? { lines, lang: scriptLang, i: 0 } : null); call.start({ mode: "text", language: lang }); };
 
   return (
     <main className="split-page">
@@ -99,7 +100,7 @@ export default function Live() {
             <summary>Demo drawer</summary>
             <div className="small muted">Scripted callers type their lines into a live text call, each labelled as computer-generated.</div>
             <div className="drawer-row">
-              {CALLERS.map((c) => <button key={c.name} className="btn ghost" disabled={live || health === null} onClick={() => startText(c.lines)}>{c.name}</button>)}
+              {CALLERS.map((c) => <button key={c.name} className="btn ghost" disabled={live || health === null} onClick={() => startText(c.lines, c.lang)}>{c.name}</button>)}
             </div>
             <label className="toggle"><input type="checkbox" checked={noise} onChange={(e) => setNoise(e.target.checked)} /> Bus noise in the room</label>
           </details>

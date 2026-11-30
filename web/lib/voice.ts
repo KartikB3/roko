@@ -9,6 +9,7 @@ export interface SpeakItem {
   lang: string;          // hi | en | mr
   slow?: boolean;
   caller?: boolean;      // replays: voice the caller too, differently
+  onDone?: () => void;   // called once this item has finished (or failed)
 }
 
 function voiceFor(lang: string): SpeechSynthesisVoice | undefined {
@@ -58,11 +59,17 @@ export class Speaker {
     }
     this.playing = true;
     this.onStart();
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      try { item.onDone?.(); } catch { /* ignore */ }
+      this.next();
+    };
     if (this.muted) {
-      setTimeout(() => this.next(), 50);
+      setTimeout(done, 50);
       return;
     }
-    const done = () => this.next();
     if (item.audio || item.url) {
       const a = new Audio(item.url || `data:${item.mime || "audio/mpeg"};base64,${item.audio}`);
       this.current = a;

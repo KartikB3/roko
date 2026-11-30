@@ -152,6 +152,14 @@ export function useLiveCall() {
     send({ type: "utterance", text, source: "typed" });
   }, []);
 
+  // Scripted callers: speak the line in a caller voice after Roko has finished, then send it.
+  const sayAsCaller = useCallback((text: string, lang: string) => {
+    if (!text.trim()) return;
+    const sp = speaker.current;
+    if (!sp) { send({ type: "utterance", text, source: "typed" }); return; }
+    sp.push({ text, lang, caller: true, onDone: () => send({ type: "utterance", text, source: "typed" }) });
+  }, []);
+
   const dtmf = useCallback((digits: string) => send({ type: "dtmf", digits }), []);
 
   const hangup = useCallback(() => {
@@ -161,5 +169,5 @@ export function useLiveCall() {
     setStatus("ended");
   }, [cleanup]);
 
-  return { status, state, message, interim, listening, elapsed, mode, stt, start, sendText, dtmf, hangup };
+  return { status, state, message, interim, listening, elapsed, mode, stt, start, sendText, sayAsCaller, dtmf, hangup };
 }

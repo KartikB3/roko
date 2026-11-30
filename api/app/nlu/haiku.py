@@ -16,7 +16,9 @@ async def parse(text: str, *, expecting: Optional[str], now: datetime, context: 
     body = {
         "model": settings.nlu_model,
         "max_tokens": 600,
-        "temperature": 0,
+        # Haiku 5.5 thinks by default, and a forced tool call needs thinking off (allowed at
+        # effort high or below). It also rejects non-default temperature.
+        "thinking": {"type": "disabled"},
         "system": [{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
         "tools": [{"name": "record_understanding", "description": "Record what the caller said.", "input_schema": TOOL_SCHEMA}],
         "tool_choice": {"type": "tool", "name": "record_understanding"},

@@ -201,19 +201,19 @@ async def run(call_id: str, spec: dict) -> dict:
 async def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     index_path = OUT / "index.json"
-    existing = json.loads(index_path.read_text())["replays"] if index_path.exists() else []
+    existing = json.loads(index_path.read_text(encoding="utf-8"))["replays"] if index_path.exists() else []
     recorded = [r for r in existing if r.get("kind") == "recorded"]
     items = []
     for call_id, spec in SCRIPTS.items():
         rep = await run(call_id, spec)
         d = OUT / call_id
         d.mkdir(exist_ok=True)
-        (d / "replay.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+        (d / "replay.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
         items.append({"id": call_id, "title": spec["title"], "summary": spec["summary"], "kind": "scripted",
                       "label": LABEL, "language": rep["language"], "duration": rep["duration"],
                       "metrics": rep["metrics"], "featured": spec.get("featured", False)})
         print(f"{call_id}: {rep['duration']}s, {len(rep['events'])} events, metrics {rep['metrics']}")
-    index_path.write_text(json.dumps({"replays": recorded + items}, ensure_ascii=False, indent=1))
+    index_path.write_text(json.dumps({"replays": recorded + items}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

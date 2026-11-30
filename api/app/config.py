@@ -43,21 +43,30 @@ class Settings:
     tts_timeout_s: float = field(default_factory=lambda: _float("TTS_TIMEOUT_S", 4.0))
 
     daily_spend_cap_usd: float = field(default_factory=lambda: _float("DAILY_SPEND_CAP_USD", 5.0))
+    # Hard caps per provider, in total (see budget.py). Past one, Roko stops calling that provider.
+    anthropic_cap_usd: float = field(default_factory=lambda: _float("ANTHROPIC_CAP_USD", 2.0))
+    gemini_cap_usd: float = field(default_factory=lambda: _float("GEMINI_CAP_USD", 3.0))
+    google_cloud_cap_usd: float = field(default_factory=lambda: _float("GOOGLE_CLOUD_CAP_USD", 5.0))
     calls_per_visitor_per_day: int = field(default_factory=lambda: int(_float("CALLS_PER_VISITOR_PER_DAY", 3)))
     max_call_seconds: int = field(default_factory=lambda: int(_float("MAX_CALL_SECONDS", 360)))
     record_audio: bool = field(default_factory=lambda: _env("RECORD_AUDIO", "1") not in ("0", "false", "no"))
 
+    # A provider counts as available only while it is under its spending cap.
     @property
     def has_stt(self) -> bool:
-        return bool(self.gemini_api_key)
+        from .budget import ok
+        # Gemini first; Cloud Speech-to-Text on the Google key also serves on its own.
+        return bool(self.gemini_api_key and ok("gemini")) or bool(self.google_tts_api_key and ok("google"))
 
     @property
     def has_nlu(self) -> bool:
-        return bool(self.anthropic_api_key or self.gemini_api_key)
+        from .budget import ok
+        return bool(self.anthropic_api_key and ok("anthropic")) or bool(self.gemini_api_key and ok("gemini"))
 
     @property
     def has_tts(self) -> bool:
-        return bool(self.google_tts_api_key)
+        from .budget import ok
+        return bool(self.google_tts_api_key) and ok("google")
 
     @property
     def has_twilio(self) -> bool:

@@ -49,7 +49,7 @@ def main() -> None:
                 (dest / e["clip"]).write_bytes(fetch(f"{base}/api/calls/{a.call_id}/clips/{e['clip']}"))
     elif a.data:
         src = Path(a.data) / "calls" / a.call_id
-        rep = json.loads((src / "replay.json").read_text())
+        rep = json.loads((src / "replay.json").read_text(encoding="utf-8"))
         for e in rep["events"]:
             if e.get("clip") and (src / e["clip"]).exists():
                 shutil.copy(src / e["clip"], dest / e["clip"])
@@ -60,21 +60,21 @@ def main() -> None:
     if PHONE.search(text):
         raise SystemExit("refusing to publish: a full phone number is still in this replay")
     rep.update({"call_id": a.slug, "title": a.title, "summary": a.summary})
-    (dest / "replay.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+    (dest / "replay.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
 
     metrics = {}
     for e in rep["events"]:
         if e["type"] == "metric":
             metrics.update({k: v for k, v in e.items() if k in ("time_to_answer", "time_to_file", "reasks")})
     index_path = OUT / "index.json"
-    items = json.loads(index_path.read_text())["replays"] if index_path.exists() else []
+    items = json.loads(index_path.read_text(encoding="utf-8"))["replays"] if index_path.exists() else []
     items = [i for i in items if i["id"] != a.slug]
     if a.featured:
         for i in items:
             i["featured"] = False
     items.insert(0, {"id": a.slug, "title": a.title, "summary": a.summary, "kind": "recorded", "label": rep["label"],
                      "language": rep["language"], "duration": rep["duration"], "metrics": metrics, "featured": a.featured})
-    index_path.write_text(json.dumps({"replays": items}, ensure_ascii=False, indent=1))
+    index_path.write_text(json.dumps({"replays": items}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"published {a.slug}: {rep['duration']}s, {len(rep['events'])} events -> {dest}")
 
 

@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE TABLE IF NOT EXISTS spend (day TEXT PRIMARY KEY, usd REAL);
 CREATE TABLE IF NOT EXISTS visitors (day TEXT, visitor TEXT, calls INTEGER, PRIMARY KEY (day, visitor));
+CREATE TABLE IF NOT EXISTS provider_spend (provider TEXT PRIMARY KEY, usd REAL);
 """
 
 
@@ -77,6 +78,14 @@ class DB:
 
     def spend_today(self) -> float:
         r = self._x("SELECT usd FROM spend WHERE day=?", (today(),)).fetchone()
+        return float(r[0]) if r else 0.0
+
+    def add_provider_spend(self, provider: str, usd: float) -> None:
+        self._x("INSERT INTO provider_spend (provider, usd) VALUES (?, ?) "
+                "ON CONFLICT(provider) DO UPDATE SET usd = usd + excluded.usd", (provider, usd))
+
+    def provider_spend(self, provider: str) -> float:
+        r = self._x("SELECT usd FROM provider_spend WHERE provider=?", (provider,)).fetchone()
         return float(r[0]) if r else 0.0
 
     def visitor_calls(self, visitor: str) -> int:

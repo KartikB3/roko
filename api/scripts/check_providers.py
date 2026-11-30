@@ -14,8 +14,9 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+sys.stdout.reconfigure(encoding="utf-8")   # Devanagari on a Windows console
 ROOT = Path(__file__).resolve().parents[2]
-for line in (ROOT / ".env").read_text().splitlines() if (ROOT / ".env").exists() else []:
+for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines() if (ROOT / ".env").exists() else []:
     if "=" in line and not line.lstrip().startswith("#"):
         k, v = line.split("=", 1)
         os.environ.setdefault(k.strip(), v.strip())

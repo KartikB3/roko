@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
+from . import budget
 from . import session as S
 from . import twilio
 from .bus import bus
@@ -41,6 +42,7 @@ async def lifespan(app: FastAPI):
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     db = DB(settings.data_dir / "roko.db")
     guard = Guard(db)
+    budget.attach(db)
     gov = GovClient(settings.govmock_url)
     S.init(db, gov)
     if settings.has_tts:
@@ -89,6 +91,7 @@ async def health(request: Request, visitor: Optional[str] = None) -> dict:
         "keys_missing": settings.missing_keys(),
         "spend_today_usd": round(db.spend_today(), 4),
         "spend_cap_usd": settings.daily_spend_cap_usd,
+        "provider_spend": budget.report(),
         "calls_left_today": guard.calls_left(client_ip(request), visitor) if paid else None,
         "max_call_seconds": settings.max_call_seconds,
         "govmock": "remote" if settings.govmock_url else "in-process",
@@ -239,7 +242,7 @@ async def call_replay(call_id: str) -> dict:
     path = settings.data_dir / "calls" / call_id / "replay.json"
     if not path.exists():
         raise HTTPException(404, "no replay")
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 @app.get("/api/calls/{call_id}/clips/{name}")

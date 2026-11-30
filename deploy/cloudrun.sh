@@ -19,7 +19,7 @@ gcloud builds submit --project "$PROJECT" --config deploy/cloudbuild.yaml --subs
 ENVFILE=$(mktemp)
 trap 'rm -f "$ENVFILE"' EXIT
 if [ -f .env ]; then
-  grep -E '^[A-Z_]+=.+' .env | grep -v '^NEXT_PUBLIC_' | while IFS='=' read -r k v; do
+  tr -d '\r' < .env | grep -E '^[A-Z_]+=.+' | grep -v '^NEXT_PUBLIC_' | while IFS='=' read -r k v; do
     printf '%s: "%s"\n' "$k" "${v//\"/\\\"}"
   done > "$ENVFILE"
 fi
@@ -27,7 +27,7 @@ echo 'DATA_DIR: "/tmp/roko"' >> "$ENVFILE"
 
 gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
   --allow-unauthenticated --port 8080 --timeout 3600 --session-affinity \
-  --cpu 1 --memory 1Gi --min-instances "${MIN_INSTANCES:-0}" --max-instances 3 \
+  --cpu 1 --memory 1Gi --min-instances "${MIN_INSTANCES:-0}" --max-instances "${MAX_INSTANCES:-1}" \
   --env-vars-file "$ENVFILE"
 
 URL=$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')

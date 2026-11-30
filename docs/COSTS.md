@@ -34,5 +34,6 @@ A 4-minute call: the caller speaks about 2 minutes, Roko about 1.5 minutes (abou
 ## Guards on the public demo
 
 - 3 live calls per visitor per day (by IP and browser), and a $5 daily spend cap tracked per provider call. Past either, the live page offers replays.
+- Hard caps per provider, in total: Anthropic $2, Gemini $3, Google Cloud voice and speech $5 (`ANTHROPIC_CAP_USD`, `GEMINI_CAP_USD`, `GOOGLE_CLOUD_CAP_USD`). Past one, Roko stops calling that provider and falls back: Haiku → Gemini → rules, browser speech for web calls, and the phone line declines new calls. Voice spend is counted at list price, so the free first million Chirp 3 HD characters make the real bill lower. The totals restart when Cloud Run redeploys, so each provider's own console limit is the backstop.
 - Calls end politely at 6 minutes.
 - The phone number stays private until the Round 3 finale.

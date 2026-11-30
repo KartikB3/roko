@@ -13,6 +13,7 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Optional
 
+from .. import budget
 from ..config import settings
 from ..http import client
 from ..templates import LANG_BCP47, LINES
@@ -66,6 +67,8 @@ async def synthesize(text: str, lang: str, fmt: str = "mp3", slow: bool = False)
             data = path.read_bytes()
             _remember(key, data)
             return data, 0.0, voice
+        if not budget.ok("google"):
+            continue   # cached audio above still plays; nothing new is bought past the cap
         try:
             data = await asyncio.wait_for(_request(text, voice, bcp47, fmt, rate), timeout=settings.tts_timeout_s + 0.5)
         except Exception as e:
@@ -76,7 +79,9 @@ async def synthesize(text: str, lang: str, fmt: str = "mp3", slow: bool = False)
         except OSError:
             pass
         _remember(key, data)
-        return data, len(text) * PRICE_PER_CHAR, voice
+        cost = len(text) * PRICE_PER_CHAR
+        budget.add("google", cost)
+        return data, cost, voice
     return None, 0.0, ""
 
 

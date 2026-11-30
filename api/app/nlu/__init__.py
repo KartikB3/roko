@@ -13,6 +13,7 @@ import time
 from datetime import datetime, timedelta
 from typing import Awaitable, Callable, Optional
 
+from .. import budget
 from ..banks import BANKS, match_bank
 from ..config import settings
 from ..models import NLUResult
@@ -101,9 +102,9 @@ async def understand(text: str, *, expecting: Optional[str], now: datetime, cont
         return base   # an OTP never leaves this server
     context = context or {}
     chain = []
-    if settings.anthropic_api_key:
+    if settings.anthropic_api_key and budget.ok("anthropic"):
         chain.append(("haiku", haiku.parse))
-    if settings.gemini_api_key:
+    if settings.gemini_api_key and budget.ok("gemini"):
         chain.append(("gemini", gemini.parse))
     for name, fn in chain:
         t0 = time.perf_counter()
@@ -114,11 +115,14 @@ async def understand(text: str, *, expecting: Optional[str], now: datetime, cont
             log.warning("nlu %s failed: %s", name, repr(e)[:200])
             continue
         usage = res.fields.pop("_usage", {}) if isinstance(res.fields, dict) else {}
-        if on_cost and usage:
+        if usage:
             pin, pout = PRICE[name]
-            r = on_cost(f"nlu_{name}", usage.get("in", 0) * pin + usage.get("out", 0) * pout)
-            if asyncio.iscoroutine(r):
-                await r
+            usd = usage.get("in", 0) * pin + usage.get("out", 0) * pout
+            budget.add("anthropic" if name == "haiku" else "gemini", usd)
+            if on_cost:
+                r = on_cost(f"nlu_{name}", usd)
+                if asyncio.iscoroutine(r):
+                    await r
         res = validate(res, text, expecting, now, base)
         res.latency_ms = int((time.perf_counter() - t0) * 1000)
         return res

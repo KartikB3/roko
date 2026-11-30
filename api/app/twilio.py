@@ -17,6 +17,7 @@ from xml.sax.saxutils import escape
 from fastapi import Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import Response
 
+from . import budget
 from .config import settings
 from .db import DB
 from .session import CallSession
@@ -43,7 +44,7 @@ async def voice_webhook(request: Request, db: DB) -> Response:
         if not _valid_signature(url, {k: str(v) for k, v in form.items()}, request.headers.get("X-Twilio-Signature", "")):
             log.warning("rejected Twilio webhook with a bad signature")
             return Response(status_code=403)
-    if db.spend_today() >= settings.daily_spend_cap_usd:
+    if db.spend_today() >= settings.daily_spend_cap_usd or budget.phone_blocked():
         return _twiml("<Say>Sorry, the Roko demo line has reached today's limit. Please try again tomorrow.</Say><Hangup/>")
     token = secrets.token_urlsafe(18)
     caller = str(form.get("From", ""))

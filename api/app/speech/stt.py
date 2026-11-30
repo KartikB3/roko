@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass
 from typing import Optional
 
+from .. import budget
 from ..config import settings
 from ..http import client
 from ..nlu.gemini import generate_json
@@ -45,7 +46,7 @@ async def _gemini(model: str, audio: bytes, mime: str) -> Transcript:
     parts = [{"inlineData": {"mimeType": mime, "data": base64.b64encode(audio).decode()}}, {"text": PROMPT}]
     data = await generate_json(model, parts, SCHEMA, settings.stt_timeout_s)
     usage = data.pop("_usage", {})
-    cost = usage.get("promptTokenCount", 0) * PRICE_IN + usage.get("candidatesTokenCount", 0) * PRICE_OUT
+    cost = usage.get("promptTokenCount", 0) * PRICE_IN + (usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)) * PRICE_OUT
     lang = data.get("language") if data.get("language") in ("hi", "mr", "en") else "hi"
     return Transcript((data.get("text") or "").strip(), lang, float(data.get("confidence") or 0.0),
                       model, int((time.perf_counter() - t0) * 1000), cost)
@@ -78,11 +79,17 @@ async def transcribe(audio: bytes, mime: str = "audio/wav", rate: int = 16000, l
     if settings.google_tts_api_key and mime == "audio/wav":
         chain.append(("cloud", ""))
     for kind, model in chain:
+        provider = "gemini" if kind == "gemini" else "google"
+        if not budget.ok(provider):
+            continue
         try:
             if kind == "gemini":
-                return await asyncio.wait_for(_gemini(model, audio, mime), timeout=settings.stt_timeout_s + 0.5)
-            pcm = audio[44:] if audio[:4] == b"RIFF" else audio
-            return await asyncio.wait_for(_cloud_speech(pcm, mime, rate, lang_hint), timeout=settings.stt_timeout_s + 0.5)
+                tr = await asyncio.wait_for(_gemini(model, audio, mime), timeout=settings.stt_timeout_s + 0.5)
+            else:
+                pcm = audio[44:] if audio[:4] == b"RIFF" else audio
+                tr = await asyncio.wait_for(_cloud_speech(pcm, mime, rate, lang_hint), timeout=settings.stt_timeout_s + 0.5)
+            budget.add(provider, tr.cost_usd)
+            return tr
         except Exception as e:
             log.warning("stt %s %s failed: %s", kind, model, repr(e)[:200])
     return None

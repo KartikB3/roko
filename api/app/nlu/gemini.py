@@ -51,5 +51,5 @@ async def parse(text: str, *, expecting: Optional[str], now: datetime, context: 
                                TOOL_SCHEMA, settings.nlu_timeout_s, system=SYSTEM)
     usage = data.pop("_usage", {})
     res = to_result(data, "gemini", expecting)
-    res.fields["_usage"] = {"in": usage.get("promptTokenCount", 0), "out": usage.get("candidatesTokenCount", 0)}
+    res.fields["_usage"] = {"in": usage.get("promptTokenCount", 0), "out": usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)}
     return res

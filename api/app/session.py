@@ -343,7 +343,7 @@ class CallSession:
             log.warning("db end failed: %s", e)
         try:
             self.dir.mkdir(parents=True, exist_ok=True)
-            (self.dir / "replay.json").write_text(json.dumps(self.replay(), ensure_ascii=False, indent=1))
+            (self.dir / "replay.json").write_text(json.dumps(self.replay(), ensure_ascii=False, indent=1), encoding="utf-8")
         except OSError:
             pass
         asyncio.get_running_loop().call_later(900, lambda: SESSIONS.pop(self.call_id, None))

@@ -1,5 +1,14 @@
 # Roko: not sure it's real? Roko calls the real office for you
 
+> **Judges, start here (2 minutes)**
+> 1. **Watch** the three cases: [`/watch`](https://roko-five.vercel.app/watch) → "⏭ Result" jumps to the outcome.
+> 2. **Try it**: [`/help`](https://roko-five.vercel.app/help) → demo drawer → "Fake electricity SMS". Or type your mobile in **Call me** (judge code needed) and Roko rings your phone.
+> 3. **Play the office** on a second phone: [`/office`](https://roko-five.vercel.app/office).
+> 4. **Check the numbers**: [`/directory`](https://roko-five.vercel.app/directory) (every number with its official source and date) and [`/proof`](https://roko-five.vercel.app/proof) (counts from real calls, failures included).
+> 5. **Try to fool the bank**: [`/pay`](https://roko-five.vercel.app/pay), then lie about the amount on [`/live`](https://roko-five.vercel.app/live).
+>
+> What's decided and built, with status: [`docs/FEATURES.md`](docs/FEATURES.md). The live link shows these pages once this branch is deployed.
+
 Roko is a voice AI that makes the phone call people can't or won't make. Tell it what happened, in Hindi, Marathi, English or a mix:
 
 - **"Is this real?"** A "your power will be cut tonight, call this number" SMS, a "KYC pending" message, a "parcel held" text. Roko finds the organisation in a **checked directory of official numbers**, shows you exactly who it will call, on which number, where that number was checked, the one question it will ask and what it will never say, and calls only after you say yes. On the call it says it is an AI first, asks that one question, and tells you the answer: fake, real, or "call them yourself".
@@ -63,7 +72,7 @@ The phone channel needs a public HTTPS address for Twilio, so it runs on the dep
 - [x] Call recording and replay: every call leaves an event log (plus audio clips with keys) that the replay player runs; replays are static files, so they play even when the voice server sleeps
 - [x] Simulated ticket system (NCRP/CFCFRMS-style), bank lookup, SMS gateway and scammer registry, all labelled "Simulated", behind the same contracts a real integration would use
 - [x] Cost guard for the public link: 3 live calls per visitor per day, a $5 daily spend cap, past which the site offers replays, and hard caps per provider (Anthropic $2, Gemini $3, Google Cloud $5); past a cap Roko stops calling that provider and falls back down its chain
-- [x] 138 tests and CI (the v2 help line, "Call me" with a faked Twilio, office calls, the safety check, the dialer's refusals and the whole demo path through the API and the office WebSocket are covered): the call flow end to end in three languages, spoken numbers (हज़ार, lakh, डेढ़, साढ़े), digits spoken in Hindi, Marathi and English, validators, the API over WebSockets, a whole phone call over the Twilio protocol with fake speech services; GitHub Actions also builds and boots the Docker stack with no `.env`
+- [x] 163 tests and CI (the v2 help line, "Call me" with a faked Twilio, office calls, the safety check, the dialer's refusals and the whole demo path through the API and the office WebSocket are covered): the call flow end to end in three languages, spoken numbers (हज़ार, lakh, डेढ़, साढ़े), digits spoken in Hindi, Marathi and English, validators, the API over WebSockets, a whole phone call over the Twilio protocol with fake speech services; GitHub Actions also builds and boots the Docker stack with no `.env`
 
 **Not yet:** an Indian carrier (Exotel or Vobiz) so live mode can dial short codes and toll-free numbers; a scheduler that runs follow-ups daily instead of the demo clock; bridging the family member into the person's phone call; more directory entries, checked by a person on a schedule; WhatsApp.
 

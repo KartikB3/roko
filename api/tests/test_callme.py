@@ -163,3 +163,23 @@ async def test_hand_over_rings_the_person_on_duty_who_hears_the_summary_first(ph
         r = c.post(f"/twilio/whisper?w={wid}", headers={"X-Twilio-Signature": sig})
         assert r.status_code == 200 and "Rs 20,000 from SBI" in r.text
         assert c.post(f"/twilio/whisper?w={wid}").status_code == 403
+
+
+async def test_a_phone_session_joins_and_hands_over_through_twilio(phone_line, monkeypatch):
+    from types import SimpleNamespace
+    from app import session as S
+    with TestClient(app):
+        sess = S.CallSession(call_id="ph-join-test", channel="phone", msisdn="+919000000001", audio_format="ulaw8k",
+                             flow_kind="help")
+        assert not sess.flow.can_join()                      # no Twilio call id yet
+        sess.call_sid = "CAperson"
+        assert sess.flow.can_join() and not sess.flow.can_transfer()
+        oc = SimpleNamespace(id="oc-x", leg="phone", twilio_sid="CAoffice", speaking=False)
+        assert await sess.flow.join_office(oc)
+        assert [u.rsplit("/", 1)[-1] for u in phone_line.urls[-2:]] == ["CAperson.json", "CAoffice.json"]
+        assert not await sess.flow.join_office(SimpleNamespace(id="oc-y", leg="browser", twilio_sid=None, speaking=False))
+        monkeypatch.setattr(settings, "handoff_number", "+919000011111")
+        assert sess.flow.can_transfer() and await sess.flow.transfer("summary")
+        web = S.CallSession(call_id="web-join-test", channel="web", msisdn="+919812345678", flow_kind="help")
+        web.call_sid = "CAweb"
+        assert not web.flow.can_join() and not web.flow.can_transfer()

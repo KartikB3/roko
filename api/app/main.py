@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from . import access, budget, directory
+from . import access, budget, directory, stats
 from . import session as S
 from . import twilio
 from .help import cases as help_cases
@@ -423,6 +423,14 @@ async def call_me_status(ref: str, request: Request) -> dict:
     if info.get("case_id"):
         out["case_token"] = access.token("case", info["case_id"])
     return out
+
+
+@app.get("/api/stats")
+async def proof_stats(since: Optional[str] = None) -> dict:
+    """Totals and failure reasons from real use, for /proof. No personal data."""
+    if since and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", since):
+        raise HTTPException(400, "since must be YYYY-MM-DD")
+    return stats.compute(db, since)
 
 
 @app.post("/twilio/whisper")

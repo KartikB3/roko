@@ -42,6 +42,7 @@ Shown for about 10 seconds each, from recorded runs (`/watch`, "⏭ Result" jump
 | **Call-back** | If she hung up, Roko rings back and reads the answer | 🟡 untested on Twilio |
 | **Office side** | A phone-sized page where anyone can answer as the office, with quick replies | ✅ |
 | **Judge code and passcode** | The judge code lifts per-visitor limits (not the spend cap); the passcode locks console and case pages | ✅ |
+| **Proof page** (`/proof`) | Counts from real use: calls in and out, how many offices picked up and gave a clear answer, median reply time, lines the code check stopped, and every failure. "Count from" a date, so Friday's test calls stand alone | ✅ |
 | **Recorded runs, offline** | Three v2 cases play from static files, even if the server is down; 1×/2×/4× and "⏭ Result" | ✅ |
 
 ## Decided for the phone line
@@ -70,7 +71,7 @@ Listening to calls, daily check-ins, an app, WhatsApp, more languages, v1 bank-m
 ## Needs you (not code)
 
 - Twilio set-up and the first real call (tonight).
-- 5 test calls with family on real phones (Friday).
+- 5 test calls with family on real phones (Friday). Then open `/proof`, set "Count from" to Friday, and put the numbers in the deck.
 - A run with the model keys on, to check the model-reader paths.
 - Marathi lines read by a Marathi speaker; one Android phone test.
 - Deck update and a backup video before you leave.

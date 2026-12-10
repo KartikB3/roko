@@ -361,3 +361,11 @@ code { background: #eef2f8; padding: 1px 6px; border-radius: 6px; font-size: 0.9
 .warn-text { color: var(--miss); }
 .scam-number s { color: var(--miss); font-weight: 600; text-decoration-thickness: 2px; }
 .bad-tag { font-size: 12px; color: var(--miss); background: var(--miss-bg); padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
+
+/* Proof */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.tile .big { font-size: 30px; font-weight: 700; color: var(--blue); }
+.two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.plain { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.failures li { border-bottom: 1px solid var(--line); padding-bottom: 4px; }

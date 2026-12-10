@@ -12,6 +12,7 @@ export default function Nav() {
         <Link href="/office">Office side</Link>
         <Link href="/directory">Checked numbers</Link>
         <Link href="/watch">Watch a call</Link>
+        <Link href="/proof">Proof</Link>
         <Link href="/live">Report flow</Link>
         <Link href="/console">Console</Link>
         <a href="https://github.com/KartikB3/roko" target="_blank" rel="noreferrer">GitHub</a>

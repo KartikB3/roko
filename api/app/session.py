@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable, Optional
 
 from . import templates as T
-from . import bridge
+from . import access, bridge
 from .bus import bus
 from .config import settings
 from .db import DB
@@ -464,7 +464,7 @@ class CallSession:
 
     def replay(self) -> dict:
         when = self.started_at.strftime("%d %b %Y, %H:%M IST")
-        events = retime([{k: v for k, v in e.items() if k != "call_id"} for e in self.events])
+        events = retime([access.scrub({k: v for k, v in e.items() if k != "call_id"}) for e in self.events])
         return {
             "call_id": self.call_id,
             "kind": "recorded",

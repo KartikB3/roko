@@ -63,3 +63,15 @@ def require_staff(req: Request) -> None:
 def require_staff_or_token(req: Request, kind: str, ident: str) -> None:
     if not (is_staff(req) or has_token(req, kind, ident)):
         raise HTTPException(401, "not allowed")
+
+
+_TOKEN_KEYS = {"token", "call_token", "case_token"}
+
+
+def scrub(evt: dict) -> dict:
+    """An event as it may be stored in a replay or published: no signed links or tokens.
+    They're only useful while a call is live, and a published one would open that case."""
+    out = {k: v for k, v in evt.items() if k not in _TOKEN_KEYS}
+    if isinstance(out.get("join"), str):
+        out["join"] = None
+    return out

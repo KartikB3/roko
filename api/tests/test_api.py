@@ -194,3 +194,13 @@ def test_help_call_rings_the_office_page_and_brings_back_the_answer():
         assert c.get(f"/api/cases/{case_id}").status_code in (200, 401)
         d = c.get("/api/directory").json()
         assert any(e["id"] == "msedcl" and e["status"] == "checked" for e in d["entries"])
+
+
+def test_replays_never_carry_signed_tokens():
+    from app.access import scrub
+    e = scrub({"type": "case", "case": {"id": "c1"}, "token": "abc", "join": "/office?id=x&token=y"})
+    assert "token" not in e and e["join"] is None and e["case"] == {"id": "c1"}
+    import pathlib
+    for f in pathlib.Path(__file__).resolve().parents[2].joinpath("web/public/replays").glob("*/replay.json"):
+        text = f.read_text(encoding="utf-8")
+        assert '"token"' not in text and "token=" not in text, f

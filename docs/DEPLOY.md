@@ -31,6 +31,7 @@ Roko only calls out on Sunday: "Call me" rings the judge, then Roko rings the of
    | `GOOGLE_TTS_API_KEY` | Roko's voice on phone calls (needed for "Call me") |
    | `JUDGE_CODE` | a word you tell the judges; "Call me" needs it |
    | `CONSOLE_PASSCODE` | locks the console, case pages and the office switchboard |
+   | `ACCESS_SECRET` | a long random string (`openssl rand -hex 24`). Signs case, call and office links; without it every restart or second instance breaks open links |
    | `DAILY_SPEND_CAP_USD` | **15** for Sunday (default 5 stops calls after about a dozen demos) |
    | `HANDOFF_NUMBER` | optional: the phone that rings when a caller asks for a person, or on a console take-over. It hears a short summary first. Without it Roko says nobody is on duty, and never "connecting you" |
    | `OFFICE_TEST_NUMBER`, `FAMILY_TEST_NUMBER` | optional: a phone that always plays the office or the family. The "Call me" form's second phone overrides it per call |

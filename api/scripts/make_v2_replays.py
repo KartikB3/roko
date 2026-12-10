@@ -25,6 +25,7 @@ os.environ["GOVMOCK_DELAY_S"] = "0"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from app import access  # noqa: E402
 from app import session as S  # noqa: E402
 from app.bus import bus  # noqa: E402
 from app.config import settings  # noqa: E402
@@ -169,7 +170,7 @@ def pace(call_id: str, got: list[dict], ended_at) -> list[dict]:
     for e in got:
         if e.get("call_id") != call_id:
             continue
-        e = {k: v for k, v in e.items() if k not in ("call_id", "audio")}
+        e = access.scrub({k: v for k, v in e.items() if k not in ("call_id", "audio")})
         typ = e["type"]
         if typ.startswith("office_"):
             if not person_ended:

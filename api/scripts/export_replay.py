@@ -56,9 +56,15 @@ def main() -> None:
     else:
         raise SystemExit("give --api or --data")
 
+    rep["events"] = [{k: v for k, v in e.items() if k not in ("token", "call_token", "case_token")} for e in rep["events"]]
+    for e in rep["events"]:
+        if isinstance(e.get("join"), str):
+            e["join"] = None
     text = json.dumps(rep, ensure_ascii=False)
     if PHONE.search(text):
         raise SystemExit("refusing to publish: a full phone number is still in this replay")
+    if "token=" in text or '"token"' in text:
+        raise SystemExit("refusing to publish: a signed token is still in this replay")
     rep.update({"call_id": a.slug, "title": a.title, "summary": a.summary})
     (dest / "replay.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
 

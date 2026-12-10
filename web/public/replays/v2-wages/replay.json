@@ -16,7 +16,7 @@
    "seq": 0,
    "channel": "replay",
    "language": "hi",
-   "started_at": "2026-12-10T23:57:56+05:30",
+   "started_at": "2026-12-11T00:24:22+05:30",
    "stt": "browser",
    "tts": "browser",
    "nlu": "rules",
@@ -59,7 +59,7 @@
    "t": 14.7,
    "seq": 5,
    "case": {
-    "id": "case-10f4a977",
+    "id": "case-2373f87a",
     "call_id": "v2-wages",
     "situation": "unknown",
     "language": "hi",
@@ -75,13 +75,12 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      }
     ],
-    "created_at": "2026-12-10T23:57:56+05:30"
-   },
-   "token": "18e72087a250bd623df2bbb8"
+    "created_at": "2026-12-11T00:24:22+05:30"
+   }
   },
   {
    "type": "caption",
@@ -119,7 +118,7 @@
    "t": 22.38,
    "seq": 10,
    "case": {
-    "id": "case-10f4a977",
+    "id": "case-2373f87a",
     "call_id": "v2-wages",
     "situation": "owe_me",
     "language": "hi",
@@ -137,17 +136,16 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: owe me"
      }
     ],
-    "created_at": "2026-12-10T23:57:56+05:30"
-   },
-   "token": "18e72087a250bd623df2bbb8"
+    "created_at": "2026-12-11T00:24:22+05:30"
+   }
   },
   {
    "type": "say",
@@ -296,7 +294,7 @@
    "t": 43.32,
    "seq": 24,
    "case": {
-    "id": "case-10f4a977",
+    "id": "case-2373f87a",
     "call_id": "v2-wages",
     "situation": "owe_me",
     "language": "hi",
@@ -338,21 +336,20 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: owe me"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
      }
     ],
-    "created_at": "2026-12-10T23:57:56+05:30"
-   },
-   "token": "18e72087a250bd623df2bbb8"
+    "created_at": "2026-12-11T00:24:22+05:30"
+   }
   },
   {
    "type": "say",
@@ -397,18 +394,18 @@
    "type": "consent",
    "t": 68.76,
    "seq": 29,
-   "at": "2026-12-10T23:57:57+05:30"
+   "at": "2026-12-11T00:24:23+05:30"
   },
   {
    "type": "office",
    "t": 68.76,
    "seq": 30,
    "kind": "office_ring",
-   "office_call_id": "oc-e18d625d5e",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-b31e54b78d",
+   "case_id": "case-2373f87a",
    "call": {
-    "id": "oc-e18d625d5e",
-    "case_id": "case-10f4a977",
+    "id": "oc-b31e54b78d",
+    "case_id": "case-2373f87a",
     "state": "RINGING",
     "leg": "browser",
     "purpose": "wages",
@@ -452,14 +449,14 @@
     "ended": false,
     "blocked": 0
    },
-   "join": "/office?id=oc-e18d625d5e&token=5254081f05693cd0bb93cef8"
+   "join": null
   },
   {
    "type": "case",
    "t": 72.26,
    "seq": 31,
    "case": {
-    "id": "case-10f4a977",
+    "id": "case-2373f87a",
     "call_id": "v2-wages",
     "situation": "owe_me",
     "language": "hi",
@@ -491,7 +488,7 @@
      "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:57:57+05:30"
+     "approved_at": "2026-12-11T00:24:23+05:30"
     },
     "calls": [],
     "verdict": null,
@@ -501,29 +498,28 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: owe me"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling Sharma Construction (demo office page)"
      }
     ],
-    "created_at": "2026-12-10T23:57:56+05:30"
-   },
-   "token": "18e72087a250bd623df2bbb8"
+    "created_at": "2026-12-11T00:24:22+05:30"
+   }
   },
   {
    "type": "say",
@@ -550,8 +546,8 @@
    "t": 82.64,
    "seq": 34,
    "kind": "office_state",
-   "office_call_id": "oc-e18d625d5e",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-b31e54b78d",
+   "case_id": "case-2373f87a",
    "state": "INTRO"
   },
   {
@@ -559,8 +555,8 @@
    "t": 82.64,
    "seq": 35,
    "kind": "office_say",
-   "office_call_id": "oc-e18d625d5e",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-b31e54b78d",
+   "case_id": "case-2373f87a",
    "who": "roko",
    "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
    "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
@@ -574,8 +570,8 @@
    "t": 92.86,
    "seq": 36,
    "kind": "office_state",
-   "office_call_id": "oc-e18d625d5e",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-b31e54b78d",
+   "case_id": "case-2373f87a",
    "state": "ASK"
   },
   {
@@ -583,8 +579,8 @@
    "t": 92.86,
    "seq": 37,
    "kind": "office_say",
-   "office_call_id": "oc-e18d625d5e",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-b31e54b78d",
+   "case_id": "case-2373f87a",
    "who": "roko",
    "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
    "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
@@ -598,8 +594,8 @@
    "t": 103.72,
    "seq": 38,
    "kind": "office_state",
-   "office_call_id": "oc-e18d625d5e",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-b31e54b78d",
+   "case_id": "case-2373f87a",
    "state": "LISTEN"
   },
   {
@@ -607,8 +603,8 @@
    "t": 104.42,
    "seq": 39,
    "kind": "office_heard",
-   "office_call_id": "oc-e18d625d5e",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-b31e54b78d",
+   "case_id": "case-2373f87a",
    "text": "Haan haan, agle hafte de denge",
    "gloss": null,
    "answer": "promised",
@@ -622,8 +618,8 @@
    "t": 107.72,
    "seq": 40,
    "kind": "office_say",
-   "office_call_id": "oc-e18d625d5e",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-b31e54b78d",
+   "case_id": "case-2373f87a",
    "who": "roko",
    "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
    "gloss": "Thank you very much, that's all. Goodbye.",
@@ -637,24 +633,25 @@
    "t": 110.9,
    "seq": 41,
    "kind": "office_verdict",
-   "office_call_id": "oc-e18d625d5e",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-b31e54b78d",
+   "case_id": "case-2373f87a",
    "verdict": {
     "answer": "promised",
     "amount_inr": null,
     "reference": null,
-    "promised_date": "2026-12-17",
+    "promised_date": "2026-12-18",
     "reason": "done",
     "office": "Sharma Construction",
     "number": "98••• ••210",
     "qkind": "wages",
     "purpose": "wages",
     "heard_by": "rules",
-    "at": "2026-12-10T23:57+05:30"
+    "at": "2026-12-11T00:24+05:30",
+    "join": false
    },
    "call": {
-    "id": "oc-e18d625d5e",
-    "case_id": "case-10f4a977",
+    "id": "oc-b31e54b78d",
+    "case_id": "case-2373f87a",
     "state": "ENDED",
     "leg": "browser",
     "purpose": "wages",
@@ -698,14 +695,15 @@
      "answer": "promised",
      "amount_inr": null,
      "reference": null,
-     "promised_date": "2026-12-17",
+     "promised_date": "2026-12-18",
      "reason": "done",
      "office": "Sharma Construction",
      "number": "98••• ••210",
      "qkind": "wages",
      "purpose": "wages",
      "heard_by": "rules",
-     "at": "2026-12-10T23:57+05:30"
+     "at": "2026-12-11T00:24+05:30",
+     "join": false
     },
     "ended": true,
     "blocked": 0
@@ -716,7 +714,7 @@
    "t": 110.9,
    "seq": 42,
    "case": {
-    "id": "case-10f4a977",
+    "id": "case-2373f87a",
     "call_id": "v2-wages",
     "situation": "owe_me",
     "language": "hi",
@@ -748,12 +746,12 @@
      "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:57:57+05:30"
+     "approved_at": "2026-12-11T00:24:23+05:30"
     },
     "calls": [
      {
-      "id": "oc-e18d625d5e",
-      "case_id": "case-10f4a977",
+      "id": "oc-b31e54b78d",
+      "case_id": "case-2373f87a",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "wages",
@@ -797,14 +795,15 @@
        "answer": "promised",
        "amount_inr": null,
        "reference": null,
-       "promised_date": "2026-12-17",
+       "promised_date": "2026-12-18",
        "reason": "done",
        "office": "Sharma Construction",
        "number": "98••• ••210",
        "qkind": "wages",
        "purpose": "wages",
        "heard_by": "rules",
-       "at": "2026-12-10T23:57+05:30"
+       "at": "2026-12-11T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
@@ -814,52 +813,52 @@
      "answer": "promised",
      "amount_inr": null,
      "reference": null,
-     "promised_date": "2026-12-17",
+     "promised_date": "2026-12-18",
      "reason": "done",
      "office": "Sharma Construction",
      "number": "98••• ••210",
      "qkind": "wages",
      "purpose": "wages",
      "heard_by": "rules",
-     "at": "2026-12-10T23:57+05:30"
+     "at": "2026-12-11T00:24+05:30",
+     "join": false
     },
     "ladder_step": 1,
-    "next_action_at": "2026-12-18",
+    "next_action_at": "2026-12-19",
     "clock_offset_days": 0,
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: owe me"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling Sharma Construction (demo office page)"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Answer from Sharma Construction: promised"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
-      "text": "Sharma Construction promised to pay by 2026-12-17; next check 2026-12-18"
+      "at": "2026-12-11T00:24+05:30",
+      "text": "Sharma Construction promised to pay by 2026-12-18; next check 2026-12-19"
      }
     ],
-    "created_at": "2026-12-10T23:57:56+05:30"
-   },
-   "token": "18e72087a250bd623df2bbb8"
+    "created_at": "2026-12-11T00:24:22+05:30"
+   }
   },
   {
    "type": "say",
@@ -867,11 +866,11 @@
    "seq": 43,
    "who": "roko",
    "key": "W_PROMISED",
-   "text": "Sharma Construction ने कहा कि 17 दिसंबर तक पैसे दे देंगे। 18 दिसंबर को मैं फिर पूछूँगा। तब भी न मिले, तो आपके लिए समाधान पोर्टल पर मुफ़्त शिकायत तैयार कर दूँगा।",
-   "gloss": "Sharma Construction said they'll pay by 17 December. I'll check again on 18 December. If it still hasn't come, I'll prepare a free claim for you on the SAMADHAN portal.",
+   "text": "Sharma Construction ने कहा कि 18 दिसंबर तक पैसे दे देंगे। 19 दिसंबर को मैं फिर पूछूँगा। तब भी न मिले, तो आपके लिए समाधान पोर्टल पर मुफ़्त शिकायत तैयार कर दूँगा।",
+   "gloss": "Sharma Construction said they'll pay by 18 December. I'll check again on 19 December. If it still hasn't come, I'll prepare a free claim for you on the SAMADHAN portal.",
    "lang": "hi",
    "slow": false,
-   "speech": "Sharma Construction ने कहा कि 17 दिसंबर तक पैसे दे देंगे। 18 दिसंबर को मैं फिर पूछूँगा। तब भी न मिले, तो आपके लिए समाधान पोर्टल पर मुफ़्त शिकायत तैयार कर दूँगा।",
+   "speech": "Sharma Construction ने कहा कि 18 दिसंबर तक पैसे दे देंगे। 19 दिसंबर को मैं फिर पूछूँगा। तब भी न मिले, तो आपके लिए समाधान पोर्टल पर मुफ़्त शिकायत तैयार कर दूँगा।",
    "browser_voice": true,
    "dur": 12.8
   },
@@ -933,7 +932,7 @@
    "t": 130.78,
    "seq": 49,
    "case": {
-    "id": "case-10f4a977",
+    "id": "case-2373f87a",
     "call_id": "v2-wages",
     "situation": "owe_me",
     "language": "hi",
@@ -965,12 +964,12 @@
      "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:57:57+05:30"
+     "approved_at": "2026-12-11T00:24:23+05:30"
     },
     "calls": [
      {
-      "id": "oc-e18d625d5e",
-      "case_id": "case-10f4a977",
+      "id": "oc-b31e54b78d",
+      "case_id": "case-2373f87a",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "wages",
@@ -1014,14 +1013,15 @@
        "answer": "promised",
        "amount_inr": null,
        "reference": null,
-       "promised_date": "2026-12-17",
+       "promised_date": "2026-12-18",
        "reason": "done",
        "office": "Sharma Construction",
        "number": "98••• ••210",
        "qkind": "wages",
        "purpose": "wages",
        "heard_by": "rules",
-       "at": "2026-12-10T23:57+05:30"
+       "at": "2026-12-11T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
@@ -1031,52 +1031,52 @@
      "answer": "promised",
      "amount_inr": null,
      "reference": null,
-     "promised_date": "2026-12-17",
+     "promised_date": "2026-12-18",
      "reason": "done",
      "office": "Sharma Construction",
      "number": "98••• ••210",
      "qkind": "wages",
      "purpose": "wages",
      "heard_by": "rules",
-     "at": "2026-12-10T23:57+05:30"
+     "at": "2026-12-11T00:24+05:30",
+     "join": false
     },
     "ladder_step": 1,
-    "next_action_at": "2026-12-18",
+    "next_action_at": "2026-12-19",
     "clock_offset_days": 0,
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: owe me"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling Sharma Construction (demo office page)"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Answer from Sharma Construction: promised"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
-      "text": "Sharma Construction promised to pay by 2026-12-17; next check 2026-12-18"
+      "at": "2026-12-11T00:24+05:30",
+      "text": "Sharma Construction promised to pay by 2026-12-18; next check 2026-12-19"
      }
     ],
-    "created_at": "2026-12-10T23:57:56+05:30"
-   },
-   "token": "18e72087a250bd623df2bbb8"
+    "created_at": "2026-12-11T00:24:22+05:30"
+   }
   },
   {
    "type": "call_ended",
@@ -1087,13 +1087,13 @@
   },
   {
    "type": "office",
-   "office_call_id": "oc-19a335f1c3",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-e585097a53",
+   "case_id": "case-2373f87a",
    "seq": 51,
    "t": 130.78,
    "call": {
-    "id": "oc-19a335f1c3",
-    "case_id": "case-10f4a977",
+    "id": "oc-e585097a53",
+    "case_id": "case-2373f87a",
     "state": "RINGING",
     "leg": "browser",
     "purpose": "wages",
@@ -1137,13 +1137,13 @@
     "ended": false,
     "blocked": 0
    },
-   "join": "/office?id=oc-19a335f1c3&token=95f9c54d5fb7b8a03a8bd11f",
+   "join": null,
    "kind": "office_ring"
   },
   {
    "type": "case",
    "case": {
-    "id": "case-10f4a977",
+    "id": "case-2373f87a",
     "call_id": "v2-wages",
     "situation": "owe_me",
     "language": "hi",
@@ -1175,12 +1175,12 @@
      "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:57:57+05:30"
+     "approved_at": "2026-12-11T00:24:23+05:30"
     },
     "calls": [
      {
-      "id": "oc-e18d625d5e",
-      "case_id": "case-10f4a977",
+      "id": "oc-b31e54b78d",
+      "case_id": "case-2373f87a",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "wages",
@@ -1224,14 +1224,15 @@
        "answer": "promised",
        "amount_inr": null,
        "reference": null,
-       "promised_date": "2026-12-17",
+       "promised_date": "2026-12-18",
        "reason": "done",
        "office": "Sharma Construction",
        "number": "98••• ••210",
        "qkind": "wages",
        "purpose": "wages",
        "heard_by": "rules",
-       "at": "2026-12-10T23:57+05:30"
+       "at": "2026-12-11T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
@@ -1241,70 +1242,71 @@
      "answer": "promised",
      "amount_inr": null,
      "reference": null,
-     "promised_date": "2026-12-17",
+     "promised_date": "2026-12-18",
      "reason": "done",
      "office": "Sharma Construction",
      "number": "98••• ••210",
      "qkind": "wages",
      "purpose": "wages",
      "heard_by": "rules",
-     "at": "2026-12-10T23:57+05:30"
+     "at": "2026-12-11T00:24+05:30",
+     "join": false
     },
     "ladder_step": 2,
-    "next_action_at": "2026-12-18",
+    "next_action_at": "2026-12-19",
     "clock_offset_days": 8,
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: owe me"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling Sharma Construction (demo office page)"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Answer from Sharma Construction: promised"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
-      "text": "Sharma Construction promised to pay by 2026-12-17; next check 2026-12-18"
+      "at": "2026-12-11T00:24+05:30",
+      "text": "Sharma Construction promised to pay by 2026-12-18; next check 2026-12-19"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Demo clock moved 8 days forward"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Follow-up: the promised date has passed; asking the employer again"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Calling Sharma Construction (demo office page)"
      }
     ],
-    "created_at": "2026-12-10T23:57:56+05:30"
+    "created_at": "2026-12-11T00:24:22+05:30"
    },
    "t": 136.28,
    "seq": 52
   },
   {
    "type": "office",
-   "office_call_id": "oc-19a335f1c3",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-e585097a53",
+   "case_id": "case-2373f87a",
    "seq": 53,
    "t": 136.28,
    "state": "INTRO",
@@ -1312,8 +1314,8 @@
   },
   {
    "type": "office",
-   "office_call_id": "oc-19a335f1c3",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-e585097a53",
+   "case_id": "case-2373f87a",
    "seq": 54,
    "t": 136.28,
    "who": "roko",
@@ -1327,8 +1329,8 @@
   },
   {
    "type": "office",
-   "office_call_id": "oc-19a335f1c3",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-e585097a53",
+   "case_id": "case-2373f87a",
    "seq": 55,
    "t": 146.5,
    "state": "ASK",
@@ -1336,8 +1338,8 @@
   },
   {
    "type": "office",
-   "office_call_id": "oc-19a335f1c3",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-e585097a53",
+   "case_id": "case-2373f87a",
    "seq": 56,
    "t": 146.5,
    "who": "roko",
@@ -1351,8 +1353,8 @@
   },
   {
    "type": "office",
-   "office_call_id": "oc-19a335f1c3",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-e585097a53",
+   "case_id": "case-2373f87a",
    "seq": 57,
    "t": 157.36,
    "state": "LISTEN",
@@ -1360,8 +1362,8 @@
   },
   {
    "type": "office",
-   "office_call_id": "oc-19a335f1c3",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-e585097a53",
+   "case_id": "case-2373f87a",
    "seq": 58,
    "t": 158.06,
    "text": "Abhi paise nahi hai, nahi denge",
@@ -1375,8 +1377,8 @@
   },
   {
    "type": "office",
-   "office_call_id": "oc-19a335f1c3",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-e585097a53",
+   "case_id": "case-2373f87a",
    "seq": 59,
    "t": 161.44,
    "who": "roko",
@@ -1390,8 +1392,8 @@
   },
   {
    "type": "office",
-   "office_call_id": "oc-19a335f1c3",
-   "case_id": "case-10f4a977",
+   "office_call_id": "oc-e585097a53",
+   "case_id": "case-2373f87a",
    "seq": 60,
    "t": 164.62,
    "verdict": {
@@ -1405,11 +1407,12 @@
     "qkind": "wages",
     "purpose": "wages",
     "heard_by": "rules",
-    "at": "2026-12-18T23:57+05:30"
+    "at": "2026-12-19T00:24+05:30",
+    "join": false
    },
    "call": {
-    "id": "oc-19a335f1c3",
-    "case_id": "case-10f4a977",
+    "id": "oc-e585097a53",
+    "case_id": "case-2373f87a",
     "state": "ENDED",
     "leg": "browser",
     "purpose": "wages",
@@ -1460,7 +1463,8 @@
      "qkind": "wages",
      "purpose": "wages",
      "heard_by": "rules",
-     "at": "2026-12-18T23:57+05:30"
+     "at": "2026-12-19T00:24+05:30",
+     "join": false
     },
     "ended": true,
     "blocked": 0
@@ -1470,7 +1474,7 @@
   {
    "type": "case",
    "case": {
-    "id": "case-10f4a977",
+    "id": "case-2373f87a",
     "call_id": "v2-wages",
     "situation": "owe_me",
     "language": "hi",
@@ -1486,7 +1490,7 @@
      "callback": {
       "text": "Sharma Construction ने अब तक ₹12,000 नहीं दिए। आपकी मुफ़्त शिकायत तैयार है: samadhan.labour.gov.in पर या नज़दीकी CSC पर दर्ज कीजिए। मज़मून आपके केस पेज पर है।",
       "lang": "hi",
-      "at": "2026-12-18T23:57+05:30"
+      "at": "2026-12-19T00:24+05:30"
      }
     },
     "plan": {
@@ -1507,12 +1511,12 @@
      "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:57:57+05:30"
+     "approved_at": "2026-12-11T00:24:23+05:30"
     },
     "calls": [
      {
-      "id": "oc-e18d625d5e",
-      "case_id": "case-10f4a977",
+      "id": "oc-b31e54b78d",
+      "case_id": "case-2373f87a",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "wages",
@@ -1556,21 +1560,22 @@
        "answer": "promised",
        "amount_inr": null,
        "reference": null,
-       "promised_date": "2026-12-17",
+       "promised_date": "2026-12-18",
        "reason": "done",
        "office": "Sharma Construction",
        "number": "98••• ••210",
        "qkind": "wages",
        "purpose": "wages",
        "heard_by": "rules",
-       "at": "2026-12-10T23:57+05:30"
+       "at": "2026-12-11T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
      },
      {
-      "id": "oc-19a335f1c3",
-      "case_id": "case-10f4a977",
+      "id": "oc-e585097a53",
+      "case_id": "case-2373f87a",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "wages",
@@ -1621,7 +1626,8 @@
        "qkind": "wages",
        "purpose": "wages",
        "heard_by": "rules",
-       "at": "2026-12-18T23:57+05:30"
+       "at": "2026-12-19T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
@@ -1638,63 +1644,64 @@
      "qkind": "wages",
      "purpose": "wages",
      "heard_by": "rules",
-     "at": "2026-12-18T23:57+05:30"
+     "at": "2026-12-19T00:24+05:30",
+     "join": false
     },
     "ladder_step": 2,
     "next_action_at": null,
     "clock_offset_days": 8,
-    "claim_draft": "Claim for unpaid wages (Code on Wages, 2019)\nWorker: Ramesh\nEmployer: Sharma Construction, phone 9876543210\nAmount due: Rs 12,000 for November\nDue date: monthly wages are due within seven days of the next month (Code on Wages, 2019; PIB factsheet 23 Nov 2025).\nAttempts to resolve: 2026-12-10: Answer from Sharma Construction: promised; 2026-12-18: Answer from Sharma Construction: refused\nRequest: direct the employer to pay the wages due.\nFile free on samadhan.labour.gov.in, the UMANG app, or at a Common Service Centre. Filing needs an OTP on the worker's own phone.",
+    "claim_draft": "Claim for unpaid wages (Code on Wages, 2019)\nWorker: Ramesh\nEmployer: Sharma Construction, phone 9876543210\nAmount due: Rs 12,000 for November\nDue date: monthly wages are due within seven days of the next month (Code on Wages, 2019; PIB factsheet 23 Nov 2025).\nAttempts to resolve: 2026-12-11: Answer from Sharma Construction: promised; 2026-12-19: Answer from Sharma Construction: refused\nRequest: direct the employer to pay the wages due.\nFile free on samadhan.labour.gov.in, the UMANG app, or at a Common Service Centre. Filing needs an OTP on the worker's own phone.",
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: owe me"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling Sharma Construction (demo office page)"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Answer from Sharma Construction: promised"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
-      "text": "Sharma Construction promised to pay by 2026-12-17; next check 2026-12-18"
+      "at": "2026-12-11T00:24+05:30",
+      "text": "Sharma Construction promised to pay by 2026-12-18; next check 2026-12-19"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Demo clock moved 8 days forward"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Follow-up: the promised date has passed; asking the employer again"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Calling Sharma Construction (demo office page)"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Answer from Sharma Construction: refused"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Person told: Sharma Construction ने अब तक ₹12,000 नहीं दिए। आपकी मुफ़्त शिकायत तैयार है: samadhan.labour.gov.in पर या नज़दीकी CSC पर "
      }
     ],
-    "created_at": "2026-12-10T23:57:56+05:30"
+    "created_at": "2026-12-11T00:24:22+05:30"
    },
    "t": 166.62,
    "seq": 61
@@ -1702,7 +1709,7 @@
   {
    "type": "case",
    "case": {
-    "id": "case-10f4a977",
+    "id": "case-2373f87a",
     "call_id": "v2-wages",
     "situation": "owe_me",
     "language": "hi",
@@ -1718,7 +1725,7 @@
      "callback": {
       "text": "Sharma Construction ने अब तक ₹12,000 नहीं दिए। आपकी मुफ़्त शिकायत तैयार है: samadhan.labour.gov.in पर या नज़दीकी CSC पर दर्ज कीजिए। मज़मून आपके केस पेज पर है।",
       "lang": "hi",
-      "at": "2026-12-18T23:57+05:30"
+      "at": "2026-12-19T00:24+05:30"
      }
     },
     "plan": {
@@ -1739,12 +1746,12 @@
      "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:57:57+05:30"
+     "approved_at": "2026-12-11T00:24:23+05:30"
     },
     "calls": [
      {
-      "id": "oc-e18d625d5e",
-      "case_id": "case-10f4a977",
+      "id": "oc-b31e54b78d",
+      "case_id": "case-2373f87a",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "wages",
@@ -1788,21 +1795,22 @@
        "answer": "promised",
        "amount_inr": null,
        "reference": null,
-       "promised_date": "2026-12-17",
+       "promised_date": "2026-12-18",
        "reason": "done",
        "office": "Sharma Construction",
        "number": "98••• ••210",
        "qkind": "wages",
        "purpose": "wages",
        "heard_by": "rules",
-       "at": "2026-12-10T23:57+05:30"
+       "at": "2026-12-11T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
      },
      {
-      "id": "oc-19a335f1c3",
-      "case_id": "case-10f4a977",
+      "id": "oc-e585097a53",
+      "case_id": "case-2373f87a",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "wages",
@@ -1853,7 +1861,8 @@
        "qkind": "wages",
        "purpose": "wages",
        "heard_by": "rules",
-       "at": "2026-12-18T23:57+05:30"
+       "at": "2026-12-19T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
@@ -1870,63 +1879,64 @@
      "qkind": "wages",
      "purpose": "wages",
      "heard_by": "rules",
-     "at": "2026-12-18T23:57+05:30"
+     "at": "2026-12-19T00:24+05:30",
+     "join": false
     },
     "ladder_step": 2,
     "next_action_at": null,
     "clock_offset_days": 8,
-    "claim_draft": "Claim for unpaid wages (Code on Wages, 2019)\nWorker: Ramesh\nEmployer: Sharma Construction, phone 9876543210\nAmount due: Rs 12,000 for November\nDue date: monthly wages are due within seven days of the next month (Code on Wages, 2019; PIB factsheet 23 Nov 2025).\nAttempts to resolve: 2026-12-10: Answer from Sharma Construction: promised; 2026-12-18: Answer from Sharma Construction: refused\nRequest: direct the employer to pay the wages due.\nFile free on samadhan.labour.gov.in, the UMANG app, or at a Common Service Centre. Filing needs an OTP on the worker's own phone.",
+    "claim_draft": "Claim for unpaid wages (Code on Wages, 2019)\nWorker: Ramesh\nEmployer: Sharma Construction, phone 9876543210\nAmount due: Rs 12,000 for November\nDue date: monthly wages are due within seven days of the next month (Code on Wages, 2019; PIB factsheet 23 Nov 2025).\nAttempts to resolve: 2026-12-11: Answer from Sharma Construction: promised; 2026-12-19: Answer from Sharma Construction: refused\nRequest: direct the employer to pay the wages due.\nFile free on samadhan.labour.gov.in, the UMANG app, or at a Common Service Centre. Filing needs an OTP on the worker's own phone.",
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: owe me"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling Sharma Construction (demo office page)"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Answer from Sharma Construction: promised"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
-      "text": "Sharma Construction promised to pay by 2026-12-17; next check 2026-12-18"
+      "at": "2026-12-11T00:24+05:30",
+      "text": "Sharma Construction promised to pay by 2026-12-18; next check 2026-12-19"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Demo clock moved 8 days forward"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Follow-up: the promised date has passed; asking the employer again"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Calling Sharma Construction (demo office page)"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Answer from Sharma Construction: refused"
      },
      {
-      "at": "2026-12-18T23:57+05:30",
+      "at": "2026-12-19T00:24+05:30",
       "text": "Person told: Sharma Construction ने अब तक ₹12,000 नहीं दिए। आपकी मुफ़्त शिकायत तैयार है: samadhan.labour.gov.in पर या नज़दीकी CSC पर "
      }
     ],
-    "created_at": "2026-12-10T23:57:56+05:30"
+    "created_at": "2026-12-11T00:24:22+05:30"
    },
    "t": 168.62,
    "seq": 62

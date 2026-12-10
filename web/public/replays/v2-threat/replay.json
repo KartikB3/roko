@@ -16,7 +16,7 @@
    "seq": 0,
    "channel": "replay",
    "language": "hi",
-   "started_at": "2026-12-10T23:58:00+05:30",
+   "started_at": "2026-12-11T00:24:26+05:30",
    "stt": "browser",
    "tts": "browser",
    "nlu": "rules",
@@ -59,7 +59,7 @@
    "t": 14.7,
    "seq": 5,
    "case": {
-    "id": "case-a888f929",
+    "id": "case-ebdea6bd",
     "call_id": "v2-threat",
     "situation": "unknown",
     "language": "hi",
@@ -75,13 +75,12 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      }
     ],
-    "created_at": "2026-12-10T23:58:00+05:30"
-   },
-   "token": "8f5ceaddf651a97927c6b6f6"
+    "created_at": "2026-12-11T00:24:26+05:30"
+   }
   },
   {
    "type": "caption",
@@ -119,7 +118,7 @@
    "t": 22.62,
    "seq": 10,
    "case": {
-    "id": "case-a888f929",
+    "id": "case-ebdea6bd",
     "call_id": "v2-threat",
     "situation": "threatened",
     "language": "hi",
@@ -137,17 +136,16 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: threatened"
      }
     ],
-    "created_at": "2026-12-10T23:58:00+05:30"
-   },
-   "token": "8f5ceaddf651a97927c6b6f6"
+    "created_at": "2026-12-11T00:24:26+05:30"
+   }
   },
   {
    "type": "say",
@@ -327,7 +325,7 @@
    "t": 63.74,
    "seq": 27,
    "case": {
-    "id": "case-a888f929",
+    "id": "case-ebdea6bd",
     "call_id": "v2-threat",
     "situation": "threatened",
     "language": "hi",
@@ -365,21 +363,20 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: threatened"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call sister on 98••• ••345 and ask: Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?"
      }
     ],
-    "created_at": "2026-12-10T23:58:00+05:30"
-   },
-   "token": "8f5ceaddf651a97927c6b6f6"
+    "created_at": "2026-12-11T00:24:26+05:30"
+   }
   },
   {
    "type": "say",
@@ -424,18 +421,18 @@
    "type": "consent",
    "t": 76.94,
    "seq": 32,
-   "at": "2026-12-10T23:58:01+05:30"
+   "at": "2026-12-11T00:24:27+05:30"
   },
   {
    "type": "office",
    "t": 76.94,
    "seq": 33,
    "kind": "office_ring",
-   "office_call_id": "oc-464efcd5c5",
-   "case_id": "case-a888f929",
+   "office_call_id": "oc-e2e0c44734",
+   "case_id": "case-ebdea6bd",
    "call": {
-    "id": "oc-464efcd5c5",
-    "case_id": "case-a888f929",
+    "id": "oc-e2e0c44734",
+    "case_id": "case-ebdea6bd",
     "state": "RINGING",
     "leg": "browser",
     "purpose": "family",
@@ -479,14 +476,14 @@
     "ended": false,
     "blocked": 0
    },
-   "join": "/office?id=oc-464efcd5c5&token=bb2e8adc0bb356321a7f7c7a"
+   "join": null
   },
   {
    "type": "case",
    "t": 80.44,
    "seq": 34,
    "case": {
-    "id": "case-a888f929",
+    "id": "case-ebdea6bd",
     "call_id": "v2-threat",
     "situation": "threatened",
     "language": "hi",
@@ -514,7 +511,7 @@
      "question_hi": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
      "question_local": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:58:01+05:30"
+     "approved_at": "2026-12-11T00:24:27+05:30"
     },
     "calls": [],
     "verdict": null,
@@ -524,29 +521,28 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: threatened"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call sister on 98••• ••345 and ask: Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling sister (demo office page)"
      }
     ],
-    "created_at": "2026-12-10T23:58:00+05:30"
-   },
-   "token": "8f5ceaddf651a97927c6b6f6"
+    "created_at": "2026-12-11T00:24:26+05:30"
+   }
   },
   {
    "type": "say",
@@ -573,8 +569,8 @@
    "t": 89.54,
    "seq": 37,
    "kind": "office_state",
-   "office_call_id": "oc-464efcd5c5",
-   "case_id": "case-a888f929",
+   "office_call_id": "oc-e2e0c44734",
+   "case_id": "case-ebdea6bd",
    "state": "INTRO"
   },
   {
@@ -582,8 +578,8 @@
    "t": 89.54,
    "seq": 38,
    "kind": "office_say",
-   "office_call_id": "oc-464efcd5c5",
-   "case_id": "case-a888f929",
+   "office_call_id": "oc-e2e0c44734",
+   "case_id": "case-ebdea6bd",
    "who": "roko",
    "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक। Sunita ने मुझसे आपको कॉल करने को कहा है।",
    "gloss": "Hello. I'm Roko, an AI assistant. Sunita asked me to call you.",
@@ -597,8 +593,8 @@
    "t": 95.84,
    "seq": 39,
    "kind": "office_state",
-   "office_call_id": "oc-464efcd5c5",
-   "case_id": "case-a888f929",
+   "office_call_id": "oc-e2e0c44734",
+   "case_id": "case-ebdea6bd",
    "state": "ASK"
   },
   {
@@ -606,8 +602,8 @@
    "t": 95.84,
    "seq": 40,
    "kind": "office_say",
-   "office_call_id": "oc-464efcd5c5",
-   "case_id": "case-a888f929",
+   "office_call_id": "oc-e2e0c44734",
+   "case_id": "case-ebdea6bd",
    "who": "roko",
    "text": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
    "gloss": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
@@ -621,8 +617,8 @@
    "t": 110.78,
    "seq": 41,
    "kind": "office_state",
-   "office_call_id": "oc-464efcd5c5",
-   "case_id": "case-a888f929",
+   "office_call_id": "oc-e2e0c44734",
+   "case_id": "case-ebdea6bd",
    "state": "LISTEN"
   },
   {
@@ -630,8 +626,8 @@
    "t": 111.48,
    "seq": 42,
    "kind": "office_heard",
-   "office_call_id": "oc-464efcd5c5",
-   "case_id": "case-a888f929",
+   "office_call_id": "oc-e2e0c44734",
+   "case_id": "case-ebdea6bd",
    "text": "Haan, main abhi usko call karti hoon",
    "gloss": null,
    "answer": "yes",
@@ -645,8 +641,8 @@
    "t": 115.26,
    "seq": 43,
    "kind": "office_say",
-   "office_call_id": "oc-464efcd5c5",
-   "case_id": "case-a888f929",
+   "office_call_id": "oc-e2e0c44734",
+   "case_id": "case-ebdea6bd",
    "who": "roko",
    "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
    "gloss": "Thank you very much, that's all. Goodbye.",
@@ -660,8 +656,8 @@
    "t": 118.44,
    "seq": 44,
    "kind": "office_verdict",
-   "office_call_id": "oc-464efcd5c5",
-   "case_id": "case-a888f929",
+   "office_call_id": "oc-e2e0c44734",
+   "case_id": "case-ebdea6bd",
    "verdict": {
     "answer": "yes",
     "amount_inr": null,
@@ -673,11 +669,12 @@
     "qkind": "family",
     "purpose": "family",
     "heard_by": "rules",
-    "at": "2026-12-10T23:58+05:30"
+    "at": "2026-12-11T00:24+05:30",
+    "join": false
    },
    "call": {
-    "id": "oc-464efcd5c5",
-    "case_id": "case-a888f929",
+    "id": "oc-e2e0c44734",
+    "case_id": "case-ebdea6bd",
     "state": "ENDED",
     "leg": "browser",
     "purpose": "family",
@@ -728,7 +725,8 @@
      "qkind": "family",
      "purpose": "family",
      "heard_by": "rules",
-     "at": "2026-12-10T23:58+05:30"
+     "at": "2026-12-11T00:24+05:30",
+     "join": false
     },
     "ended": true,
     "blocked": 0
@@ -739,7 +737,7 @@
    "t": 118.44,
    "seq": 45,
    "case": {
-    "id": "case-a888f929",
+    "id": "case-ebdea6bd",
     "call_id": "v2-threat",
     "situation": "threatened",
     "language": "hi",
@@ -767,12 +765,12 @@
      "question_hi": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
      "question_local": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:58:01+05:30"
+     "approved_at": "2026-12-11T00:24:27+05:30"
     },
     "calls": [
      {
-      "id": "oc-464efcd5c5",
-      "case_id": "case-a888f929",
+      "id": "oc-e2e0c44734",
+      "case_id": "case-ebdea6bd",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "family",
@@ -823,7 +821,8 @@
        "qkind": "family",
        "purpose": "family",
        "heard_by": "rules",
-       "at": "2026-12-10T23:58+05:30"
+       "at": "2026-12-11T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
@@ -840,7 +839,8 @@
      "qkind": "family",
      "purpose": "family",
      "heard_by": "rules",
-     "at": "2026-12-10T23:58+05:30"
+     "at": "2026-12-11T00:24+05:30",
+     "join": false
     },
     "ladder_step": 0,
     "next_action_at": null,
@@ -848,33 +848,32 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: threatened"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call sister on 98••• ••345 and ask: Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling sister (demo office page)"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Answer from sister: yes"
      }
     ],
-    "created_at": "2026-12-10T23:58:00+05:30"
-   },
-   "token": "8f5ceaddf651a97927c6b6f6"
+    "created_at": "2026-12-11T00:24:26+05:30"
+   }
   },
   {
    "type": "say",
@@ -948,7 +947,7 @@
    "t": 136.72,
    "seq": 52,
    "case": {
-    "id": "case-a888f929",
+    "id": "case-ebdea6bd",
     "call_id": "v2-threat",
     "situation": "threatened",
     "language": "hi",
@@ -976,12 +975,12 @@
      "question_hi": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
      "question_local": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:58:01+05:30"
+     "approved_at": "2026-12-11T00:24:27+05:30"
     },
     "calls": [
      {
-      "id": "oc-464efcd5c5",
-      "case_id": "case-a888f929",
+      "id": "oc-e2e0c44734",
+      "case_id": "case-ebdea6bd",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "family",
@@ -1032,7 +1031,8 @@
        "qkind": "family",
        "purpose": "family",
        "heard_by": "rules",
-       "at": "2026-12-10T23:58+05:30"
+       "at": "2026-12-11T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
@@ -1049,7 +1049,8 @@
      "qkind": "family",
      "purpose": "family",
      "heard_by": "rules",
-     "at": "2026-12-10T23:58+05:30"
+     "at": "2026-12-11T00:24+05:30",
+     "join": false
     },
     "ladder_step": 0,
     "next_action_at": null,
@@ -1057,33 +1058,32 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: threatened"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call sister on 98••• ••345 and ask: Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling sister (demo office page)"
      },
      {
-      "at": "2026-12-10T23:58+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Answer from sister: yes"
      }
     ],
-    "created_at": "2026-12-10T23:58:00+05:30"
-   },
-   "token": "8f5ceaddf651a97927c6b6f6"
+    "created_at": "2026-12-11T00:24:26+05:30"
+   }
   },
   {
    "type": "call_ended",

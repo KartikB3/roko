@@ -16,7 +16,7 @@
    "seq": 0,
    "channel": "replay",
    "language": "hi",
-   "started_at": "2026-12-10T23:57:53+05:30",
+   "started_at": "2026-12-11T00:24:19+05:30",
    "stt": "browser",
    "tts": "browser",
    "nlu": "rules",
@@ -59,7 +59,7 @@
    "t": 14.7,
    "seq": 5,
    "case": {
-    "id": "case-affdb8bb",
+    "id": "case-9a11f668",
     "call_id": "v2-is-this-real",
     "situation": "unknown",
     "language": "hi",
@@ -75,13 +75,12 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      }
     ],
-    "created_at": "2026-12-10T23:57:53+05:30"
-   },
-   "token": "780fe5a16bd55a1566d6d961"
+    "created_at": "2026-12-11T00:24:19+05:30"
+   }
   },
   {
    "type": "caption",
@@ -119,7 +118,7 @@
    "t": 26.54,
    "seq": 10,
    "case": {
-    "id": "case-affdb8bb",
+    "id": "case-9a11f668",
     "call_id": "v2-is-this-real",
     "situation": "is_this_real",
     "language": "hi",
@@ -138,17 +137,16 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: is this real"
      }
     ],
-    "created_at": "2026-12-10T23:57:53+05:30"
-   },
-   "token": "780fe5a16bd55a1566d6d961"
+    "created_at": "2026-12-11T00:24:19+05:30"
+   }
   },
   {
    "type": "decision",
@@ -189,7 +187,7 @@
    "t": 34.84,
    "seq": 15,
    "case": {
-    "id": "case-affdb8bb",
+    "id": "case-9a11f668",
     "call_id": "v2-is-this-real",
     "situation": "is_this_real",
     "language": "hi",
@@ -210,21 +208,20 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: is this real"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Number in the message (98••••••45) is not in MSEDCL (Mahavitaran)'s official list"
      }
     ],
-    "created_at": "2026-12-10T23:57:53+05:30"
-   },
-   "token": "780fe5a16bd55a1566d6d961"
+    "created_at": "2026-12-11T00:24:19+05:30"
+   }
   },
   {
    "type": "say",
@@ -333,7 +330,7 @@
    "t": 57.38,
    "seq": 25,
    "case": {
-    "id": "case-affdb8bb",
+    "id": "case-9a11f668",
     "call_id": "v2-is-this-real",
     "situation": "is_this_real",
     "language": "hi",
@@ -377,25 +374,24 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: is this real"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Number in the message (98••••••45) is not in MSEDCL (Mahavitaran)'s official list"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call MSEDCL (Mahavitaran) on 1912 and ask: is there any unpaid bill or disconnection notice on consumer number 170012345678?"
      }
     ],
-    "created_at": "2026-12-10T23:57:53+05:30"
-   },
-   "token": "780fe5a16bd55a1566d6d961"
+    "created_at": "2026-12-11T00:24:19+05:30"
+   }
   },
   {
    "type": "say",
@@ -454,18 +450,18 @@
    "type": "consent",
    "t": 90.7,
    "seq": 31,
-   "at": "2026-12-10T23:57:54+05:30"
+   "at": "2026-12-11T00:24:20+05:30"
   },
   {
    "type": "office",
    "t": 90.7,
    "seq": 32,
    "kind": "office_ring",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "call": {
-    "id": "oc-554d99dce5",
-    "case_id": "case-affdb8bb",
+    "id": "oc-09fe03e636",
+    "case_id": "case-9a11f668",
     "state": "RINGING",
     "leg": "browser",
     "purpose": "verify",
@@ -524,14 +520,14 @@
     "ended": false,
     "blocked": 0
    },
-   "join": "/office?id=oc-554d99dce5&token=b9cb912651764f995953ce8a"
+   "join": null
   },
   {
    "type": "case",
    "t": 94.2,
    "seq": 33,
    "case": {
-    "id": "case-affdb8bb",
+    "id": "case-9a11f668",
     "call_id": "v2-is-this-real",
     "situation": "is_this_real",
     "language": "hi",
@@ -565,7 +561,7 @@
      "question_hi": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
      "question_local": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:57:54+05:30"
+     "approved_at": "2026-12-11T00:24:20+05:30"
     },
     "calls": [],
     "verdict": null,
@@ -575,33 +571,32 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: is this real"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Number in the message (98••••••45) is not in MSEDCL (Mahavitaran)'s official list"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call MSEDCL (Mahavitaran) on 1912 and ask: is there any unpaid bill or disconnection notice on consumer number 170012345678?"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling MSEDCL (Mahavitaran) (demo office page)"
      }
     ],
-    "created_at": "2026-12-10T23:57:53+05:30"
-   },
-   "token": "780fe5a16bd55a1566d6d961"
+    "created_at": "2026-12-11T00:24:19+05:30"
+   }
   },
   {
    "type": "say",
@@ -628,8 +623,8 @@
    "t": 104.66,
    "seq": 36,
    "kind": "office_state",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "state": "INTRO"
   },
   {
@@ -637,8 +632,8 @@
    "t": 104.66,
    "seq": 37,
    "kind": "office_say",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "who": "roko",
    "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Kamala की तरफ़ से कॉल कर रहा हूँ, जो आपके ग्राहक हैं। मेरा बस एक सवाल है।",
    "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Kamala, one of your customers. I have just one question.",
@@ -652,8 +647,8 @@
    "t": 113.84,
    "seq": 38,
    "kind": "office_state",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "state": "ASK"
   },
   {
@@ -661,8 +656,8 @@
    "t": 113.84,
    "seq": 39,
    "kind": "office_say",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "who": "roko",
    "text": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
    "gloss": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
@@ -676,8 +671,8 @@
    "t": 120.46,
    "seq": 40,
    "kind": "office_state",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "state": "LISTEN"
   },
   {
@@ -685,8 +680,8 @@
    "t": 121.16,
    "seq": 41,
    "kind": "office_heard",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "text": "Main check karta hoon. Is consumer number par koi bakaya nahi hai, aur MSEDCL personal number se aise message nahi bhejta, ye fraud hai",
    "gloss": null,
    "answer": "no",
@@ -700,8 +695,8 @@
    "t": 132.86,
    "seq": 42,
    "kind": "office_say",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "who": "roko",
    "text": "धन्यवाद। क्या इस बात का कोई रेफ़रेंस नंबर मिल सकता है?",
    "gloss": "Thank you. Could I have a reference number for this?",
@@ -715,8 +710,8 @@
    "t": 137.48,
    "seq": 43,
    "kind": "office_state",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "state": "REF"
   },
   {
@@ -724,8 +719,8 @@
    "t": 138.18,
    "seq": 44,
    "kind": "office_heard",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "text": "Complaint number 4471 2093 hai",
    "gloss": null,
    "answer": "unclear",
@@ -739,8 +734,8 @@
    "t": 141.48,
    "seq": 45,
    "kind": "office_say",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "who": "roko",
    "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
    "gloss": "Thank you very much, that's all. Goodbye.",
@@ -754,8 +749,8 @@
    "t": 144.66,
    "seq": 46,
    "kind": "office_verdict",
-   "office_call_id": "oc-554d99dce5",
-   "case_id": "case-affdb8bb",
+   "office_call_id": "oc-09fe03e636",
+   "case_id": "case-9a11f668",
    "verdict": {
     "answer": "no",
     "amount_inr": null,
@@ -767,11 +762,12 @@
     "qkind": "pending_dues",
     "purpose": "verify",
     "heard_by": "rules",
-    "at": "2026-12-10T23:57+05:30"
+    "at": "2026-12-11T00:24+05:30",
+    "join": false
    },
    "call": {
-    "id": "oc-554d99dce5",
-    "case_id": "case-affdb8bb",
+    "id": "oc-09fe03e636",
+    "case_id": "case-9a11f668",
     "state": "ENDED",
     "leg": "browser",
     "purpose": "verify",
@@ -837,7 +833,8 @@
      "qkind": "pending_dues",
      "purpose": "verify",
      "heard_by": "rules",
-     "at": "2026-12-10T23:57+05:30"
+     "at": "2026-12-11T00:24+05:30",
+     "join": false
     },
     "ended": true,
     "blocked": 0
@@ -848,7 +845,7 @@
    "t": 144.66,
    "seq": 47,
    "case": {
-    "id": "case-affdb8bb",
+    "id": "case-9a11f668",
     "call_id": "v2-is-this-real",
     "situation": "is_this_real",
     "language": "hi",
@@ -882,12 +879,12 @@
      "question_hi": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
      "question_local": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:57:54+05:30"
+     "approved_at": "2026-12-11T00:24:20+05:30"
     },
     "calls": [
      {
-      "id": "oc-554d99dce5",
-      "case_id": "case-affdb8bb",
+      "id": "oc-09fe03e636",
+      "case_id": "case-9a11f668",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "verify",
@@ -953,7 +950,8 @@
        "qkind": "pending_dues",
        "purpose": "verify",
        "heard_by": "rules",
-       "at": "2026-12-10T23:57+05:30"
+       "at": "2026-12-11T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
@@ -970,7 +968,8 @@
      "qkind": "pending_dues",
      "purpose": "verify",
      "heard_by": "rules",
-     "at": "2026-12-10T23:57+05:30"
+     "at": "2026-12-11T00:24+05:30",
+     "join": false
     },
     "ladder_step": 0,
     "next_action_at": null,
@@ -978,37 +977,36 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: is this real"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Number in the message (98••••••45) is not in MSEDCL (Mahavitaran)'s official list"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call MSEDCL (Mahavitaran) on 1912 and ask: is there any unpaid bill or disconnection notice on consumer number 170012345678?"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling MSEDCL (Mahavitaran) (demo office page)"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Answer from MSEDCL (Mahavitaran): no, ref 44712093"
      }
     ],
-    "created_at": "2026-12-10T23:57:53+05:30"
-   },
-   "token": "780fe5a16bd55a1566d6d961"
+    "created_at": "2026-12-11T00:24:19+05:30"
+   }
   },
   {
    "type": "say",
@@ -1103,7 +1101,7 @@
    "t": 167.24,
    "seq": 56,
    "case": {
-    "id": "case-affdb8bb",
+    "id": "case-9a11f668",
     "call_id": "v2-is-this-real",
     "situation": "is_this_real",
     "language": "hi",
@@ -1137,12 +1135,12 @@
      "question_hi": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
      "question_local": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
      "person_lang": "hi",
-     "approved_at": "2026-12-10T23:57:54+05:30"
+     "approved_at": "2026-12-11T00:24:20+05:30"
     },
     "calls": [
      {
-      "id": "oc-554d99dce5",
-      "case_id": "case-affdb8bb",
+      "id": "oc-09fe03e636",
+      "case_id": "case-9a11f668",
       "state": "ENDED",
       "leg": "browser",
       "purpose": "verify",
@@ -1208,7 +1206,8 @@
        "qkind": "pending_dues",
        "purpose": "verify",
        "heard_by": "rules",
-       "at": "2026-12-10T23:57+05:30"
+       "at": "2026-12-11T00:24+05:30",
+       "join": false
       },
       "ended": true,
       "blocked": 0
@@ -1225,7 +1224,8 @@
      "qkind": "pending_dues",
      "purpose": "verify",
      "heard_by": "rules",
-     "at": "2026-12-10T23:57+05:30"
+     "at": "2026-12-11T00:24+05:30",
+     "join": false
     },
     "ladder_step": 0,
     "next_action_at": null,
@@ -1233,37 +1233,36 @@
     "claim_draft": null,
     "timeline": [
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Case opened"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Situation: is this real"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Number in the message (98••••••45) is not in MSEDCL (Mahavitaran)'s official list"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Plan: call MSEDCL (Mahavitaran) on 1912 and ask: is there any unpaid bill or disconnection notice on consumer number 170012345678?"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Person approved the call"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Calling MSEDCL (Mahavitaran) (demo office page)"
      },
      {
-      "at": "2026-12-10T23:57+05:30",
+      "at": "2026-12-11T00:24+05:30",
       "text": "Answer from MSEDCL (Mahavitaran): no, ref 44712093"
      }
     ],
-    "created_at": "2026-12-10T23:57:53+05:30"
-   },
-   "token": "780fe5a16bd55a1566d6d961"
+    "created_at": "2026-12-11T00:24:19+05:30"
+   }
   },
   {
    "type": "call_ended",

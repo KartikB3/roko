@@ -6,6 +6,7 @@ on:
 jobs:
   api:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -13,7 +14,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r api/requirements-dev.txt
       - name: Tests (call flow, number parsing, validators, API, phone plumbing)
-        run: cd api && python -m pytest -q
+        run: cd api && python -m pytest -v
       - name: Seed replays still generate
         run: cd api && PYTHONPATH=.. python scripts/make_seed_replays.py
 

@@ -158,10 +158,15 @@ async def call_ws(ws: WebSocket, call_id: str) -> None:
                          flow_kind=opts.get("flow", "report"))
     tasks: set[asyncio.Task] = set()
 
+    def done(t: asyncio.Task) -> None:
+        tasks.discard(t)
+        if not t.cancelled() and t.exception():
+            log.error("call %s: a turn failed: %r", call_id, t.exception())
+
     def spawn(coro) -> None:
         t = asyncio.create_task(coro)
         tasks.add(t)
-        t.add_done_callback(tasks.discard)
+        t.add_done_callback(done)
 
     try:
         await sess.start()

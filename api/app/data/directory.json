@@ -1,0 +1,340 @@
+{
+  "about": "Official numbers Roko may call for a person, each with the page it was read from and the day it was checked. 'checked' means the number was read on the organisation's own site or a government page on that day; 'unverified' means it was only seen on third-party pages, so Roko shows it but never dials it in live mode. Ladders say what Roko does next if nothing happens: steps marked basis 'rule' cite the rule; 'roko_pace' is Roko's own follow-up pace, not a legal deadline.",
+  "checked_on": "2026-12-10",
+  "entries": [
+    {
+      "id": "msedcl", "name": "MSEDCL (Mahavitaran)", "kind": "electricity", "region": "Maharashtra",
+      "aliases": ["msedcl", "mahavitaran", "mahadiscom", "mseb", "महावितरण", "एमएसईडीसीएल", "maha vitaran"],
+      "numbers": [
+        {"display": "1912", "dial": "1912", "type": "short_code"},
+        {"display": "1800 233 3435", "dial": "+9118002333435", "type": "toll_free"},
+        {"display": "1800 212 3435", "dial": "+9118002123435", "type": "toll_free"}
+      ],
+      "hours": "24x7",
+      "source": "https://www.mahadiscom.in/en/contact-us/", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["pending_dues", "disconnection_notice", "complaint_status"],
+      "account_fact": {"key": "consumer_number", "label": "consumer number", "digits": 12},
+      "facts": [
+        {"en": "MSEDCL sends SMS only from sender IDs like VM-MSEDCL or VK-MSEDCL, and never asks you to call an official's personal mobile number.",
+         "hi": "महावितरण सिर्फ़ VM-MSEDCL जैसे नाम से SMS भेजता है, और कभी किसी अफ़सर के निजी मोबाइल पर कॉल करने को नहीं कहता।",
+         "source": "https://www.nagpurtoday.in/maharashtra-state-electricity-distribution-company-limited-warns-consumers-against-fake-power-bill-payment-messages/"}
+      ],
+      "ladder": [
+        {"step": "Ask the helpline", "after_days": 0, "basis": "roko_pace"},
+        {"step": "Complaint to the Internal Grievance Redressal Cell", "after_days": 7, "basis": "roko_pace"},
+        {"step": "Consumer Grievance Redressal Forum (CGRF)", "after_days": 30, "basis": "roko_pace", "source": "https://merc.gov.in/?p=4175"},
+        {"step": "Electricity Ombudsman (Maharashtra)", "after_days": 90, "basis": "roko_pace", "source": "https://merc.gov.in/?p=4175"}
+      ],
+      "roko_dials": true
+    },
+    {
+      "id": "adani_mumbai", "name": "Adani Electricity Mumbai", "kind": "electricity", "region": "Mumbai suburbs",
+      "aliases": ["adani electricity", "aeml", "adani bijli", "अदानी", "adani"],
+      "numbers": [{"display": "19122", "dial": "19122", "type": "short_code"}],
+      "hours": "24x7",
+      "source": "https://apple.co/2Sij5mk", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["pending_dues", "disconnection_notice", "complaint_status"],
+      "account_fact": {"key": "consumer_number", "label": "account number", "digits": 9},
+      "facts": [],
+      "ladder": [
+        {"step": "Ask the helpline", "after_days": 0, "basis": "roko_pace"},
+        {"step": "Internal grievance cell (Head of Customer Service)", "after_days": 7, "basis": "roko_pace"},
+        {"step": "Consumer Grievance Redressal Forum (CGRF)", "after_days": 30, "basis": "roko_pace", "source": "https://merc.gov.in/?p=4175"}
+      ],
+      "roko_dials": true
+    },
+    {
+      "id": "tata_power_mumbai", "name": "Tata Power (Mumbai distribution)", "kind": "electricity", "region": "Mumbai",
+      "aliases": ["tata power", "टाटा पावर"],
+      "numbers": [{"display": "19123", "dial": "19123", "type": "short_code"}, {"display": "1800 209 5161", "dial": "+9118002095161", "type": "toll_free"}],
+      "hours": "24x7",
+      "source": "https://www.tatapower.com/energy-solutions/distribution/mumbai", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["pending_dues", "disconnection_notice"],
+      "account_fact": {"key": "consumer_number", "label": "CA number", "digits": 12},
+      "facts": [],
+      "ladder": [{"step": "Ask the helpline", "after_days": 0, "basis": "roko_pace"}],
+      "roko_dials": true
+    },
+    {
+      "id": "tpddl", "name": "Tata Power Delhi Distribution", "kind": "electricity", "region": "North Delhi",
+      "aliases": ["tpddl", "tata power delhi", "tata power-ddl"],
+      "numbers": [{"display": "19124", "dial": "19124", "type": "short_code"}],
+      "hours": "24x7",
+      "source": "https://tatapower-ddl.com/pr-details/199/2065686/advisory---tata-power-delhi-distribution-limited-warns-customers-against-cyber-frauds", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["pending_dues", "disconnection_notice"],
+      "account_fact": {"key": "consumer_number", "label": "CA number", "digits": 11},
+      "facts": [],
+      "ladder": [{"step": "Ask the helpline", "after_days": 0, "basis": "roko_pace"}],
+      "roko_dials": true
+    },
+    {
+      "id": "best_mumbai", "name": "BEST Undertaking (electricity)", "kind": "electricity", "region": "Mumbai island city",
+      "aliases": ["best", "बेस्ट"],
+      "numbers": [{"display": "1800 227 550", "dial": "+911800227550", "type": "toll_free"}],
+      "hours": "unknown",
+      "source": "https://citizen.complainthub.org/t/how-to-file-complaints-about-best-electricity-services-in-mumbai/444", "status": "unverified", "checked": "2026-12-10",
+      "note": "Only third-party pages list this number, and one lists it as the transport line. Not dialled until read on bestundertaking.com.",
+      "can_check": ["pending_dues"],
+      "account_fact": {"key": "consumer_number", "label": "consumer number", "digits": 9},
+      "facts": [],
+      "ladder": [],
+      "roko_dials": false
+    },
+    {
+      "id": "bescom", "name": "BESCOM", "kind": "electricity", "region": "Bengaluru",
+      "aliases": ["bescom", "बेसकॉम", "bangalore electricity"],
+      "numbers": [{"display": "1912", "dial": "1912", "type": "short_code"}],
+      "hours": "24x7",
+      "source": "https://www.bajajfinserv.in/electricity-customer-care-number", "status": "unverified", "checked": "2026-12-10",
+      "note": "Read on a third-party page only. 1912 is the national electricity short code; confirm on bescom.karnataka.gov.in before live use.",
+      "can_check": ["pending_dues", "disconnection_notice"],
+      "account_fact": {"key": "consumer_number", "label": "account ID", "digits": 10},
+      "facts": [],
+      "ladder": [],
+      "roko_dials": false
+    },
+    {
+      "id": "sbi", "name": "State Bank of India", "kind": "bank", "region": "India",
+      "aliases": ["sbi", "state bank", "स्टेट बैंक", "एसबीआई", "स्टेट बँक"],
+      "numbers": [{"display": "1800 1234", "dial": "+9118001234", "type": "toll_free"}, {"display": "1800 2100", "dial": "+9118002100", "type": "toll_free"}],
+      "hours": "24x7",
+      "source": "https://sbi.bank.in/web/customer-care/contact-us/", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["kyc_pending", "account_block_notice", "message_genuine"],
+      "account_fact": {"key": "account_last4", "label": "last 4 digits of the account", "digits": 4},
+      "facts": [],
+      "ladder": [
+        {"step": "Complaint to the bank", "after_days": 0, "basis": "roko_pace"},
+        {"step": "RBI Ombudsman (cms.rbi.org.in, 14448) if the bank rejects or does not reply in 30 days", "after_days": 30, "basis": "rule", "source": "https://rbi.org.in/Scripts/FAQView.aspx?Id=153", "to": "rbi_ombudsman"}
+      ],
+      "roko_dials": true
+    },
+    {
+      "id": "hdfc", "name": "HDFC Bank", "kind": "bank", "region": "India",
+      "aliases": ["hdfc", "एचडीएफसी"],
+      "numbers": [{"display": "1800 1600", "dial": "+9118001600", "type": "toll_free"}, {"display": "1800 2600", "dial": "+9118002600", "type": "toll_free"}],
+      "hours": "IVR 24x7; agents 8am to 8pm",
+      "source": "https://hdfc.bank.in/contact-us/customer-care", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["kyc_pending", "account_block_notice", "message_genuine"],
+      "account_fact": {"key": "account_last4", "label": "last 4 digits of the account", "digits": 4},
+      "facts": [{"en": "HDFC Bank says the numbers on its customer-care page are its only customer-care numbers.", "hi": "HDFC बैंक के मुताबिक़ उसकी वेबसाइट पर दिए नंबर ही उसके असली कस्टमर-केयर नंबर हैं।", "source": "https://hdfc.bank.in/contact-us/customer-care"}],
+      "ladder": [
+        {"step": "Complaint to the bank", "after_days": 0, "basis": "roko_pace"},
+        {"step": "RBI Ombudsman if the bank rejects or does not reply in 30 days", "after_days": 30, "basis": "rule", "source": "https://rbi.org.in/Scripts/FAQView.aspx?Id=153", "to": "rbi_ombudsman"}
+      ],
+      "roko_dials": true
+    },
+    {
+      "id": "icici", "name": "ICICI Bank", "kind": "bank", "region": "India",
+      "aliases": ["icici", "आईसीआईसीआई"],
+      "numbers": [{"display": "1800 1080", "dial": "+9118001080", "type": "toll_free"}],
+      "hours": "24x7",
+      "source": "https://www.icici.bank.in/customer-care", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["kyc_pending", "account_block_notice", "message_genuine"],
+      "account_fact": {"key": "account_last4", "label": "last 4 digits of the account", "digits": 4},
+      "facts": [],
+      "ladder": [
+        {"step": "Complaint to the bank", "after_days": 0, "basis": "roko_pace"},
+        {"step": "RBI Ombudsman if the bank rejects or does not reply in 30 days", "after_days": 30, "basis": "rule", "source": "https://rbi.org.in/Scripts/FAQView.aspx?Id=153", "to": "rbi_ombudsman"}
+      ],
+      "roko_dials": true
+    },
+    {
+      "id": "axis", "name": "Axis Bank", "kind": "bank", "region": "India",
+      "aliases": ["axis", "एक्सिस"],
+      "numbers": [{"display": "1800 209 5577", "dial": "+9118002095577", "type": "toll_free"}, {"display": "1800 103 5577", "dial": "+9118001035577", "type": "toll_free"}],
+      "hours": "24x7",
+      "source": "https://axis.bank.in/contact-us", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["kyc_pending", "account_block_notice", "message_genuine"],
+      "account_fact": {"key": "account_last4", "label": "last 4 digits of the account", "digits": 4},
+      "facts": [],
+      "ladder": [
+        {"step": "Complaint to the bank", "after_days": 0, "basis": "roko_pace"},
+        {"step": "RBI Ombudsman if the bank rejects or does not reply in 30 days", "after_days": 30, "basis": "rule", "source": "https://rbi.org.in/Scripts/FAQView.aspx?Id=153", "to": "rbi_ombudsman"}
+      ],
+      "roko_dials": true
+    },
+    {
+      "id": "pnb", "name": "Punjab National Bank", "kind": "bank", "region": "India",
+      "aliases": ["pnb", "punjab national", "पीएनबी", "पंजाब नेशनल"],
+      "numbers": [{"display": "1800 1800", "dial": "+9118001800", "type": "toll_free"}, {"display": "1800 2021", "dial": "+9118002021", "type": "toll_free"}],
+      "hours": "24x7",
+      "source": "https://pnb.bank.in/contact-centre.html", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["kyc_pending", "account_block_notice", "message_genuine"],
+      "account_fact": {"key": "account_last4", "label": "last 4 digits of the account", "digits": 4},
+      "facts": [],
+      "ladder": [
+        {"step": "Complaint to the bank", "after_days": 0, "basis": "roko_pace"},
+        {"step": "RBI Ombudsman if the bank rejects or does not reply in 30 days", "after_days": 30, "basis": "rule", "source": "https://rbi.org.in/Scripts/FAQView.aspx?Id=153", "to": "rbi_ombudsman"}
+      ],
+      "roko_dials": true
+    },
+    {
+      "id": "bob", "name": "Bank of Baroda", "kind": "bank", "region": "India",
+      "aliases": ["bank of baroda", "bob", "बैंक ऑफ़ बड़ौदा", "बड़ौदा"],
+      "numbers": [{"display": "1800 5700", "dial": "+9118005700", "type": "toll_free"}, {"display": "1800 5000", "dial": "+9118005000", "type": "toll_free"}],
+      "hours": "24x7",
+      "source": "https://bankofbaroda.bank.in/-/contact-us", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["kyc_pending", "account_block_notice", "message_genuine"],
+      "account_fact": {"key": "account_last4", "label": "last 4 digits of the account", "digits": 4},
+      "facts": [],
+      "ladder": [
+        {"step": "Complaint to the bank", "after_days": 0, "basis": "roko_pace"},
+        {"step": "RBI Ombudsman if the bank rejects or does not reply in 30 days", "after_days": 30, "basis": "rule", "source": "https://rbi.org.in/Scripts/FAQView.aspx?Id=153", "to": "rbi_ombudsman"}
+      ],
+      "roko_dials": true
+    },
+    {
+      "id": "rbi_ombudsman", "name": "RBI Ombudsman (Integrated Ombudsman Scheme)", "kind": "regulator", "region": "India",
+      "aliases": ["rbi", "ombudsman", "आरबीआई", "लोकपाल"],
+      "numbers": [{"display": "14448", "dial": "14448", "type": "short_code"}],
+      "hours": "IVR 24x7",
+      "source": "https://www.rbi.org.in/Scripts/FAQView.aspx?Id=153", "status": "checked", "checked": "2026-12-10",
+      "note": "RB-IOS 2026 replaced the 2021 scheme on 1 July 2026. Complaints are filed at cms.rbi.org.in; 14448 is for information and status.",
+      "can_check": ["complaint_status"],
+      "facts": [],
+      "ladder": [],
+      "roko_dials": true
+    },
+    {
+      "id": "jio", "name": "Jio", "kind": "telecom", "region": "India",
+      "aliases": ["jio", "जियो"],
+      "numbers": [{"display": "1800 889 9999", "dial": "+9118008899999", "type": "toll_free"}, {"display": "198 (from a Jio SIM)", "dial": "198", "type": "short_code"}],
+      "hours": "24x7",
+      "source": "https://www.jio.com/en-in/regulatory", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["sim_block_notice", "kyc_pending"],
+      "facts": [],
+      "ladder": [],
+      "roko_dials": true
+    },
+    {
+      "id": "airtel", "name": "Airtel", "kind": "telecom", "region": "India",
+      "aliases": ["airtel", "एयरटेल"],
+      "numbers": [{"display": "198 (complaints)", "dial": "198", "type": "short_code"}, {"display": "1800 103 6065 (non-Airtel numbers)", "dial": "+9118001036065", "type": "toll_free"}],
+      "hours": "24x7",
+      "source": "https://www.airtel.in/contact-us", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["sim_block_notice", "kyc_pending"],
+      "facts": [],
+      "ladder": [],
+      "roko_dials": true
+    },
+    {
+      "id": "trai_dot", "name": "TRAI / Department of Telecommunications", "kind": "advisory", "region": "India",
+      "aliases": ["trai", "ट्राई", "dot", "telecom department", "दूरसंचार", "sim band", "number band", "sim block"],
+      "numbers": [],
+      "source": "https://www.sancharsaathi.gov.in/SancharSaathiDocuments/ImportantDocuments/Threatening%20fake%20call%20for%20disconnection%20of%20mobile%20connections.pdf", "status": "checked", "checked": "2026-12-10",
+      "known_answer": {
+        "verdict": "scam",
+        "en": "TRAI and the telecom department do not call or message anyone to disconnect a mobile number. Any such call or message is a scam. Report it on Sanchar Saathi's Chakshu page.",
+        "hi": "TRAI और दूरसंचार विभाग किसी को नंबर बंद करने के लिए कॉल या मैसेज नहीं करते। ऐसा हर कॉल या मैसेज फ्रॉड है। इसे संचार साथी के चक्षु पेज पर रिपोर्ट कीजिए।",
+        "source": "https://trai.gov.in/sites/default/files/2025-04/PR_No.22of2025.pdf"
+      },
+      "facts": [],
+      "ladder": [],
+      "roko_dials": false
+    },
+    {
+      "id": "digital_arrest", "name": "Police / CBI / ED / Customs (digital arrest)", "kind": "advisory", "region": "India",
+      "aliases": ["cbi", "सीबीआई", "ed officer", "customs", "कस्टम", "digital arrest", "डिजिटल अरेस्ट", "police video call", "arrest warrant", "parcel me drugs", "पार्सल"],
+      "numbers": [],
+      "source": "https://www.deccanherald.com/india/amid-rise-in-digital-arrest-cases-indian-cyber-crime-coordination-centre-issues-advisory-for-citizens-3221509", "status": "checked", "checked": "2026-12-10",
+      "known_answer": {
+        "verdict": "scam",
+        "en": "Police, CBI, ED, customs and judges do not arrest anyone on a video call. There is no such thing as a digital arrest. Hang up, and do not send any money.",
+        "hi": "पुलिस, CBI, ED, कस्टम या जज कभी वीडियो कॉल पर गिरफ़्तार नहीं करते। डिजिटल अरेस्ट जैसी कोई चीज़ नहीं होती। कॉल काटिए, और कोई पैसा मत भेजिए।",
+        "source": "https://www.deccanherald.com/india/amid-rise-in-digital-arrest-cases-indian-cyber-crime-coordination-centre-issues-advisory-for-citizens-3221509"
+      },
+      "facts": [],
+      "ladder": [],
+      "roko_dials": false
+    },
+    {
+      "id": "india_post", "name": "India Post", "kind": "post", "region": "India",
+      "aliases": ["india post", "post office", "डाक", "speed post", "इंडिया पोस्ट", "parcel held", "पार्सल रुका"],
+      "numbers": [{"display": "1800 266 6868", "dial": "+9118002666868", "type": "toll_free"}],
+      "hours": "Agents 8am to 8pm; IVR 24x7",
+      "source": "https://www.indiapost.gov.in/contactus", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["parcel_held"],
+      "account_fact": {"key": "tracking_number", "label": "tracking number", "digits": 13},
+      "facts": [],
+      "ladder": [{"step": "Ask the call centre", "after_days": 0, "basis": "roko_pace"}, {"step": "Grievance on the India Post CRM portal", "after_days": 7, "basis": "roko_pace"}],
+      "roko_dials": true
+    },
+    {
+      "id": "cyber_1930", "name": "National Cyber Crime Helpline", "kind": "emergency", "region": "India",
+      "aliases": ["1930", "cyber crime helpline", "cybercrime.gov.in", "साइबर हेल्पलाइन"],
+      "numbers": [{"display": "1930", "dial": "1930", "type": "short_code"}],
+      "hours": "24x7",
+      "source": "https://www.sancharsaathi.gov.in/SancharSaathiDocuments/ImportantDocuments/Threatening%20fake%20call%20for%20disconnection%20of%20mobile%20connections.pdf", "status": "checked", "checked": "2026-12-10",
+      "note": "Roko never calls 1930 itself. The person calls, or reports at cybercrime.gov.in; Roko helps them get ready.",
+      "facts": [],
+      "ladder": [],
+      "roko_dials": false
+    },
+    {
+      "id": "emergency_112", "name": "Emergency (police, fire, ambulance)", "kind": "emergency", "region": "India",
+      "aliases": ["112", "police", "पुलिस", "emergency"],
+      "numbers": [{"display": "112", "dial": "112", "type": "short_code"}],
+      "hours": "24x7",
+      "source": "https://112.gov.in", "status": "unverified", "checked": "2026-12-10",
+      "note": "Roko never dials emergency numbers. It tells the person to call 112 themselves.",
+      "facts": [],
+      "ladder": [],
+      "roko_dials": false
+    },
+    {
+      "id": "nch", "name": "National Consumer Helpline", "kind": "consumer", "region": "India",
+      "aliases": ["consumer helpline", "nch", "उपभोक्ता", "1915", "refund"],
+      "numbers": [{"display": "1915", "dial": "1915", "type": "short_code"}, {"display": "1800 11 4000", "dial": "+911800114000", "type": "toll_free"}],
+      "hours": "8am to 8pm, except national holidays",
+      "source": "https://consumerhelpline.gov.in/public/contact", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["complaint_status"],
+      "facts": [],
+      "ladder": [],
+      "roko_dials": true
+    },
+    {
+      "id": "elderline", "name": "Elderline (National Helpline for Senior Citizens)", "kind": "support", "region": "India",
+      "aliases": ["elderline", "senior citizen helpline", "बुज़ुर्ग", "वरिष्ठ नागरिक"],
+      "numbers": [{"display": "14567", "dial": "14567", "type": "short_code"}],
+      "hours": "varies by state",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2314163", "status": "checked", "checked": "2026-12-10",
+      "facts": [],
+      "ladder": [],
+      "roko_dials": true
+    },
+    {
+      "id": "samadhan", "name": "SAMADHAN portal (wage claims, Ministry of Labour)", "kind": "labour", "region": "India",
+      "aliases": ["samadhan", "समाधान", "labour commissioner", "labour office", "लेबर ऑफिस"],
+      "numbers": [],
+      "source": "https://samadhan.labour.gov.in/Faqs/about_us", "status": "checked", "checked": "2026-12-10",
+      "note": "No phone line: claims are filed on the portal, the UMANG app or at a Common Service Centre, free of charge. Roko drafts the claim; the worker files it, since filing needs an OTP on their phone.",
+      "facts": [
+        {"en": "Monthly wages are due within seven days of the next month, and within two working days of leaving a job.", "hi": "महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक, और नौकरी छोड़ने पर दो कामकाजी दिनों में देनी होती है।", "source": "https://pib.gov.in/FactsheetDetails.aspx?Id=150481"}
+      ],
+      "ladder": [],
+      "roko_dials": false
+    },
+    {
+      "id": "maharashtra_labour", "name": "Labour Commissioner, Maharashtra", "kind": "labour", "region": "Maharashtra",
+      "aliases": ["mahakamgar", "maharashtra labour", "कामगार आयुक्त"],
+      "numbers": [{"display": "1800 120 3498", "dial": "+9118001203498", "type": "toll_free"}],
+      "hours": "unknown",
+      "source": "https://commoner-law.com/india/workers-rights/minimum-wages/maharashtra", "status": "unverified", "checked": "2026-12-10",
+      "note": "Number seen on a third-party page only. Complaints can also be lodged on mahakamgar.maharashtra.gov.in.",
+      "facts": [],
+      "ladder": [],
+      "roko_dials": false
+    },
+    {
+      "id": "eshram", "name": "e-Shram helpdesk (unorganised workers)", "kind": "labour", "region": "India",
+      "aliases": ["eshram", "e-shram", "ई-श्रम", "shram card"],
+      "numbers": [{"display": "14434", "dial": "14434", "type": "short_code"}, {"display": "1800 889 6811", "dial": "+9118008896811", "type": "toll_free"}],
+      "hours": "9am to 6pm daily, including Sundays",
+      "source": "https://eshram.gov.in/helpdesk", "status": "checked", "checked": "2026-12-10",
+      "can_check": ["registration_status"],
+      "facts": [],
+      "ladder": [],
+      "roko_dials": true
+    }
+  ]
+}

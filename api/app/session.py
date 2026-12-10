@@ -314,6 +314,15 @@ class CallSession:
             self.busy = True
             try:
                 await self._turn(text, source, language, confidence, stt_provider, stt_ms, clip, clip_ext)
+            except Exception as e:   # a bug must never leave the caller in silence
+                log.exception("turn failed on %s: %s", self.call_id, e)
+                try:
+                    if self.kind == "help":
+                        await self.flow.say("P_UNCLEAR", ask=True)
+                    else:
+                        await self.flow.say("UNCLEAR")
+                except Exception:
+                    pass
             finally:
                 self.busy = False
                 self.activity()

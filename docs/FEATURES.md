@@ -38,6 +38,7 @@ Shown for about 10 seconds each, from recorded runs (`/watch`, "⏭ Result" jump
 | **Money already gone** | Hands over to the v1 report flow (simulated bank, labelled) | ✅ |
 | **A bank that can say no** | The simulated bank keeps a ledger of everyday debits. `/pay` (Demo Pay) puts a pretend payment in it. With `BANK_LEDGER=strict`, an invented or wrong payment isn't found. A hold is asked for only on a payment the bank confirmed; the caller's word alone registers the complaint for an officer | ✅ (default stays "open" so every scripted demo still matches) |
 | **Checked list** of 25 offices | Official number, the page it came from, the date checked, the complaint ladder. Unverified entries are shown, never dialled | ✅ 21 checked, 4 unverified (incl. BESCOM: press source only) |
+| **Amounts as people say them** (no-key parser) | Hinglish number words 1–99 ("pandrah hazaar", "adtalis hazaar", "do lakh"); the amount lost beats a balance beside it ("3 lakh the, usme se 48,000 kat gaye" is 48,000); payments told in sequence add up ("pehle 25,000 phir 40,000" is 65,000) | ✅ |
 | **Every case adds to the list** | An organisation the list doesn't have is never called; its name (no digits, no filler) is queued on `/directory` to be checked. Names shown to staff only | ✅ |
 | **Safety guard** on every outgoing sentence | Blocks money words, promises, secrets and any digits the person didn't approve | ✅ |
 | **Dialing rules** | Never 112, 100, 101, 102, 108, 1930, 1098, 181, 1091. At most 3 calls a number a day. Demo mode only rings test phones | ✅ |

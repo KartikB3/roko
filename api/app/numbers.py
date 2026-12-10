@@ -68,6 +68,38 @@ WORD_NUMBERS.update({
     "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60,
     "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100,
 })
+# Romanised Hindi 11-99, as speech-to-text writes Hinglish ("pandrah hazaar", "adtalis hazaar").
+_ROMAN = """gyarah barah terah chaudah pandrah solah satrah atharah unnis bees
+ikkis bais teis chaubis pachis chhabbis sattais athais untis tees
+ikattis battis taintis chauntis paintis chhattis saintis adtis untalis chalis
+iktalis bayalis taintalis chavalis paintalis chhiyalis saintalis adtalis unchas pachas
+ikyavan bavan tirpan chauvan pachpan chhappan sattavan athavan unsath saath
+iksath basath tirsath chaunsath painsath chhiyasath sadsath adsath unhattar sattar
+ikhattar bahattar tihattar chauhattar pachhattar chhihattar satattar athhattar unasi assi
+ikyasi bayasi tirasi chaurasi pachasi chhiyasi sattasi athasi navasi nabbe
+ikyanve banve tiranve chauranve pachanve chhiyanve sattanve athanve ninyanve""".split()
+
+
+def _roman_variants(w: str) -> set[str]:
+    """Spellings speech-to-text produces for one word: pandrah / pandra, chalis / chaalis / chalees."""
+    out = {w, w.rstrip("h")}
+    for a, b in (("is", "ees"), ("is", "ess"), ("a", "aa"), ("th", "tth"), ("ch", "chh"), ("d", "r"), ("v", "w"), ("an", "un")):
+        for x in list(out):
+            if a in x:
+                out.add(x.replace(a, b, 1))
+    return out
+
+
+for _i, _w in enumerate(_ROMAN, start=11):
+    for _v in _roman_variants(_w):
+        # skip spellings that are everyday words: "tera" (your), "saath" (with) is kept as before
+        if _v not in WORD_NUMBERS and _v not in {"tera", "bas", "base", "das", "bees"} and len(_v) > 3:
+            WORD_NUMBERS[_v] = _i
+for _v, _n in {"pachchis": 25, "pacchis": 25, "chabbis": 26, "chhabis": 26, "atthais": 28, "atthaees": 28,
+               "ikatis": 31, "iktis": 31, "chattis": 36, "artalis": 48, "artaalees": 48, "adtaalis": 48,
+               "athtalis": 48, "chappan": 56, "atthavan": 58, "chausath": 64, "pachattar": 75,
+               "ninyanave": 99, "baara": 12, "gyaara": 11, "chauda": 14, "pandra": 15, "sola": 16}.items():
+    WORD_NUMBERS.setdefault(_v, _n)
 FRACTIONS = {"डेढ": 1.5, "dedh": 1.5, "ढाई": 2.5, "dhai": 2.5, "adhai": 2.5}
 DIGIT_WORDS = {w: int(v) for w, v in WORD_NUMBERS.items() if v < 10 and w not in {"oh"}}
 DIGIT_WORDS["oh"] = 0
@@ -118,9 +150,26 @@ def _strip_non_amounts(s: str) -> str:
     return s
 
 
+# Words around an amount that say it was lost ("48,000 kat gaye", "lost 48,000") or that it
+# is a balance, not a loss ("3 lakh the", "out of 3 lakh"). Hindi puts the verb after the
+# number, English before it.
+_LOSS_AFTER = re.compile(r"^[^.।,;]{0,28}?(कट|गए|गये|गई|भेज|निकल|डेबिट|ट्रांसफर|चले|ले लि|ले गए|kat|kaat|gaye|gaya|gayi|chale|"
+                         r"bhej|nikal|debit|transfer|le li|le gay|lost|taken|deducted|gone|sent|गेले|कापले|पाठवले)")
+_LOSS_BEFORE = re.compile(r"(lost|took|taken|stole|debited|deducted|sent|transferred|paid|गंवा|गवा)[^.।,;]{0,14}$")
+_BALANCE_AFTER = re.compile(r"^\s*(rupaye\s+|रुपये\s+|rs\.?\s+)?(the|tha|thi|थे|था|थी|होते|hote|balance|बैलेंस|me the|mein the|में थे)\b")
+_BALANCE_BEFORE = re.compile(r"(balance|बैलेंस|out of|of my|account mein|खाते में|में से)[^.।,;]{0,10}$")
+_THEN = re.compile(r"^[\s,]*(rupaye|रुपये|rs\.?)?[\s,]*(phir|fir|then|aur|and|और|फिर|uske baad|उसके बाद|dobara|दोबारा|पुन्हा|आणि)\b")
+
+
 def parse_amount(text: str) -> Optional[int]:
-    """Best guess at a rupee amount in an utterance, or None."""
+    """Best guess at a rupee amount in an utterance, or None.
+
+    The amount lost wins over a balance mentioned beside it ("3 lakh the, usme se 48,000 kat
+    gaye" is 48,000), and payments told one after another are added up ("pehle 25,000 phir
+    40,000" is 65,000)."""
     s = _strip_non_amounts(_fractions(_words_to_digits(norm(text))))
+    # "do lakh": "do" is also "give", so it only counts as 2 before a multiplier
+    s = re.sub(r"\bdo\s+(?=(lakh|lac|hazaar|hazar|hajar|crore|thousand)\b)", "2 ", s)
     pattern = re.compile(
         r"(?P<cur>₹|rs\.?|inr|rupees?|rupaye|रुपये|रुपए|रुपया|रुपयांचे|रुपये)?\s*"
         r"(?P<num>\d[\d,]*(?:\.\d+)?)\s*" + MULT + r"?(?![\wऀ-ॿ])"
@@ -161,10 +210,27 @@ def parse_amount(text: str) -> Optional[int]:
                 j += 1
             else:
                 break
-        candidates.append(int(round(value)))
+        candidates.append((int(round(value)), start, end))
         i = j
-    candidates = [c for c in candidates if 1 <= c <= 10**9]
-    return max(candidates) if candidates else None
+    found = [c for c in candidates if 1 <= c[0] <= 10**9]
+    if not found:
+        return None
+
+    def score(c: tuple[int, int, int]) -> int:
+        v, a, b = c
+        sc = 0
+        if _LOSS_AFTER.search(s[b:b + 40]) or _LOSS_BEFORE.search(s[max(0, a - 30):a]):
+            sc += 2
+        if _BALANCE_AFTER.search(s[b:b + 30]) or _BALANCE_BEFORE.search(s[max(0, a - 24):a]):
+            sc -= 3
+        return sc
+
+    # payments told in sequence, none of them a balance: add them up
+    if len(found) >= 2 and all(score(c) >= 0 for c in found):
+        seq = all(_THEN.search(s[found[k][2]:found[k + 1][1]]) for k in range(len(found) - 1))
+        if seq and len({c[0] for c in found}) == len(found):
+            return sum(c[0] for c in found)
+    return max(found, key=lambda c: (score(c), c[0]))[0]
 
 
 def digit_string(text: str) -> str:

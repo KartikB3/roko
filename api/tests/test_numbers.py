@@ -62,3 +62,24 @@ def test_clock_times():
     assert parse_time("शाम 6 बजे", NOW) == NOW.replace(hour=18, minute=0)
     assert parse_time("सुबह 10 बजे", NOW) == NOW.replace(hour=10, minute=0)
     assert parse_time("kal raat 9:40 baje", NOW) == (NOW - timedelta(days=1)).replace(hour=21, minute=40)
+
+
+@pytest.mark.parametrize("text,amount", [
+    ("pandrah hazaar kat gaye", 15000),                          # Hinglish number words
+    ("adtalis hazaar gaye", 48000),
+    ("do lakh bhej diye", 200000),                               # "do" before a multiplier is 2
+    ("3 lakh the, usme se 48,000 kat gaye", 48000),              # the loss, not the balance
+    ("account mein 2 lakh the, 50,000 nikal gaye", 50000),
+    ("I lost 50000 out of my 3 lakh savings", 50000),
+    ("Pehle 25,000 phir 40,000 kat gaye", 65000),                # payments in sequence add up
+    ("pachchis hazaar aur chalis hazaar kat gaye", 65000),
+    ("mere saath 48,000 ka fraud hua", 48000),
+])
+def test_amounts_people_actually_say(text, amount):
+    assert parse_amount(text) == amount
+
+
+def test_hinglish_numbers_one_to_ninety_nine():
+    from app.numbers import _ROMAN
+    words = ["ek", "do", "teen", "char", "paanch", "chhe", "saat", "aath", "nau", "das"] + _ROMAN
+    assert [parse_amount(f"{w} hazaar kat gaye") for w in words] == [i * 1000 for i in range(1, 100)]

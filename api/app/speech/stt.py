@@ -16,6 +16,7 @@ from .. import budget
 from ..config import settings
 from ..http import client
 from ..nlu.gemini import generate_json
+from .audio import upsample_2x, wav_bytes, wav_pcm
 
 log = logging.getLogger("roko.stt")
 
@@ -63,7 +64,7 @@ async def _wispr(audio: bytes, lang_hint: str) -> Transcript:
     t0 = time.perf_counter()
     langs = {"mr": ["mr", "hi", "en"], "en": ["en", "hi"]}.get(lang_hint, ["hi", "en"])
     body = {"audio": base64.b64encode(audio).decode(), "language": langs,
-            "context": {"app": {"type": "other", "name": "Roko 1930 helpline"},
+            "context": {"app": {"type": "other", "name": "Roko voice assistant"},
                         "dictionary_context": ["Roko", "UPI", "OTP", "SBI", "HDFC", "ICICI", "UTR", "1930"]}}
     r = await client().post(WISPR_URL, json=body, headers={"Authorization": f"Bearer {settings.wispr_api_key}"},
                             timeout=settings.stt_timeout_s)
@@ -101,7 +102,14 @@ async def _cloud_speech(audio: bytes, mime: str, rate: int, lang_hint: str) -> T
 
 async def transcribe(audio: bytes, mime: str = "audio/wav", rate: int = 16000, lang_hint: str = "hi") -> Optional[Transcript]:
     chain = []
-    if settings.wispr_api_key and mime == "audio/wav" and rate == 16000:
+    wispr_audio = audio
+    if settings.wispr_api_key and mime == "audio/wav" and rate == 8000:
+        try:   # phone audio: Wispr takes 16 kHz WAV only
+            pcm, _ = wav_pcm(audio)
+            wispr_audio = wav_bytes(upsample_2x(pcm), 16000)
+        except Exception:
+            wispr_audio = b""
+    if settings.wispr_api_key and mime == "audio/wav" and rate in (8000, 16000) and wispr_audio:
         chain.append(("wispr", ""))
     if settings.gemini_api_key:
         chain += [("gemini", settings.stt_model), ("gemini", settings.stt_fallback_model)]
@@ -113,7 +121,7 @@ async def transcribe(audio: bytes, mime: str = "audio/wav", rate: int = 16000, l
             continue
         try:
             if kind == "wispr":
-                tr = await asyncio.wait_for(_wispr(audio, lang_hint), timeout=settings.stt_timeout_s + 0.5)
+                tr = await asyncio.wait_for(_wispr(wispr_audio, lang_hint), timeout=settings.stt_timeout_s + 0.5)
             elif kind == "gemini":
                 tr = await asyncio.wait_for(_gemini(model, audio, mime), timeout=settings.stt_timeout_s + 0.5)
             else:

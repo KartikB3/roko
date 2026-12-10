@@ -8,9 +8,9 @@ from __future__ import annotations
 
 LINES: dict[str, dict[str, str]] = {
     "GREET": {
-        "hi": "नमस्ते, मैं रोको हूँ, 1930 साइबर हेल्पलाइन से। किसी भी भाषा में बताइए, क्या हुआ?",
-        "en": "Hello, I'm Roko from the 1930 cyber helpline. Tell me in any language what happened.",
-        "mr": "नमस्कार, मी रोको, 1930 सायबर हेल्पलाइनवरून बोलतोय. कोणत्याही भाषेत सांगा, काय झालं?",
+        "hi": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है, सरकारी हेल्पलाइन नहीं। किसी भी भाषा में बताइए, क्या हुआ?",
+        "en": "Hello, I'm Roko, an AI assistant. This is an independent demo service, not a government helpline. Tell me in any language what happened.",
+        "mr": "नमस्कार, मी रोको, एक AI सहाय्यक. ही एक स्वतंत्र डेमो सेवा आहे, सरकारी हेल्पलाइन नाही. कोणत्याही भाषेत सांगा, काय झालं?",
     },
     "BACKCHANNEL": {"hi": "हाँ जी, सुन रहा हूँ।", "en": "Yes, I'm listening.", "mr": "हो, ऐकतोय."},
     "REASSURE": {
@@ -100,9 +100,9 @@ LINES: dict[str, dict[str, str]] = {
         "mr": "किंवा बटण दाबून नंबर टाका, मग # दाबा.",
     },
     "MOVE_ON": {
-        "hi": "कोई बात नहीं, ऑफ़िसर इसे जाँच लेंगे। आगे बढ़ते हैं।",
-        "en": "No problem, an officer will check it. Let's move on.",
-        "mr": "हरकत नाही, अधिकारी हे तपासतील. पुढे जाऊया.",
+        "hi": "कोई बात नहीं, हमारी टीम इसे जाँच लेगी। आगे बढ़ते हैं।",
+        "en": "No problem, our team will check it. Let's move on.",
+        "mr": "हरकत नाही, आमची टीम हे तपासेल. पुढे जाऊया.",
     },
     "SUMMARY_CONSENT": {
         "hi": "तो, {when} {bank} खाते से ₹{amount}{payee_hi}गए। क्या मैं यह शिकायत अभी दर्ज कर दूँ?",
@@ -117,9 +117,9 @@ LINES: dict[str, dict[str, str]] = {
         "mr": "तक्रार नोंदवली गेली. नंबर आहे {ack}. SMS पण पाठवला.",
     },
     "NEXT_STEPS": {
-        "hi": "अब बैंक को कॉल करके कार्ड या UPI ब्लॉक करवाइए। पैसे वापस दिलाने वाला कोई कॉल आए तो मत मानिए, रोको कभी कॉल नहीं करता।",
-        "en": "Now call your bank and block your card or UPI. Ignore anyone who calls offering to recover money; Roko never calls you.",
-        "mr": "आता बँकेला फोन करून कार्ड किंवा UPI ब्लॉक करा. पैसे परत मिळवून देतो असा कॉल आला तर विश्वास ठेवू नका, रोको कधीच कॉल करत नाही.",
+        "hi": "अब बैंक को कॉल करके कार्ड या UPI ब्लॉक करवाइए, और 1930 पर भी शिकायत कीजिए। पैसे वापस दिलाने का वादा करने वाले कॉल पर भरोसा मत कीजिए; रोको कभी OTP या पैसे नहीं माँगता।",
+        "en": "Now call your bank to block your card or UPI, and report it on 1930 too. Don't trust any call promising to recover money; Roko never asks for an OTP or money.",
+        "mr": "आता बँकेला फोन करून कार्ड किंवा UPI ब्लॉक करा, आणि 1930 वरही तक्रार करा. पैसे परत मिळवून देण्याचं वचन देणाऱ्या कॉलवर विश्वास ठेवू नका; रोको कधीच OTP किंवा पैसे मागत नाही.",
     },
     "GOODBYE": {"hi": "ध्यान रखिए। नमस्ते।", "en": "Take care. Goodbye.", "mr": "काळजी घ्या. नमस्कार."},
     "STOP_SENSITIVE": {
@@ -128,16 +128,16 @@ LINES: dict[str, dict[str, str]] = {
         "mr": "थांबा! OTP कोणालाही सांगू नका, मलाही नाही.",
     },
     "HANDOFF": {
-        "hi": "मैं आपको अभी ऑफ़िसर से जोड़ रहा हूँ, आपको दोबारा कुछ नहीं बताना पड़ेगा।",
-        "en": "I'm connecting you to an officer now; you won't have to repeat anything.",
-        "mr": "मी तुम्हाला आत्ता अधिकाऱ्यांशी जोडतोय, तुम्हाला पुन्हा काही सांगावं लागणार नाही.",
+        "hi": "मैं आपको अभी हमारी टीम के एक व्यक्ति से जोड़ रहा हूँ, आपको दोबारा कुछ नहीं बताना पड़ेगा।",
+        "en": "I'm connecting you to a person on our team now; you won't have to repeat anything.",
+        "mr": "मी तुम्हाला आत्ता आमच्या टीममधील एका व्यक्तीशी जोडतोय, तुम्हाला पुन्हा काही सांगावं लागणार नाही.",
     },
     "SILENCE_1": {"hi": "मैं सुन रहा हूँ, आराम से बताइए।", "en": "I'm listening; take your time.", "mr": "मी ऐकतोय, सावकाश सांगा."},
     "SILENCE_2": {"hi": "क्या आप लाइन पर हैं?", "en": "Are you still on the line?", "mr": "तुम्ही लाईनवर आहात का?"},
     "SILENCE_END": {
-        "hi": "मैंने अब तक की जानकारी सेव कर ली है और SMS भेज दिया है। आप फिर से 1930 पर कॉल कर सकते हैं।",
-        "en": "I've saved what you told me and sent an SMS. You can call 1930 again anytime.",
-        "mr": "आतापर्यंतची माहिती सेव्ह केली आहे आणि SMS पाठवला आहे. तुम्ही पुन्हा 1930 वर कॉल करू शकता.",
+        "hi": "मैंने अब तक की जानकारी सेव कर ली है और SMS भेज दिया है। आप फिर से रोको को कॉल कर सकते हैं।",
+        "en": "I've saved what you told me and sent an SMS. You can call Roko again anytime.",
+        "mr": "आतापर्यंतची माहिती सेव्ह केली आहे आणि SMS पाठवला आहे. तुम्ही पुन्हा रोकोला कॉल करू शकता.",
     },
     "LIMIT": {
         "hi": "माफ़ कीजिए, आज के लाइव डेमो कॉल पूरे हो गए। रिकॉर्ड की गई कॉल देखिए।",
@@ -147,8 +147,8 @@ LINES: dict[str, dict[str, str]] = {
 }
 
 SMS = {
-    "ACK": "1930-ROKO: Cyber fraud complaint {ack} filed for Rs {amount} ({bank}). A hold has been requested with the banks. Roko never calls you; ignore anyone offering to recover money. Call 1930 to add details.",
-    "PARTIAL": "1930-ROKO: We saved the details you shared (ref {ref}). Call 1930 again to complete your complaint. Roko never calls you.",
+    "ACK": "ROKO (demo): Complaint {ack} recorded in the simulated system for Rs {amount} ({bank}). For a real case, also report on 1930 or cybercrime.gov.in. Roko never asks for an OTP or money.",
+    "PARTIAL": "ROKO (demo): We saved the details you shared (ref {ref}). Call Roko again to finish. For a real case, also report on 1930. Roko never asks for an OTP or money.",
 }
 
 LANG_BCP47 = {"hi": "hi-IN", "en": "en-IN", "mr": "mr-IN"}

@@ -49,8 +49,27 @@ class Settings:
     gemini_cap_usd: float = field(default_factory=lambda: _float("GEMINI_CAP_USD", 3.0))
     google_cloud_cap_usd: float = field(default_factory=lambda: _float("GOOGLE_CLOUD_CAP_USD", 5.0))
     calls_per_visitor_per_day: int = field(default_factory=lambda: int(_float("CALLS_PER_VISITOR_PER_DAY", 3)))
+    # One venue Wi-Fi is one IP for every judge, so the IP limit is far looser than the per-browser one.
+    calls_per_ip_per_day: int = field(default_factory=lambda: int(_float("CALLS_PER_IP_PER_DAY", 40)))
     max_call_seconds: int = field(default_factory=lambda: int(_float("MAX_CALL_SECONDS", 360)))
-    record_audio: bool = field(default_factory=lambda: _env("RECORD_AUDIO", "1") not in ("0", "false", "no"))
+    # Caller audio is kept only when asked for: it can hold a person's voice and story.
+    record_audio: bool = field(default_factory=lambda: _env("RECORD_AUDIO", "0") in ("1", "true", "yes"))
+
+    # Who may watch calls, take over, read records and play the office side. Unset: open (local dev only).
+    console_passcode: str = field(default_factory=lambda: _env("CONSOLE_PASSCODE"))
+    # A code handed to judges: lifts the per-visitor call limit (the spend cap still holds).
+    judge_code: str = field(default_factory=lambda: _env("JUDGE_CODE"))
+    # Signs per-call links (a caller's own export, an office's join link). Random per boot if unset.
+    access_secret: str = field(default_factory=lambda: _env("ACCESS_SECRET") or os.urandom(16).hex())
+
+    # Calling offices for a person. demo: every office call rings the browser office page, or
+    # OFFICE_TEST_NUMBER if set (a phone in the room). live: only checked numbers from the directory.
+    outcall_mode: str = field(default_factory=lambda: _env("OUTCALL_MODE", "demo"))
+    office_test_number: str = field(default_factory=lambda: _env("OFFICE_TEST_NUMBER"))
+    # A family member's phone for the threat demo; in live mode the person gives the number on the call.
+    family_test_number: str = field(default_factory=lambda: _env("FAMILY_TEST_NUMBER"))
+    calls_per_number_per_day: int = field(default_factory=lambda: int(_float("CALLS_PER_NUMBER_PER_DAY", 3)))
+    office_call_seconds: int = field(default_factory=lambda: int(_float("OFFICE_CALL_SECONDS", 240)))
 
     # A provider counts as available only while it is under its spending cap.
     @property

@@ -29,8 +29,26 @@ NO = {"नहीं", "नही", "ना", "गलत", "नाही", "च�
 UNKNOWN = ["पता नहीं", "नहीं पता", "मालूम नहीं", "नहीं मालूम", "माहीत नाही", "माहिती नाही", "pata nahi", "nahi pata",
            "nahin pata", "pata nahin", "malum nahi", "don't know", "dont know", "do not know", "not sure", "no idea",
            "नहीं है मेरे पास", "nahi hai mere paas", "i don't have", "i dont have"]
-HUMAN = ["officer", "ऑफिसर", "अफसर", "अधिकारी", "इंसान", "insaan", "human", "real person", "पुलिस से बात", "police se baat",
-         "kisi aadmi", "किसी आदमी", "किसी से बात", "माणसाशी", "agent"]
+# Asking for a person is a request ("officer se baat karni hai", "talk to a human"), not the word
+# "officer" or "agent" alone: scam stories are full of fake CBI officers and customer-care agents.
+_PERSON = r"(officer|ऑफिसर|अफसर|अधिकारी|insaan|इंसान|human|aadmi|आदमी|person|police|पुलिस|kisi|किसी|banda|बंदे)"
+HUMAN_REQUEST = [
+    re.compile(_PERSON + r"\s+(se|से|ko|को)?\s*(baat|बात)\s*(karni|karna|karao|karwao|karwa|kara|करनी|करना|कराओ|करवाओ|करवा|करा|"
+               r"chahiye|चाहिए)"),
+    re.compile(r"\b(talk|speak)\s+(to|with)\s+(a|an|the|some|any)?\s*(real\s+)?(person|human|officer|someone|agent|operator)"),
+    re.compile(r"\b(real person|human please|connect me|transfer me|transfer the call)\b"),
+    re.compile(r"(माणसाशी|अधिकाऱ्याशी|अधिकाऱ्यांशी)\s*(बोलायचं|बोलायचे|बोलू|बोलणं)"),
+]
+# "the officer said I must talk to the police": reported speech is part of the story, not a request.
+REPORTED = ["ne kaha", "ne bola", "ने कहा", "ने बोला", "bol raha", "bol rahe", "बोल रहा", "बोल रहे", "keh raha",
+            "keh rahe", "कह रहा", "कह रहे", "said", "told me", "asked me", "bola ki", "बोला कि", "kaha ki", "कहा कि",
+            "म्हणाला", "म्हणाले", "video call", "वीडियो कॉल"]
+
+
+def asks_for_human(s: str) -> bool:
+    if any(r in s for r in REPORTED):
+        return False
+    return any(p.search(s) for p in HUMAN_REQUEST)
 THREAT = ["धमकी", "dhamki", "threat", "blackmail", "ब्लैकमेल", "kidnap", "अपहरण", "nude", "न्यूड", "मार देंगे",
           "maar denge", "जान से", "extortion", "sextortion", "video viral", "वीडियो वायरल"]
 SENSITIVE_WORDS = {"otp": "otp", "ओटीपी": "otp", "pin": "pin", "पिन": "pin", "mpin": "pin", "एमपिन": "pin",
@@ -159,7 +177,7 @@ def parse(text: str, *, expecting: Optional[str], now: datetime) -> NLUResult:
         return res
     if any(w in s for w in THREAT):
         res.threat = True
-    if any(w in s for w in HUMAN):
+    if asks_for_human(s):
         res.intent = "ask_human"
         return res
     if any(w in s for w in DISTRESS):

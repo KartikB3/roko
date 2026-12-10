@@ -101,3 +101,41 @@ def test_replay_retiming_plays_lines_in_sequence():
            {"type": "state", "t": 1.02}, {"type": "caption", "t": 7.5}, {"type": "say", "t": 8.6, "dur": 1.0}]
     out = retime(evs)
     assert [e["t"] for e in out] == [1.0, 4.0, 4.0, 7.5, 8.6]
+
+
+def test_console_and_records_need_the_passcode_once_set(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "console_passcode", "letmein")
+    with TestClient(app) as c:
+        assert c.get("/api/health").json()["console_locked"] is True
+        r = c.post("/api/calls", json={"mode": "text"}).json()
+        call_id, token = r["call_id"], r["token"]
+        with c.websocket_connect(r["ws_path"]) as ws:
+            collect_until(ws, "say")
+            ws.send_json({"type": "hangup"})
+        assert c.get("/api/calls").status_code == 401
+        assert c.get("/api/calls", headers={"x-roko-code": "letmein"}).status_code == 200
+        assert c.get(f"/api/calls/{call_id}/export").status_code == 401
+        assert c.get(f"/api/calls/{call_id}/export?token={token}").status_code == 200
+        assert c.get(f"/api/calls/{call_id}/export?token=wrong").status_code == 401
+        assert c.post(f"/api/calls/{call_id}/takeover?token={token}").status_code == 401
+        with c.websocket_connect("/ws/console") as console:
+            assert console.receive_json()["type"] == "error"
+        with c.websocket_connect("/ws/console?code=letmein") as console:
+            assert console.receive_json()["type"] == "snapshot"
+
+
+def test_judge_code_lifts_the_visitor_limit_but_not_the_spend_cap(monkeypatch):
+    from app import main
+    from app.config import settings
+    monkeypatch.setattr(settings, "judge_code", "finale")
+    monkeypatch.setattr(settings, "calls_per_visitor_per_day", 1)
+    with TestClient(app):
+        g = main.guard
+        assert g.check("10.0.0.1", "judge-a", paid=True) == (True, None)
+        g.record("10.0.0.1", "judge-a")
+        assert g.check("10.0.0.1", "judge-a", paid=True)[0] is False
+        assert g.check("10.0.0.1", "judge-b", paid=True)[0] is True     # same venue IP, other browser
+        assert g.check("10.0.0.1", "judge-a", paid=True, judge=True)[0] is True
+        monkeypatch.setattr(settings, "daily_spend_cap_usd", 0.0)
+        assert g.check("10.0.0.1", "judge-a", paid=True, judge=True) == (False, "daily_spend_cap")

@@ -143,6 +143,15 @@ async def test_request_for_officer_hands_over():
     assert call.c.handoff_reason == "caller_asked_for_officer"
 
 
+async def test_digital_arrest_story_keeps_the_call_going():
+    call = Call()
+    await call.flow.start()
+    out = await call.turn("CBI officer video call pe hai, bol raha hai arrest karega, maine 2 lakh bhej diye ICICI se abhi")
+    assert "HANDOFF" not in out
+    assert not call.of("call_ended")
+    assert call.c.amount_inr.value == 200000 and call.c.bank.value == "ICICI"
+
+
 async def test_silence_ladder_saves_partial_and_ends():
     call = Call()
     await call.flow.start()

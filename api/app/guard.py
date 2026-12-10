@@ -1,5 +1,7 @@
-"""Cost guard for the public live link: calls per visitor per day, a daily spend cap, and
-a maximum call length. Past a limit, the site offers the recorded calls instead."""
+"""Cost guard for the public live link: calls per browser per day, a looser limit per IP
+(a venue's Wi-Fi is one IP for everyone), a daily spend cap, and a maximum call length.
+A judge code lifts the per-browser and per-IP limits but never the spend cap. Past a limit,
+the site offers the recorded calls instead."""
 from __future__ import annotations
 
 import hashlib
@@ -19,14 +21,18 @@ class Guard:
     def __init__(self, db: DB):
         self.db = db
 
-    def check(self, ip: Optional[str], visitor_id: Optional[str], paid: bool) -> tuple[bool, Optional[str]]:
+    def check(self, ip: Optional[str], visitor_id: Optional[str], paid: bool,
+              judge: bool = False) -> tuple[bool, Optional[str]]:
         if not paid:
             return True, None   # no-key mode costs nothing
         if self.db.spend_today() >= settings.daily_spend_cap_usd:
             return False, "daily_spend_cap"
+        if judge:
+            return True, None
         ip_key, vid = visitor_key(ip, visitor_id).split(":", 1)
-        limit = settings.calls_per_visitor_per_day
-        if self.db.visitor_calls("ip:" + ip_key) >= limit or (vid and self.db.visitor_calls("v:" + vid) >= limit):
+        if self.db.visitor_calls("ip:" + ip_key) >= settings.calls_per_ip_per_day:
+            return False, "ip_daily_limit"
+        if vid and self.db.visitor_calls("v:" + vid) >= settings.calls_per_visitor_per_day:
             return False, "visitor_daily_limit"
         return True, None
 
@@ -38,5 +44,6 @@ class Guard:
 
     def calls_left(self, ip: Optional[str], visitor_id: Optional[str]) -> int:
         ip_key, vid = visitor_key(ip, visitor_id).split(":", 1)
-        used = max(self.db.visitor_calls("ip:" + ip_key), self.db.visitor_calls("v:" + vid) if vid else 0)
-        return max(0, settings.calls_per_visitor_per_day - used)
+        by_ip = settings.calls_per_ip_per_day - self.db.visitor_calls("ip:" + ip_key)
+        by_visitor = settings.calls_per_visitor_per_day - (self.db.visitor_calls("v:" + vid) if vid else 0)
+        return max(0, min(by_ip, by_visitor))

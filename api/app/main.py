@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from . import budget
+from . import access, budget
 from . import session as S
 from . import twilio
 from .bus import bus
@@ -95,6 +95,7 @@ async def health(request: Request, visitor: Optional[str] = None) -> dict:
         "spend_cap_usd": settings.daily_spend_cap_usd,
         "provider_spend": budget.report(),
         "calls_left_today": guard.calls_left(client_ip(request), visitor) if paid else None,
+        "console_locked": access.locked(),
         "max_call_seconds": settings.max_call_seconds,
         "govmock": "remote" if settings.govmock_url else "in-process",
         "live_calls": sum(1 for s in S.SESSIONS.values() if not s.flow.ended),
@@ -105,16 +106,18 @@ class StartCall(BaseModel):
     visitor_id: Optional[str] = None
     mode: str = "voice"             # voice | text
     language: str = "hi"
+    code: Optional[str] = None      # judge code: lifts the per-visitor limit
 
 
 @app.post("/api/calls")
 async def start_call(body: StartCall, request: Request) -> JSONResponse:
     paid = settings.has_stt or settings.has_tts or settings.has_nlu
-    ok, reason = guard.check(client_ip(request), body.visitor_id, paid)
+    judge = access.is_judge_code(body.code)
+    ok, reason = guard.check(client_ip(request), body.visitor_id, paid, judge=judge)
     if not ok:
         return JSONResponse({"ok": False, "reason": reason, "message": "Live calls are used up for today. Watch a recorded call instead."},
                             status_code=429)
-    if paid:
+    if paid and not judge:
         guard.record(client_ip(request), body.visitor_id)
     call_id = "web-" + secrets.token_hex(5)
     stt_mode = "server" if (settings.has_stt and body.mode == "voice") else ("browser" if body.mode == "voice" else "text")
@@ -123,6 +126,7 @@ async def start_call(body: StartCall, request: Request) -> JSONResponse:
     return JSONResponse({"ok": True, "call_id": call_id, "ws_path": f"/ws/call/{call_id}", "stt": stt_mode,
                          "tts": "server" if settings.has_tts else "browser", "nlu": S.CallSession.nlu_name(),
                          "max_call_seconds": settings.max_call_seconds,
+                         "token": access.token("call", call_id),
                          "simulated_msisdn": "+91 98123 45678"})
 
 
@@ -193,6 +197,10 @@ async def call_ws(ws: WebSocket, call_id: str) -> None:
 @app.websocket("/ws/console")
 async def console_ws(ws: WebSocket) -> None:
     await ws.accept()
+    if not access.is_staff(ws):
+        await ws.send_json({"type": "error", "message": "Console passcode needed."})
+        await ws.close(code=4401)
+        return
     q = bus.subscribe()
     try:
         await ws.send_json({"type": "snapshot", "calls": [s.snapshot() for s in S.SESSIONS.values()]})
@@ -206,7 +214,8 @@ async def console_ws(ws: WebSocket) -> None:
 
 
 @app.get("/api/calls")
-async def list_calls(limit: int = 30) -> dict:
+async def list_calls(request: Request, limit: int = 30) -> dict:
+    access.require_staff(request)
     return {"calls": db.calls(min(limit, 200))}
 
 
@@ -221,12 +230,14 @@ def _find(call_id: str) -> dict:
 
 
 @app.get("/api/calls/{call_id}")
-async def get_call(call_id: str) -> dict:
+async def get_call(call_id: str, request: Request) -> dict:
+    access.require_staff_or_token(request, "call", call_id)
     return _find(call_id)
 
 
 @app.get("/api/calls/{call_id}/export")
-async def export_call(call_id: str) -> Response:
+async def export_call(call_id: str, request: Request) -> Response:
+    access.require_staff_or_token(request, "call", call_id)
     rec = _find(call_id)
     case = {"exported_by": "Roko prototype", "simulated_systems": True, "call_id": call_id,
             "complaint": rec.get("complaint"),
@@ -238,7 +249,8 @@ async def export_call(call_id: str) -> Response:
 
 
 @app.get("/api/calls/{call_id}/replay")
-async def call_replay(call_id: str) -> dict:
+async def call_replay(call_id: str, request: Request) -> dict:
+    access.require_staff_or_token(request, "call", call_id)
     if call_id in S.SESSIONS:
         return S.SESSIONS[call_id].replay()
     path = settings.data_dir / "calls" / call_id / "replay.json"
@@ -248,7 +260,8 @@ async def call_replay(call_id: str) -> dict:
 
 
 @app.get("/api/calls/{call_id}/clips/{name}")
-async def call_clip(call_id: str, name: str) -> FileResponse:
+async def call_clip(call_id: str, name: str, request: Request) -> FileResponse:
+    access.require_staff_or_token(request, "call", call_id)
     if not re.fullmatch(r"[a-z0-9\-]+", call_id) or not re.fullmatch(r"\d{3}-(roko|caller)\.(mp3|wav|webm)", name):
         raise HTTPException(400, "bad name")
     path = settings.data_dir / "calls" / call_id / name
@@ -258,7 +271,8 @@ async def call_clip(call_id: str, name: str) -> FileResponse:
 
 
 @app.post("/api/calls/{call_id}/takeover")
-async def takeover(call_id: str) -> dict:
+async def takeover(call_id: str, request: Request) -> dict:
+    access.require_staff(request)
     sess = S.SESSIONS.get(call_id)
     if not sess or sess.flow.ended:
         raise HTTPException(404, "no live call")

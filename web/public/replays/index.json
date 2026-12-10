@@ -7,10 +7,10 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "hi-IN",
-   "duration": 78.3,
+   "duration": 85.5,
    "metrics": {
     "time_to_answer": 0.8,
-    "time_to_file": 62.0
+    "time_to_file": 65.2
    },
    "featured": true
   },
@@ -21,10 +21,10 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "en-IN",
-   "duration": 80.4,
+   "duration": 86.4,
    "metrics": {
     "time_to_answer": 0.8,
-    "time_to_file": 64.1
+    "time_to_file": 67.3
    },
    "featured": false
   },
@@ -35,10 +35,10 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "mr-IN",
-   "duration": 73.2,
+   "duration": 80.1,
    "metrics": {
     "time_to_answer": 0.8,
-    "time_to_file": 56.2
+    "time_to_file": 59.4
    },
    "featured": false
   },
@@ -49,10 +49,10 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "hi-IN",
-   "duration": 85.5,
+   "duration": 92.7,
    "metrics": {
     "time_to_answer": 0.8,
-    "time_to_file": 69.3
+    "time_to_file": 72.5
    },
    "featured": false
   },
@@ -63,11 +63,11 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "hi-IN",
-   "duration": 80.8,
+   "duration": 88.0,
    "metrics": {
     "time_to_answer": 0.8,
     "reasks": 1,
-    "time_to_file": 64.5
+    "time_to_file": 67.7
    },
    "featured": false
   },
@@ -78,10 +78,10 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "hi-IN",
-   "duration": 83.9,
+   "duration": 91.1,
    "metrics": {
     "time_to_answer": 0.8,
-    "time_to_file": 67.7
+    "time_to_file": 70.9
    },
    "featured": false
   },
@@ -92,7 +92,7 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "hi-IN",
-   "duration": 21.0,
+   "duration": 25.6,
    "metrics": {
     "time_to_answer": 0.8
    },

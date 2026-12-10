@@ -6,7 +6,7 @@
  "summary": "Extortion is mentioned; Roko hands over immediately with the summary, so the caller repeats nothing.",
  "channel": "replay",
  "language": "hi-IN",
- "duration": 21.0,
+ "duration": 25.6,
  "metrics": {
   "time_to_answer": 0.8
  },
@@ -41,21 +41,21 @@
    "seq": 3,
    "who": "roko",
    "key": "GREET",
-   "text": "नमस्ते, मैं रोको हूँ, 1930 साइबर हेल्पलाइन से। किसी भी भाषा में बताइए, क्या हुआ?",
-   "gloss": "Hello, I'm Roko from the 1930 cyber helpline. Tell me in any language what happened.",
+   "text": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है, सरकारी हेल्पलाइन नहीं। किसी भी भाषा में बताइए, क्या हुआ?",
+   "gloss": "Hello, I'm Roko, an AI assistant. This is an independent demo service, not a government helpline. Tell me in any language what happened.",
    "lang": "hi",
    "slow": false,
    "browser_voice": true
   },
   {
    "type": "state",
-   "t": 7.45,
+   "t": 10.65,
    "seq": 4,
    "state": "STORY"
   },
   {
    "type": "caption",
-   "t": 13.97,
+   "t": 17.17,
    "seq": 5,
    "who": "caller",
    "text": "Unhone 30,000 le liye aur ab dhamki de rahe hain ki video viral kar denge.",
@@ -65,14 +65,14 @@
   },
   {
    "type": "gloss",
-   "t": 13.97,
+   "t": 17.17,
    "seq": 6,
    "of": 5,
    "text": "They took ₹30,000 and are now threatening to make a video viral."
   },
   {
    "type": "latency",
-   "t": 15.07,
+   "t": 18.27,
    "seq": 7,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -81,53 +81,53 @@
   },
   {
    "type": "flag",
-   "t": 15.07,
+   "t": 18.27,
    "seq": 8,
    "kind": "handoff",
    "reason": "threat_or_extortion"
   },
   {
    "type": "decision",
-   "t": 15.07,
+   "t": 18.27,
    "seq": 9,
    "text": "Handing over to an officer (threat or extortion) with the full summary"
   },
   {
    "type": "state",
-   "t": 15.07,
+   "t": 18.27,
    "seq": 10,
    "state": "HANDOFF",
    "reason": "threat_or_extortion"
   },
   {
    "type": "say",
-   "t": 15.07,
+   "t": 18.27,
    "seq": 11,
    "who": "roko",
    "key": "HANDOFF",
-   "text": "मैं आपको अभी ऑफ़िसर से जोड़ रहा हूँ, आपको दोबारा कुछ नहीं बताना पड़ेगा।",
-   "gloss": "I'm connecting you to an officer now; you won't have to repeat anything.",
+   "text": "मैं आपको अभी हमारी टीम के एक व्यक्ति से जोड़ रहा हूँ, आपको दोबारा कुछ नहीं बताना पड़ेगा।",
+   "gloss": "I'm connecting you to a person on our team now; you won't have to repeat anything.",
    "lang": "hi",
    "slow": false,
    "browser_voice": true
   },
   {
    "type": "handoff",
-   "t": 21.0,
+   "t": 25.56,
    "seq": 12,
    "reason": "threat_or_extortion",
    "summary_en": "Details incomplete. Handoff: threat or extortion."
   },
   {
    "type": "state",
-   "t": 21.0,
+   "t": 25.56,
    "seq": 13,
    "state": "END",
    "reason": "handoff"
   },
   {
    "type": "call_ended",
-   "t": 21.0,
+   "t": 25.56,
    "seq": 14,
    "reason": "handoff",
    "complaint": {

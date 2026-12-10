@@ -6,11 +6,11 @@
  "summary": "The bank name is lost in traffic noise; Roko asks for that one detail only.",
  "channel": "replay",
  "language": "hi-IN",
- "duration": 80.8,
+ "duration": 88.0,
  "metrics": {
   "time_to_answer": 0.8,
   "reasks": 1,
-  "time_to_file": 64.5
+  "time_to_file": 67.7
  },
  "events": [
   {
@@ -43,21 +43,21 @@
    "seq": 3,
    "who": "roko",
    "key": "GREET",
-   "text": "नमस्ते, मैं रोको हूँ, 1930 साइबर हेल्पलाइन से। किसी भी भाषा में बताइए, क्या हुआ?",
-   "gloss": "Hello, I'm Roko from the 1930 cyber helpline. Tell me in any language what happened.",
+   "text": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है, सरकारी हेल्पलाइन नहीं। किसी भी भाषा में बताइए, क्या हुआ?",
+   "gloss": "Hello, I'm Roko, an AI assistant. This is an independent demo service, not a government helpline. Tell me in any language what happened.",
    "lang": "hi",
    "slow": false,
    "browser_voice": true
   },
   {
    "type": "state",
-   "t": 7.45,
+   "t": 10.65,
    "seq": 4,
    "state": "STORY"
   },
   {
    "type": "caption",
-   "t": 13.09,
+   "t": 16.29,
    "seq": 5,
    "who": "caller",
    "text": "Mere 20,000 rupaye kat gaye abhi abhi, bahut darr lag raha hai.",
@@ -67,14 +67,14 @@
   },
   {
    "type": "gloss",
-   "t": 13.09,
+   "t": 16.29,
    "seq": 6,
    "of": 5,
    "text": "₹20,000 was just taken, I'm very scared."
   },
   {
    "type": "latency",
-   "t": 14.19,
+   "t": 17.39,
    "seq": 7,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -83,20 +83,20 @@
   },
   {
    "type": "flag",
-   "t": 14.19,
+   "t": 17.39,
    "seq": 8,
    "kind": "distress",
    "score": 0.8
   },
   {
    "type": "decision",
-   "t": 14.19,
+   "t": 17.39,
    "seq": 9,
    "text": "Caller sounds distressed: slower voice, shorter sentences"
   },
   {
    "type": "field",
-   "t": 14.19,
+   "t": 17.39,
    "seq": 10,
    "field": "amount_inr",
    "value": 20000,
@@ -106,7 +106,7 @@
   },
   {
    "type": "field",
-   "t": 14.19,
+   "t": 17.39,
    "seq": 11,
    "field": "fraud_time",
    "value": "2026-11-30T18:39+05:30",
@@ -116,13 +116,13 @@
   },
   {
    "type": "decision",
-   "t": 14.19,
+   "t": 17.39,
    "seq": 12,
    "text": "Heard amount ₹20,000, time 18:39 (2 min ago) (via rules)"
   },
   {
    "type": "say",
-   "t": 14.19,
+   "t": 17.39,
    "seq": 13,
    "who": "roko",
    "key": "REASSURE",
@@ -134,13 +134,13 @@
   },
   {
    "type": "state",
-   "t": 19.64,
+   "t": 22.84,
    "seq": 14,
    "state": "SAFETY"
   },
   {
    "type": "say",
-   "t": 19.64,
+   "t": 22.84,
    "seq": 15,
    "who": "roko",
    "key": "SAFETY_Q",
@@ -152,7 +152,7 @@
   },
   {
    "type": "caption",
-   "t": 24.69,
+   "t": 27.89,
    "seq": 16,
    "who": "caller",
    "text": "Nahi.",
@@ -162,14 +162,14 @@
   },
   {
    "type": "gloss",
-   "t": 24.69,
+   "t": 27.89,
    "seq": 17,
    "of": 16,
    "text": "No."
   },
   {
    "type": "latency",
-   "t": 25.79,
+   "t": 28.99,
    "seq": 18,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -178,14 +178,14 @@
   },
   {
    "type": "state",
-   "t": 25.79,
+   "t": 28.99,
    "seq": 19,
    "state": "ASK",
    "expecting": "bank"
   },
   {
    "type": "say",
-   "t": 25.79,
+   "t": 28.99,
    "seq": 20,
    "who": "roko",
    "key": "ASK_bank",
@@ -197,7 +197,7 @@
   },
   {
    "type": "caption",
-   "t": 29.54,
+   "t": 32.74,
    "seq": 21,
    "who": "caller",
    "text": "…ank… [traffic noise]",
@@ -208,7 +208,7 @@
   },
   {
    "type": "latency",
-   "t": 30.64,
+   "t": 33.84,
    "seq": 22,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -217,25 +217,25 @@
   },
   {
    "type": "language",
-   "t": 30.64,
+   "t": 33.84,
    "seq": 23,
    "language": "en"
   },
   {
    "type": "decision",
-   "t": 30.64,
+   "t": 33.84,
    "seq": 24,
    "text": "Caller is speaking en-IN; replying in it"
   },
   {
    "type": "metric",
-   "t": 30.64,
+   "t": 33.84,
    "seq": 25,
    "reasks": 1
   },
   {
    "type": "say",
-   "t": 30.64,
+   "t": 33.84,
    "seq": 26,
    "who": "roko",
    "key": "UNCLEAR",
@@ -247,7 +247,7 @@
   },
   {
    "type": "say",
-   "t": 34.89,
+   "t": 38.09,
    "seq": 27,
    "who": "roko",
    "key": "ASK_bank",
@@ -259,13 +259,13 @@
   },
   {
    "type": "decision",
-   "t": 36.85,
+   "t": 40.05,
    "seq": 28,
    "text": "Didn't catch the bank: asked for that one detail again"
   },
   {
    "type": "caption",
-   "t": 38.15,
+   "t": 41.35,
    "seq": 29,
    "who": "caller",
    "text": "ICICI.",
@@ -275,7 +275,7 @@
   },
   {
    "type": "latency",
-   "t": 39.25,
+   "t": 42.45,
    "seq": 30,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -284,7 +284,7 @@
   },
   {
    "type": "field",
-   "t": 39.25,
+   "t": 42.45,
    "seq": 31,
    "field": "bank",
    "value": "ICICI",
@@ -294,13 +294,13 @@
   },
   {
    "type": "decision",
-   "t": 39.25,
+   "t": 42.45,
    "seq": 32,
    "text": "Heard bank ICICI Bank (via rules)"
   },
   {
    "type": "say",
-   "t": 39.25,
+   "t": 42.45,
    "seq": 33,
    "who": "roko",
    "key": "LOOKUP",
@@ -312,13 +312,13 @@
   },
   {
    "type": "decision",
-   "t": 42.36,
+   "t": 45.56,
    "seq": 34,
    "text": "Amount, time and bank known: asking the bank to find the debit (registered mobile + amount + time)"
   },
   {
    "type": "match",
-   "t": 42.36,
+   "t": 45.56,
    "seq": 35,
    "status": "searching",
    "query": {
@@ -330,7 +330,7 @@
   },
   {
    "type": "match",
-   "t": 43.06,
+   "t": 46.26,
    "seq": 36,
    "status": "found",
    "candidates": [
@@ -354,20 +354,20 @@
   },
   {
    "type": "decision",
-   "t": 43.06,
+   "t": 46.26,
    "seq": 37,
    "text": "Bank found ₹20,000 at 18:35 to refund.help@ybl: asking for one yes"
   },
   {
    "type": "state",
-   "t": 43.06,
+   "t": 46.26,
    "seq": 38,
    "state": "CONFIRM",
    "confirming": "match"
   },
   {
    "type": "say",
-   "t": 43.06,
+   "t": 46.26,
    "seq": 39,
    "who": "roko",
    "key": "BANK_MATCH",
@@ -379,7 +379,7 @@
   },
   {
    "type": "caption",
-   "t": 48.65,
+   "t": 51.85,
    "seq": 40,
    "who": "caller",
    "text": "Haan.",
@@ -389,14 +389,14 @@
   },
   {
    "type": "gloss",
-   "t": 48.65,
+   "t": 51.85,
    "seq": 41,
    "of": 40,
    "text": "Yes."
   },
   {
    "type": "latency",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 42,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -405,7 +405,7 @@
   },
   {
    "type": "field",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 43,
    "field": "amount_inr",
    "value": 20000,
@@ -415,7 +415,7 @@
   },
   {
    "type": "field",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 44,
    "field": "fraud_time",
    "value": "2026-11-30T18:35+05:30",
@@ -425,7 +425,7 @@
   },
   {
    "type": "field",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 45,
    "field": "bank",
    "value": "ICICI",
@@ -435,7 +435,7 @@
   },
   {
    "type": "field",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 46,
    "field": "transaction_ids",
    "value": "633880770330",
@@ -445,7 +445,7 @@
   },
   {
    "type": "field",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 47,
    "field": "scammer_upi_id",
    "value": "refund.help@ybl",
@@ -455,7 +455,7 @@
   },
   {
    "type": "match",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 48,
    "status": "confirmed",
    "candidate": {
@@ -469,13 +469,13 @@
   },
   {
    "type": "decision",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 49,
    "text": "Caller said yes: the bank's own transaction record is now the complaint's evidence; no digits dictated"
   },
   {
    "type": "registry",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 50,
    "identifier": "refund.help@ybl",
    "reports_last_hour": 5,
@@ -485,19 +485,19 @@
   },
   {
    "type": "decision",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 51,
    "text": "refund.help@ybl already reported 5 time(s) in the last hour: flagged as a repeat scammer ID"
   },
   {
    "type": "state",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 52,
    "state": "CONSENT"
   },
   {
    "type": "say",
-   "t": 49.75,
+   "t": 52.95,
    "seq": 53,
    "who": "roko",
    "key": "SUMMARY_CONSENT",
@@ -509,7 +509,7 @@
   },
   {
    "type": "caption",
-   "t": 58.77,
+   "t": 61.97,
    "seq": 54,
    "who": "caller",
    "text": "Haan ji.",
@@ -519,14 +519,14 @@
   },
   {
    "type": "gloss",
-   "t": 58.77,
+   "t": 61.97,
    "seq": 55,
    "of": 54,
    "text": "Yes."
   },
   {
    "type": "latency",
-   "t": 59.87,
+   "t": 63.07,
    "seq": 56,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -535,37 +535,37 @@
   },
   {
    "type": "language",
-   "t": 59.87,
+   "t": 63.07,
    "seq": 57,
    "language": "hi"
   },
   {
    "type": "decision",
-   "t": 59.87,
+   "t": 63.07,
    "seq": 58,
    "text": "Caller is speaking hi-IN; replying in it"
   },
   {
    "type": "consent",
-   "t": 59.87,
+   "t": 63.07,
    "seq": 59,
-   "at": "2026-11-30T18:41:59+05:30"
+   "at": "2026-11-30T18:42:03+05:30"
   },
   {
    "type": "decision",
-   "t": 59.87,
+   "t": 63.07,
    "seq": 60,
    "text": "Spoken consent recorded: filing the complaint and requesting a hold"
   },
   {
    "type": "state",
-   "t": 59.87,
+   "t": 63.07,
    "seq": 61,
    "state": "FILE"
   },
   {
    "type": "say",
-   "t": 59.87,
+   "t": 63.07,
    "seq": 62,
    "who": "roko",
    "key": "FILING",
@@ -577,17 +577,17 @@
   },
   {
    "type": "ticket",
-   "t": 62.44,
+   "t": 65.64,
    "seq": 63,
    "status": "submitting",
    "summary_en": "₹20,000 debited from ICICI Bank at 18:35 on 30 Nov to refund.help@ybl. Bank-matched txn 633880770330 confirmed by caller."
   },
   {
    "type": "ticket",
-   "t": 64.54,
+   "t": 67.74,
    "seq": 64,
    "status": "lien_requested",
-   "ack_no": "310484590597",
+   "ack_no": "312153051237",
    "summary_en": "₹20,000 debited from ICICI Bank at 18:35 on 30 Nov to refund.help@ybl. Bank-matched txn 633880770330 confirmed by caller.",
    "banks": [
     "ICICI",
@@ -596,50 +596,50 @@
   },
   {
    "type": "metric",
-   "t": 64.54,
+   "t": 67.74,
    "seq": 65,
-   "time_to_file": 64.5
+   "time_to_file": 67.7
   },
   {
    "type": "sms",
-   "t": 64.54,
+   "t": 67.74,
    "seq": 66,
    "to": "+91••••••2233",
-   "body": "1930-ROKO: Cyber fraud complaint 3104 8459 0597 filed for Rs 20,000 (ICICI Bank). A hold has been requested with the banks. Roko never calls you; ignore anyone offering to recover money. Call 1930 to add details."
+   "body": "ROKO (demo): Complaint 3121 5305 1237 recorded in the simulated system for Rs 20,000 (ICICI Bank). For a real case, also report on 1930 or cybercrime.gov.in. Roko never asks for an OTP or money."
   },
   {
    "type": "state",
-   "t": 64.54,
+   "t": 67.74,
    "seq": 67,
    "state": "ACK"
   },
   {
    "type": "say",
-   "t": 64.54,
+   "t": 67.74,
    "seq": 68,
    "who": "roko",
    "key": "ACK",
-   "text": "शिकायत दर्ज हो गई। नंबर है 3104 8459 0597। SMS भी भेज दिया।",
-   "gloss": "Your complaint is filed. The number is 3104 8459 0597. I've sent it by SMS too.",
+   "text": "शिकायत दर्ज हो गई। नंबर है 3121 5305 1237। SMS भी भेज दिया।",
+   "gloss": "Your complaint is filed. The number is 3121 5305 1237. I've sent it by SMS too.",
    "lang": "hi",
    "slow": true,
    "browser_voice": true
   },
   {
    "type": "say",
-   "t": 69.51,
+   "t": 72.71,
    "seq": 69,
    "who": "roko",
    "key": "NEXT_STEPS",
-   "text": "अब बैंक को कॉल करके कार्ड या UPI ब्लॉक करवाइए। पैसे वापस दिलाने वाला कोई कॉल आए तो मत मानिए, रोको कभी कॉल नहीं करता।",
-   "gloss": "Now call your bank and block your card or UPI. Ignore anyone who calls offering to recover money; Roko never calls you.",
+   "text": "अब बैंक को कॉल करके कार्ड या UPI ब्लॉक करवाइए, और 1930 पर भी शिकायत कीजिए। पैसे वापस दिलाने का वादा करने वाले कॉल पर भरोसा मत कीजिए; रोको कभी OTP या पैसे नहीं माँगता।",
+   "gloss": "Now call your bank to block your card or UPI, and report it on 1930 too. Don't trust any call promising to recover money; Roko never asks for an OTP or money.",
    "lang": "hi",
    "slow": true,
    "browser_voice": true
   },
   {
    "type": "say",
-   "t": 79.04,
+   "t": 86.24,
    "seq": 70,
    "who": "roko",
    "key": "GOODBYE",
@@ -651,14 +651,14 @@
   },
   {
    "type": "state",
-   "t": 80.81,
+   "t": 88.01,
    "seq": 71,
    "state": "END",
    "reason": "filed"
   },
   {
    "type": "call_ended",
-   "t": 80.81,
+   "t": 88.01,
    "seq": 72,
    "reason": "filed",
    "complaint": {
@@ -722,11 +722,11 @@
      }
     ],
     "ongoing_contact": false,
-    "consent_at": "2026-11-30T18:41:59+05:30",
+    "consent_at": "2026-11-30T18:42:03+05:30",
     "story_original": "Mere 20,000 rupaye kat gaye abhi abhi, bahut darr lag raha hai.",
     "summary_en": "₹20,000 debited from ICICI Bank at 18:35 on 30 Nov to refund.help@ybl. Bank-matched txn 633880770330 confirmed by caller.",
     "handoff_reason": null,
-    "ack_no": "310484590597"
+    "ack_no": "312153051237"
    }
   }
  ]

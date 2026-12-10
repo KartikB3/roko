@@ -14,6 +14,7 @@ The original flow is still here: Roko as an AI first responder for financial fra
 - **Demo video (3 min):** _link added at submission_
 - **Live link:** https://roko-five.vercel.app (shows v1 until this branch is deployed; then start with **Roko calls for you** and a scripted demo, which plays the person and the office in one page, or untick the box and open **Office side** on a second phone to play the office yourself)
 - **Deck:** [`docs/Roko-deck.pdf`](docs/Roko-deck.pdf)
+- **What's decided and built:** [`docs/FEATURES.md`](docs/FEATURES.md) (the central demo, supporting features, status)
 
 ## Run it
 
@@ -47,6 +48,9 @@ The phone channel needs a public HTTPS address for Twilio, so it runs on the dep
 - [x] Family call for threats, with the person's yes; Roko never dials 112, 100, 108, 1930, 1098, 181 or 1091 (`api/app/outcall/dialer.py`)
 - [x] Call-back: if the person hangs up while Roko is on the call, the answer comes back by a call (phone, Twilio) or on the case page (browser)
 - [x] Office side (`/office`): the demo office line. A signed join link rings any phone or tab; you answer and play MSEDCL, the employer or the family member, by voice or quick replies. With Twilio and `OFFICE_TEST_NUMBER` set, the call rings a real phone in the room instead
+- [x] **Call me:** a judge types their mobile on `/help`, and Roko rings it (Twilio, outbound). An optional second phone plays the office or the family member. The page watches the call live. Needs the judge code; Indian mobiles only; never emergency numbers; a few calls a number a day
+- [x] The number in a scam message is flagged and struck through next to the office's official number, and Roko says not to call it
+- [x] Recorded runs of the three v2 cases (`/watch`), with 1×/2×/4× and "⏭ Result", playable with the server down
 - [x] Live mode (`OUTCALL_MODE=live`): only checked directory numbers, at most 3 calls a number a day. Short codes (1912) and Indian toll-free numbers need an Indian carrier, so live mode refuses them rather than fail quietly
 
 **v1: the report flow** (unchanged, now reached from the help line when money is already gone)
@@ -59,7 +63,7 @@ The phone channel needs a public HTTPS address for Twilio, so it runs on the dep
 - [x] Call recording and replay: every call leaves an event log (plus audio clips with keys) that the replay player runs; replays are static files, so they play even when the voice server sleeps
 - [x] Simulated ticket system (NCRP/CFCFRMS-style), bank lookup, SMS gateway and scammer registry, all labelled "Simulated", behind the same contracts a real integration would use
 - [x] Cost guard for the public link: 3 live calls per visitor per day, a $5 daily spend cap, past which the site offers replays, and hard caps per provider (Anthropic $2, Gemini $3, Google Cloud $5); past a cap Roko stops calling that provider and falls back down its chain
-- [x] 123 tests and CI (the v2 help line, office calls, the safety check, the dialer's refusals and the whole demo path through the API and the office WebSocket are covered): the call flow end to end in three languages, spoken numbers (हज़ार, lakh, डेढ़, साढ़े), digits spoken in Hindi, Marathi and English, validators, the API over WebSockets, a whole phone call over the Twilio protocol with fake speech services; GitHub Actions also builds and boots the Docker stack with no `.env`
+- [x] 138 tests and CI (the v2 help line, "Call me" with a faked Twilio, office calls, the safety check, the dialer's refusals and the whole demo path through the API and the office WebSocket are covered): the call flow end to end in three languages, spoken numbers (हज़ार, lakh, डेढ़, साढ़े), digits spoken in Hindi, Marathi and English, validators, the API over WebSockets, a whole phone call over the Twilio protocol with fake speech services; GitHub Actions also builds and boots the Docker stack with no `.env`
 
 **Not yet:** an Indian carrier (Exotel or Vobiz) so live mode can dial short codes and toll-free numbers; a scheduler that runs follow-ups daily instead of the demo clock; bridging the family member into the person's phone call; more directory entries, checked by a person on a schedule; WhatsApp.
 

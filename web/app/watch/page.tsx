@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import CasePanel from "@/components/CasePanel";
 import ConsolePanel from "@/components/ConsolePanel";
 import Phone from "@/components/Phone";
 import { getReplayIndex, ReplayIndexItem } from "@/lib/api";
@@ -43,6 +44,8 @@ function Watch() {
           {r.playing ? <button className="btn primary" onClick={r.pause}>❚❚ Pause</button>
             : <button className="btn primary" onClick={r.play} disabled={!r.data}>▶ {r.pos > 0 ? "Resume" : "Play call"}</button>}
           <button className="btn ghost" onClick={r.restart} disabled={!r.data}>↺ Restart</button>
+          <button className="btn ghost" onClick={() => r.setRate(r.rate === 1 ? 2 : r.rate === 2 ? 4 : 1)} disabled={!r.data}>{r.rate}×</button>
+          <button className="btn ghost" onClick={r.finish} disabled={!r.data}>⏭ Result</button>
           {r.data?.kind === "scripted" ? (
             <label className="toggle"><input type="checkbox" checked={r.voice} onChange={(e) => r.setVoice(e.target.checked)} /> Browser voice</label>
           ) : null}
@@ -55,7 +58,7 @@ function Watch() {
       <div className="split">
         <Phone s={r.state} elapsed={Math.max(0, r.pos - 0.8)} active={r.playing || r.pos > 0} clockBase={startedAt}
                onCall={r.data ? r.play : undefined} callLabel="Play this call" />
-        <ConsolePanel s={r.state} now={now} />
+        {r.data?.flow === "help" || r.state.flow === "help" ? <CasePanel s={r.state} /> : <ConsolePanel s={r.state} now={now} />}
       </div>
     </main>
   );

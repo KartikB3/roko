@@ -86,6 +86,10 @@ class Case:
     def public(self) -> dict[str, Any]:
         d = asdict(self)
         d["msisdn"] = mask_msisdn(self.msisdn)
+        # Phone numbers of people (family, employer, the demo's second phone) stay masked.
+        # The number in a scam message is shown: it is the scammer's, and it's the warning.
+        d["details"] = {k: (mask_msisdn(v) if isinstance(v, str) and "phone" in k else v)
+                        for k, v in (self.details or {}).items()}
         if self.plan:
             d["plan"]["dial"] = None          # the page shows the display number only
         return d

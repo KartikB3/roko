@@ -106,6 +106,7 @@ async def health(request: Request, visitor: Optional[str] = None) -> dict:
         "outcall_mode": settings.outcall_mode,
         "office_leg": "phone" if (settings.has_twilio and settings.has_tts and settings.office_test_number) else "browser",
         "live_calls": sum(1 for s in S.SESSIONS.values() if not s.flow.ended),
+        "call_me": settings.has_twilio and settings.has_tts,
     }
 
 
@@ -355,6 +356,103 @@ async def twilio_office_stream(ws: WebSocket) -> None:
 @app.post("/twilio/office-status")
 async def twilio_office_status(request: Request) -> Response:
     return await legs.status_webhook(request)
+
+
+# ---------- "Call me": Roko rings your phone ----------
+
+class CallMe(BaseModel):
+    phone: str
+    office_phone: Optional[str] = None   # demo: a second phone that plays the office
+    language: str = "hi"
+    code: Optional[str] = None
+    visitor_id: Optional[str] = None
+
+
+def _indian_mobile(raw: Optional[str]) -> Optional[str]:
+    d = "".join(ch for ch in (raw or "") if ch.isdigit())
+    if len(d) == 12 and d.startswith("91"):
+        d = d[2:]
+    if len(d) == 11 and d.startswith("0"):
+        d = d[1:]
+    return "+91" + d if len(d) == 10 and d[0] in "6789" else None
+
+
+@app.post("/api/callme")
+async def call_me(body: CallMe, request: Request) -> JSONResponse:
+    if not (settings.has_twilio and settings.has_tts):
+        return JSONResponse({"error": "no_phone_line", "message": "The phone line isn't set up on this server yet."}, 400)
+    judge = access.is_judge_code(body.code)
+    if (settings.judge_code or settings.console_passcode) and not judge:
+        return JSONResponse({"error": "code_needed", "message": "Enter the judge code to get a call."}, 401)
+    phone = _indian_mobile(body.phone)
+    if not phone:
+        return JSONResponse({"error": "bad_number", "message": "Enter a 10-digit Indian mobile number."}, 400)
+    office = _indian_mobile(body.office_phone) if body.office_phone else None
+    if body.office_phone and not office:
+        return JSONResponse({"error": "bad_office_number", "message": "The office phone must be a 10-digit Indian mobile."}, 400)
+    if office == phone:
+        return JSONResponse({"error": "same_number", "message": "Use a different phone for the office."}, 400)
+    ok, reason = guard.check(client_ip(request), body.visitor_id, paid=True, judge=judge)
+    if not ok:
+        return JSONResponse({"error": reason, "message": "Today's call limit is reached."}, 429)
+    day = time.strftime("%Y-%m-%d")
+    limit = settings.calls_per_number_per_day * (3 if judge else 1)
+    if help_cases.count_outcall("callme:" + phone, day) >= limit:
+        return JSONResponse({"error": "number_limit", "message": "This number has had enough calls today."}, 429)
+    try:
+        ref = await twilio.call_me(phone, language=body.language if body.language in ("hi", "en", "mr") else "hi",
+                                   office_phone=office)
+    except Exception as e:
+        log.warning("call me failed: %r", e)
+        return JSONResponse({"error": "dial_failed", "message": "Couldn't place the call. Check the Twilio setup."}, 502)
+    help_cases.add_outcall("callme:" + phone, day)
+    if not judge:
+        guard.record(client_ip(request), body.visitor_id)
+    return JSONResponse({"ref": ref, "token": access.token("callme", ref)})
+
+
+@app.get("/api/callme/{ref}")
+async def call_me_status(ref: str, request: Request) -> dict:
+    access.require_staff_or_token(request, "callme", ref)
+    info = twilio.CALLME.get(ref)
+    if not info:
+        raise HTTPException(404, "unknown call")
+    out = {"status": info.get("status"), "call_id": info.get("call_id"), "case_id": info.get("case_id")}
+    if info.get("call_id"):
+        out["call_token"] = access.token("call", info["call_id"])
+    if info.get("case_id"):
+        out["case_token"] = access.token("case", info["case_id"])
+    return out
+
+
+@app.post("/twilio/callme-status")
+async def twilio_callme_status(request: Request) -> Response:
+    return await twilio.callme_status(request)
+
+
+@app.websocket("/ws/watch/{call_id}")
+async def watch_ws(ws: WebSocket, call_id: str) -> None:
+    """One call's events, live: the big screen during a phone demo. Needs that call's token."""
+    await ws.accept()
+    if not (access.has_token(ws, "call", call_id) or (access.locked() and access.is_staff(ws))):
+        await ws.send_json({"type": "error", "message": "not allowed"})
+        await ws.close(code=4401)
+        return
+    q = bus.subscribe()
+    try:
+        sess = S.SESSIONS.get(call_id)
+        for e in (sess.events if sess else []):
+            await ws.send_json(e)
+        while True:
+            e = await q.get()
+            if e.get("call_id") == call_id and not str(e.get("type", "")).startswith("office_"):
+                await ws.send_json(e)
+    except WebSocketDisconnect:
+        pass
+    except Exception:
+        pass
+    finally:
+        bus.unsubscribe(q)
 
 
 @app.post("/twilio/voice")

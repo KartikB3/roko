@@ -1,0 +1,130 @@
+"""'Call me': Roko rings the person's phone. Twilio is faked; no real call is placed."""
+import base64
+import hashlib
+import hmac
+import uuid
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import http, twilio
+from app.config import settings
+from app.main import _indian_mobile, app
+
+
+class FakeTwilio:
+    def __init__(self):
+        self.calls = []
+
+    async def post(self, url, data=None, auth=None, timeout=None):
+        self.calls.append(data)
+
+        class R:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"sid": "CA" + "0" * 32}
+        return R()
+
+
+@pytest.fixture
+def phone_line(monkeypatch):
+    fake = FakeTwilio()
+    monkeypatch.setattr(settings, "twilio_account_sid", "ACtest")
+    monkeypatch.setattr(settings, "twilio_auth_token", "secret")
+    monkeypatch.setattr(settings, "twilio_number", "+15550001111")
+    monkeypatch.setattr(settings, "public_base_url", "https://roko.test")
+    monkeypatch.setattr(settings, "google_tts_api_key", "x")
+    monkeypatch.setattr(settings, "judge_code", "finale")
+    monkeypatch.setattr(settings, "console_passcode", "staff-only")
+    monkeypatch.setattr(http, "client", lambda: fake)
+
+    async def no_prewarm(*a, **k):   # startup would fetch voice clips with the fake key
+        return None
+    from app.speech import tts
+    monkeypatch.setattr(tts, "prewarm", no_prewarm)
+    return fake
+
+
+def body(**kw):
+    return {"phone": "98765 43210", "code": "finale", "visitor_id": str(uuid.uuid4()), **kw}
+
+
+@pytest.mark.parametrize("raw,want", [
+    ("9876543210", "+919876543210"), ("+91 98765 43210", "+919876543210"), ("098765-43210", "+919876543210"),
+    ("1930", None), ("112", None), ("1800 233 3435", None), ("5876543210", None), ("+1 415 555 0100", None),
+])
+def test_only_indian_mobiles(raw, want):
+    assert _indian_mobile(raw) == want
+
+
+def test_no_phone_line_without_twilio():
+    with TestClient(app) as c:
+        r = c.post("/api/callme", json=body())
+        assert r.status_code == 400 and r.json()["error"] == "no_phone_line"
+
+
+def test_call_me_rings_the_person_with_a_stream_to_the_help_line(phone_line):
+    with TestClient(app) as c:
+        assert c.post("/api/callme", json=body(code="wrong")).status_code == 401
+        assert c.post("/api/callme", json=body(phone="112")).json()["error"] == "bad_number"
+        assert c.post("/api/callme", json=body(office_phone="98765 43210")).json()["error"] == "same_number"
+        r = c.post("/api/callme", json=body(phone="9000012345", office_phone="9000054321")).json()
+        ref = r["ref"]
+        sent = phone_line.calls[-1]
+        assert sent["To"] == "+919000012345" and sent["From"] == "+15550001111"
+        assert "wss://roko.test/twilio/stream" in sent["Twiml"] and ref in sent["StatusCallback"]
+        token = next(t for t, (_, who, extra) in twilio._tokens.items() if extra.get("ref") == ref)
+        assert twilio._tokens[token][2]["office_phone"] == "+919000054321"
+        # the status needs the token
+        assert c.get(f"/api/callme/{ref}").status_code in (401, 403)
+        st = c.get(f"/api/callme/{ref}", params={"token": r["token"]}).json()
+        assert st["status"] == "ringing" and st["call_id"] is None
+
+
+def test_status_webhook_is_signed_and_updates_the_status(phone_line):
+    with TestClient(app) as c:
+        ref = c.post("/api/callme", json=body(phone="9000099999")).json()["ref"]
+        url = f"https://roko.test/twilio/callme-status?ref={ref}"
+        form = {"CallStatus": "no-answer", "CallSid": "CA1"}
+        assert c.post(f"/twilio/callme-status?ref={ref}", data=form).status_code == 403
+        data = url + "".join(k + form[k] for k in sorted(form))
+        sig = base64.b64encode(hmac.new(b"secret", data.encode(), hashlib.sha1).digest()).decode()
+        assert c.post(f"/twilio/callme-status?ref={ref}", data=form,
+                      headers={"X-Twilio-Signature": sig}).status_code == 204
+        assert twilio.CALLME[ref]["status"] == "no-answer"
+
+
+def test_a_number_gets_only_a_few_calls_a_day(phone_line, monkeypatch):
+    monkeypatch.setattr(settings, "calls_per_number_per_day", 1)
+    with TestClient(app) as c:
+        phone = "70000" + str(uuid.uuid4().int)[:5]
+        codes = [c.post("/api/callme", json=body(phone=phone)).status_code for _ in range(4)]
+        assert codes == [200, 200, 200, 429]   # judges get three times the limit
+
+
+def test_the_second_phone_plays_the_office(phone_line, monkeypatch):
+    from types import SimpleNamespace
+    from app.outcall import dialer
+    monkeypatch.setattr(settings, "office_test_number", "+919111111111")
+    assert dialer.demo_target("verify", SimpleNamespace(details={"demo_office_phone": "+919000054321"})) == "+919000054321"
+    assert dialer.demo_target("verify", SimpleNamespace(details={})) == "+919111111111"
+
+
+def test_the_big_screen_watches_a_call_with_its_token():
+    with TestClient(app) as c:
+        r = c.post("/api/calls", json={"mode": "text", "flow": "help", "visitor_id": str(uuid.uuid4())}).json()
+        with c.websocket_connect(r["ws_path"]) as ws:
+            assert ws.receive_json()["type"] == "call_started"
+            with c.websocket_connect(f"/ws/watch/{r['call_id']}?token=wrong") as bad:
+                assert bad.receive_json()["type"] == "error"
+            with c.websocket_connect(f"/ws/watch/{r['call_id']}?token={r['token']}") as watch:
+                seen = [watch.receive_json() for _ in range(2)]
+                assert seen[0]["type"] == "call_started"
+                ws.send_json({"type": "utterance", "text": "MSEDCL ka message aaya, officer ko 98765 12345 pe call karo"})
+                got = []
+                while not any(e.get("type") == "flag" for e in got):
+                    got.append(watch.receive_json())
+                assert got[-1]["kind"] == "scam_number"
+            ws.send_json({"type": "hangup"})

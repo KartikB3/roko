@@ -352,3 +352,12 @@ code { background: #eef2f8; padding: 1px 6px; border-radius: 6px; font-size: 0.9
   .dir-row { flex-direction: column; }
   .dir-side { flex-direction: row; align-items: center; }
 }
+
+/* Call me */
+.callme { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.callme-title { font-weight: 600; }
+.callme label { display: grid; gap: 4px; font-size: 13px; }
+.callme input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+.warn-text { color: var(--miss); }
+.scam-number s { color: var(--miss); font-weight: 600; text-decoration-thickness: 2px; }
+.bad-tag { font-size: 12px; color: var(--miss); background: var(--miss-bg); padding: 2px 8px; border-radius: 99px; margin-left: 6px; }

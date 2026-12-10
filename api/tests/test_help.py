@@ -242,3 +242,12 @@ def test_situations():
     assert parse("Mere SBI account se 48,000 kat gaye", expecting=None).situation == "money_gone"
     assert parse("Seth ne do mahine ki pagar nahi di", expecting=None).situation == "owe_me"
     assert parse("Koi police wala dhamki de raha hai", expecting=None).situation == "threatened"
+
+
+async def test_the_number_in_the_message_is_flagged(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("MSEDCL ka message aaya, aaj raat bijli kat jayegi, officer ko 98765 12345 pe call karo")
+    assert out[:2] == ["P_FLAG_NUMBER", "P_ASK_FACT"]
+    assert "98765 12345" in h.texts()[-2] and h.case.details["message_number_official"] is False
+    assert any(k == "flag" and p.get("kind") == "scam_number" for k, p in h.events)

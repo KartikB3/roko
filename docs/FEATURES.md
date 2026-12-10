@@ -1,0 +1,74 @@
+# Roko v2: what's decided, what's built
+
+Updated Thursday 10 December 2026, for the finale on Sunday 13 December (Bengaluru).
+
+**Line:** Roko calls the real office for you.
+**Rule:** the AI understands; code decides. Every line Roko says comes from a reviewed template, and a code check reads every sentence before Roko says it on a call.
+
+Status: ✅ built and tested · 🟡 built, not yet tried on real phones · ⬜ not built
+
+## The central feature: "Is this real?"
+
+This is the demo. It's never cut.
+
+| Step | What happens | Status |
+|---|---|---|
+| 1 | A judge taps **Call me**, types their mobile, and Roko rings that phone | 🟡 Twilio is faked in tests; first real call tonight |
+| 2 | They read out the fake MSEDCL SMS ("bijli kat jayegi, officer ko call karo") in Hindi | ✅ |
+| 3 | Roko says not to call the number in the message, and the screen shows it struck through: "not MSEDCL's number, never dialled" | ✅ |
+| 4 | Roko shows the plan: MSEDCL's official number, the page it was read from and the date checked, the one question, and what it will never say. Nothing is dialled before a yes | ✅ |
+| 5 | Roko calls "the office", says it's an AI calling for her, and asks only about dues | ✅ on the office page · 🟡 on a second judge's phone |
+| 6 | Office: "Koi bill baaki nahi." Roko asks for a reference number and hangs up politely | ✅ |
+| 7 | Back to her: "Aapka bill baaki nahi. Yeh fraud hai. Kisi ko paise mat bhejiye." Then an SMS-style summary on the screen | ✅ |
+| 8 | The big screen shows everything live: her call, the office call, the verdict | ✅ |
+
+Two ways to reach the office, rehearse both: a second judge's phone (typed into "Call me" as the second phone) and the browser office page (`/office`).
+
+## Supporting features
+
+Shown for about 10 seconds each, from recorded runs (`/watch`, "⏭ Result" jumps to the end).
+
+| Feature | What it does | Status |
+|---|---|---|
+| **They owe me** (wages) | Calls the employer, notes the promise, calls again when the date passes, drafts the free SAMADHAN claim after a refusal | ✅ · replay `v2-wages` |
+| **Being threatened** (fake "digital arrest") | Says no agency arrests by video call, tells her to call 112 or 1930 herself, calls a family member | ✅ · replay `v2-threat` |
+| Family joins the same call (conference) | The family member is added to her call instead of a separate call | ⬜ cut first if short on time |
+| **Money already gone** | Hands over to the v1 report flow (simulated bank, labelled) | ✅ |
+| **Checked list** of 25 offices | Official number, the page it came from, the date checked, the complaint ladder. Unverified entries are shown, never dialled | ✅ 21 checked, 4 unverified (incl. BESCOM: press source only) |
+| **Safety guard** on every outgoing sentence | Blocks money words, promises, secrets and any digits the person didn't approve | ✅ |
+| **Dialing rules** | Never 112, 100, 101, 102, 108, 1930, 1098, 181, 1091. At most 3 calls a number a day. Demo mode only rings test phones | ✅ |
+| **Call-back** | If she hung up, Roko rings back and reads the answer | 🟡 untested on Twilio |
+| **Office side** | A phone-sized page where anyone can answer as the office, with quick replies | ✅ |
+| **Judge code and passcode** | The judge code lifts per-visitor limits (not the spend cap); the passcode locks console and case pages | ✅ |
+| **Recorded runs, offline** | Three v2 cases play from static files, even if the server is down; 1×/2×/4× and "⏭ Result" | ✅ |
+
+## Decided for the phone line
+
+- **Sunday:** Twilio US number, outbound only. Indian phones show "International call"; say so in the pitch. Raise `DAILY_SPEND_CAP_USD` to 15. Steps in [DEPLOY.md](DEPLOY.md#phone-number-twilio).
+- **After the finale:** an Indian number on Exotel (KYC 1–3 business days; from ₹9,999 + GST, plus a quote for voice streaming).
+- A US number can't dial Indian short codes (1912) or toll-free numbers, so live mode reports "needs an Indian carrier" for those.
+
+## Pitch order (3 minutes)
+
+| Time | What |
+|---|---|
+| 0:00 | The fake SMS on screen |
+| 0:15 | A judge taps Call me; her phone rings; she reads the SMS |
+| 0:35 | Roko flags the number and shows the official one with its source |
+| 0:45 | Roko calls the office (second judge or office page) |
+| 1:25 | Verdict back to her; summary on screen |
+| 1:50 | 10 seconds each: wages timeline, threat case |
+| 2:20 | What's ours: real calls in India, always the right number, chasing by the rules |
+| 2:40 | The ask: a pilot with one state's consumer helpline or a bank's fraud line |
+
+## Decided against
+
+Listening to calls, daily check-ins, an app, WhatsApp, more languages, v1 bank-matching work, filing anything for real.
+
+## Needs you (not code)
+
+- Twilio set-up and the first real call (tonight).
+- 5 test calls with family on real phones (Friday).
+- A run with the model keys on, to check the model-reader paths.
+- Marathi lines read by a Marathi speaker; one Android phone test.
+- Deck update and a backup video before you leave.

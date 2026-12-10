@@ -31,6 +31,11 @@ LINES: dict[str, dict[str, str]] = {
         "en": "Don't call that number back, don't open any link, and don't send any money.",
         "mr": "त्या नंबरवर परत फोन करू नका, कोणतीही लिंक उघडू नका, आणि पैसे पाठवू नका.",
     },
+    "P_FLAG_NUMBER": {
+        "hi": "मैसेज में दिया नंबर, {number}, {office} का आधिकारिक नंबर नहीं है। उस पर कॉल मत कीजिए।",
+        "en": "The number in your message, {number}, is not {office}'s official number. Don't call it.",
+        "mr": "मेसेजमधला नंबर, {number}, हा {office} चा अधिकृत नंबर नाही. त्यावर फोन करू नका.",
+    },
     "P_ASK_SENDER": {
         "hi": "मैसेज किसके नाम से आया है? जैसे बिजली कंपनी, कोई बैंक, या कोई और?",
         "en": "Whose name is on the message? For example the electricity company, a bank, or someone else?",

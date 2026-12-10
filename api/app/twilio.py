@@ -24,7 +24,10 @@ from .session import CallSession
 from .speech.audio import VAD, ulaw_to_pcm16, wav_bytes
 
 log = logging.getLogger("roko.twilio")
-_tokens: dict[str, tuple[float, str]] = {}
+# A stream token is good for one stream, two minutes: (expiry, caller, extras for "Call me").
+_tokens: dict[str, tuple[float, str, dict]] = {}
+# "Call me" requests, by reference: status, then the call and case once the stream starts.
+CALLME: dict[str, dict] = {}
 
 
 def _valid_signature(url: str, params: dict, signature: str) -> bool:
@@ -48,7 +51,7 @@ async def voice_webhook(request: Request, db: DB) -> Response:
         return _twiml("<Say>Sorry, the Roko demo line has reached today's limit. Please try again tomorrow.</Say><Hangup/>")
     token = secrets.token_urlsafe(18)
     caller = str(form.get("From", ""))
-    _tokens[token] = (time.time() + 120, caller)
+    _tokens[token] = (time.time() + 120, caller, {})
     stream = settings.public_base_url.replace("https://", "wss://").replace("http://", "ws://") + "/twilio/stream"
     return _twiml(f'<Connect><Stream url="{escape(stream)}">'
                   f'<Parameter name="token" value="{token}"/><Parameter name="from" value="{escape(caller)}"/>'
@@ -95,15 +98,22 @@ async def media_stream(ws: WebSocket) -> None:
                 start = msg["start"]
                 stream_sid = start["streamSid"]
                 params = start.get("customParameters", {})
-                exp, caller = _tokens.pop(params.get("token", ""), (0, ""))
+                exp, caller, extra = _tokens.pop(params.get("token", ""), (0, "", {}))
                 if exp < time.time():
                     log.warning("stream with an unknown or expired token")
                     await ws.close()
                     return
                 session = CallSession(call_id=f"ph-{start.get('callSid', secrets.token_hex(6))[-10:]}", channel="phone",
                                       msisdn=caller or params.get("from"), audio_format="ulaw8k", play=play,
-                                      flow_kind="help" if settings.phone_flow == "help" else "report")
+                                      language=extra.get("language", "hi"),
+                                      flow_kind="help" if (extra.get("callme") or settings.phone_flow == "help") else "report")
                 session.on_end = on_end
+                if extra.get("office_phone") and session.case:
+                    session.case.details["demo_office_phone"] = extra["office_phone"]
+                ref = extra.get("ref")
+                if ref and ref in CALLME:
+                    CALLME[ref].update({"status": "in-progress", "call_id": session.call_id,
+                                        "case_id": session.case.id if session.case else None})
                 await session.start()
             elif ev == "media" and session:
                 frame = base64.b64decode(msg["media"]["payload"])
@@ -144,3 +154,46 @@ async def media_stream(ws: WebSocket) -> None:
     finally:
         if session and not session.flow.ended:
             await session.hangup()
+
+
+# ---------- "Call me": Roko rings the person ----------
+
+def _stream_twiml(token: str, caller: str) -> str:
+    stream = settings.public_base_url.replace("https://", "wss://").replace("http://", "ws://") + "/twilio/stream"
+    return (f'<Response><Connect><Stream url="{escape(stream)}">'
+            f'<Parameter name="token" value="{token}"/><Parameter name="from" value="{escape(caller)}"/>'
+            f'</Stream></Connect></Response>')
+
+
+async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Optional[str] = None) -> str:
+    """Ring the person's phone; when they answer, the help line starts. Returns a reference."""
+    from .http import client
+    ref = "cm-" + secrets.token_hex(5)
+    token = secrets.token_urlsafe(18)
+    # Twilio may take up to a minute to connect the stream after the person answers.
+    _tokens[token] = (time.time() + 180, phone_e164,
+                      {"callme": True, "ref": ref, "language": language, "office_phone": office_phone})
+    CALLME[ref] = {"status": "queued", "call_id": None, "case_id": None, "created": time.time()}
+    data = {"To": phone_e164, "From": settings.twilio_number, "Twiml": _stream_twiml(token, phone_e164),
+            "StatusCallback": f"{settings.public_base_url}/twilio/callme-status?ref={ref}",
+            "StatusCallbackEvent": ["initiated", "ringing", "answered", "completed"], "Timeout": "30"}
+    r = await client().post(f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Calls.json",
+                            data=data, auth=(settings.twilio_account_sid, settings.twilio_auth_token), timeout=10)
+    r.raise_for_status()
+    CALLME[ref]["status"] = "ringing"
+    CALLME[ref]["sid"] = r.json().get("sid")
+    return ref
+
+
+async def callme_status(request: Request) -> Response:
+    form = dict((await request.form()).items())
+    if settings.twilio_auth_token:
+        url = f"{settings.public_base_url}/twilio/callme-status?{request.url.query}"
+        if not _valid_signature(url, {k: str(v) for k, v in form.items()}, request.headers.get("X-Twilio-Signature", "")):
+            return Response(status_code=403)
+    ref = request.query_params.get("ref", "")
+    if ref in CALLME:
+        status = str(form.get("CallStatus", ""))
+        if status and not (CALLME[ref].get("call_id") and status in ("ringing", "initiated")):
+            CALLME[ref]["status"] = status
+    return Response(status_code=204)

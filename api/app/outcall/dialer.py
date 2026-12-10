@@ -34,9 +34,12 @@ def _digits(n: str) -> str:
     return re.sub(r"\D", "", n or "")
 
 
-def demo_target(purpose: str) -> Optional[str]:
+def demo_target(purpose: str, case: Optional[C.Case] = None) -> Optional[str]:
     if not settings.has_twilio or not settings.has_tts:
         return None
+    # "Call me" with a second phone: that phone plays the office (or the family member).
+    if case and case.details.get("demo_office_phone"):
+        return case.details["demo_office_phone"]
     if purpose == "family" and settings.family_test_number:
         return settings.family_test_number
     return settings.office_test_number or None
@@ -72,7 +75,7 @@ async def place(case: C.Case, plan: C.Plan, *, on_event, on_done) -> tuple[Optio
         if not (settings.has_twilio and settings.has_tts):
             return None, "no_phone_line"
     else:
-        target = demo_target(plan.purpose)
+        target = demo_target(plan.purpose, case)
     day = case.now().strftime("%Y-%m-%d")
     key = target or f"browser:{plan.office_id or plan.number_display}"
     if target and C.count_outcall(key, day) >= settings.calls_per_number_per_day:

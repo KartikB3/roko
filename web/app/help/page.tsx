@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import CallMe from "@/components/CallMe";
 import CasePanel from "@/components/CasePanel";
 import Phone from "@/components/Phone";
 import { apiBase, getHealth, Health, visitorId, wsUrl } from "@/lib/api";
 import { useLiveCall } from "@/lib/useLiveCall";
+import { useWatchCall } from "@/lib/useWatchCall";
 
 // Roko calls the office for you. The person's phone on the left, the case on the right.
 // A scripted demo can play both the person and the office from this one page, for a
@@ -18,7 +20,7 @@ const SCENARIOS: Scenario[] = [
     name: "Fake electricity SMS (MSEDCL)",
     lang: "hi",
     person: [
-      "Bijli wale ka message aaya hai, MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega, is number pe call karo",
+      "Bijli wale ka message aaya hai, MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega, officer ko 98765 12345 pe call karo",
       "Consumer number 1700 1234 5678 hai",
       "Kartik",
       "Haan, call kar do",
@@ -58,6 +60,7 @@ const CHIPS = ["Haan", "Nahi", "Pata nahi", "Bijli katne ka message aaya hai", "
 
 export default function HelpPage() {
   const call = useLiveCall();
+  const watch = useWatchCall();
   const [health, setHealth] = useState<Health | null | undefined>(undefined);
   const [text, setText] = useState("");
   const [lang, setLang] = useState("hi");
@@ -71,9 +74,12 @@ export default function HelpPage() {
 
   useEffect(() => { getHealth(visitorId()).then((h) => setHealth(h)); }, []);
 
-  const s = call.state;
+  // A "Call me" call on a real phone takes over the screen once it starts.
+  const watching = watch.status !== "idle" && watch.status !== "failed";
+  const s = watching ? watch.state : call.state;
   const caseId: string | undefined = s.caseInfo?.id;
-  const caseToken = s.caseToken;
+  const caseToken = watching ? watch.caseToken : s.caseToken;
+  const watchLive = watch.status === "in-progress" && !watch.state.ended;
 
   // Scripted person: answers each time Roko asks something.
   const last = s.transcript[s.transcript.length - 1];
@@ -128,9 +134,9 @@ export default function HelpPage() {
       } catch { /* offline for a moment */ }
     };
     tick();
-    const id = setInterval(tick, call.status === "live" ? 4000 : 2000);
+    const id = setInterval(tick, call.status === "live" || watchLive ? 4000 : 2000);
     return () => { stop = true; clearInterval(id); };
-  }, [caseId, caseToken, call.status]);
+  }, [caseId, caseToken, call.status, watchLive]);
 
   useEffect(() => {
     const live = polled?.live_calls?.[0];
@@ -147,7 +153,7 @@ export default function HelpPage() {
     }
   };
 
-  const live = call.status === "live" || call.status === "connecting";
+  const live = call.status === "live" || call.status === "connecting" || watching;
   const keyless = health && health.mode === "no-key";
   const begin = (mode: "voice" | "text", sc: Scenario | null = null) => {
     setScenario(sc);
@@ -177,9 +183,19 @@ export default function HelpPage() {
 
       <div className="split">
         <div className="phone-col">
-          <Phone s={s} elapsed={call.elapsed} active={live} onCall={health === null ? undefined : () => begin("voice")}
-                 onHangup={call.hangup} onDtmf={call.dtmf} interim={call.interim} listening={call.listening}
-                 callLabel="Call Roko (mic)" />
+          {watching ? (
+            <Phone s={s} elapsed={watch.elapsed} active={watch.status === "in-progress" && !s.ended}
+                   footer={<div className="small muted">{watch.status === "ringing" || watch.status === "placing" ? "Ringing your phone…" : "Live from your phone call"}</div>} />
+          ) : (
+            <Phone s={s} elapsed={call.elapsed} active={live} onCall={health === null ? undefined : () => begin("voice")}
+                   onHangup={call.hangup} onDtmf={call.dtmf} interim={call.interim} listening={call.listening}
+                   callLabel="Call Roko (mic)" />
+          )}
+          {call.status === "idle" ? (
+            <CallMe status={watch.status} message={watch.message} ready={!!health?.call_me} code={judgeCode}
+                    onCall={(phone, officePhone) => watch.callMe(phone, { officePhone, code: judgeCode, language: lang })} />
+          ) : null}
+          {watch.status === "ended" ? <button className="btn primary" onClick={() => location.reload()}>New call</button> : null}
           {!live && call.status !== "ended" ? (
             <div className="live-start">
               {keyless ? (
@@ -193,13 +209,13 @@ export default function HelpPage() {
             </div>
           ) : null}
           {call.status === "ended" ? <button className="btn primary" onClick={() => location.reload()}>New call</button> : null}
-          {live ? (
+          {live && !watching ? (
             <form className="typebox" onSubmit={(e) => { e.preventDefault(); call.sendText(text); setText(""); }}>
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder={call.mode === "voice" ? "Speak, or type here" : "Type what you'd say"} />
               <button className="btn primary">Send</button>
             </form>
           ) : null}
-          {live ? <div className="chips">{CHIPS.map((c) => <button key={c} onClick={() => call.sendText(c)}>{c}</button>)}</div> : null}
+          {live && !watching ? <div className="chips">{CHIPS.map((c) => <button key={c} onClick={() => call.sendText(c)}>{c}</button>)}</div> : null}
           <details className="drawer" open>
             <summary>Demo drawer</summary>
             <div className="small muted">Scripted demos type the person&apos;s lines into a live call and, if you leave the box ticked, answer as the office from this page too. Every line is labelled computer-generated.</div>
@@ -211,9 +227,9 @@ export default function HelpPage() {
           </details>
         </div>
         <CasePanel s={s} caseData={polled?.case} liveCalls={polled?.live_calls}
-                   onApprove={live ? yes : undefined} onDecline={live ? no : undefined}
+                   onApprove={live && !watching ? yes : undefined} onDecline={live && !watching ? no : undefined}
                    onAdvance={advance} advancing={advancing}
-                   officeHint={scenario && autoOffice ? "This page will answer it in a moment." : null} />
+                   officeHint={scenario && autoOffice ? "This page will answer it in a moment." : watching ? "Answer it on the second phone, or on /office." : null} />
       </div>
     </main>
   );

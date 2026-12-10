@@ -218,6 +218,8 @@ class HelpFlow:
                 await self.end("unclear")
                 return
         self.case.situation = sit
+        if sit == "is_this_real" and said.phone:
+            self.case.details["message_number"] = said.phone
         self.case.log(f"Situation: {sit.replace('_', ' ')}")
         await self.emit("situation", {"situation": sit})
         await self.decide(f"Situation: {sit.replace('_', ' ')}")
@@ -274,6 +276,7 @@ class HelpFlow:
         self.entry = entry
         self.case.details["office_id"] = entry["id"]
         await self.decide(f"Directory: {entry['name']} ({entry['status']}, checked {entry.get('checked')}, source {site_of(entry.get('source'))})")
+        await self.flag_message_number(entry)
         known = entry.get("known_answer")
         if known:
             self.case.verdict = {"answer": "no", "known": True, "office": entry["name"], "source": known.get("source")}
@@ -298,6 +301,22 @@ class HelpFlow:
             await self.set_state("R_FACT")
             return
         await self.ask_name("R_NAME")
+
+    async def flag_message_number(self, entry: dict) -> None:
+        """The number a scam message asks you to call is never the office's own."""
+        num = self.case.details.get("message_number")
+        if not num:
+            return
+        official = {"".join(ch for ch in n["dial"] if ch.isdigit())[-10:] for n in entry.get("numbers", [])}
+        if num[-10:] in official:
+            self.case.details["message_number_official"] = True
+            return
+        self.case.details["message_number_official"] = False
+        self.case.log(f"Number in the message ({num[:2]}••••••{num[-2:]}) is not in {entry['name']}'s official list")
+        await self.emit("flag", {"kind": "scam_number", "number": num, "office": entry["name"]})
+        await self.decide(f"Number in the message is not {entry['name']}'s: do not call it")
+        await self.say("P_FLAG_NUMBER", number=spoken_phone(num), office=entry["name"])
+        await self.push_case()
 
     async def _in_r_fact(self, text: str, said: Said) -> None:
         fact = (self.entry or {}).get("account_fact") or {}

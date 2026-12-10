@@ -15,6 +15,7 @@ export interface ReplayData {
   language: string;
   duration: number;
   metrics?: Record<string, number>;
+  flow?: string;
   events: CallEvent[];
 }
 
@@ -34,6 +35,9 @@ export function useReplay(id: string | null, source: "static" | "api" = "static"
   const speaker = useRef<Speaker | null>(null);
   const voiceRef = useRef(true);
   voiceRef.current = voice;
+  const [rate, setRate] = useState(1);
+  const rateRef = useRef(1);
+  rateRef.current = rate;
 
   const clipBase = source === "api" ? `${apiBase()}/api/calls/${id}/clips/` : `/replays/${id}/`;
 
@@ -79,7 +83,7 @@ export function useReplay(id: string | null, source: "static" | "api" = "static"
       raf.current = requestAnimationFrame(tick);
       return;
     }
-    posRef.current += dt;
+    posRef.current += dt * rateRef.current;
     const events = data.events;
     let s: CallState | null = null;
     while (idx.current < events.length && events[idx.current].t <= posRef.current) {
@@ -134,6 +138,24 @@ export function useReplay(id: string | null, source: "static" | "api" = "static"
     speaker.current?.stop();
   }, []);
 
+  // Jump to the end: every remaining event at once (the case's final state, for a short clip).
+  const finish = useCallback(() => {
+    if (!data) return;
+    stopLoop();
+    speaker.current?.stop();
+    let s = stateRef.current;
+    while (idx.current < data.events.length) {
+      s = reduce(s, data.events[idx.current]);
+      idx.current += 1;
+    }
+    stateRef.current = s;
+    setState(s);
+    posRef.current = data.duration;
+    setPos(data.duration);
+    setPlaying(false);
+  }, [data]);
+
   const startedAt = state.startedAt ? new Date(state.startedAt) : data?.events?.[0]?.started_at ? new Date(data.events[0].started_at) : new Date();
-  return { data, error, state, pos, playing, play, pause, restart: () => { reset(); setTimeout(play, 50); }, voice, setVoice, startedAt };
+  return { data, error, state, pos, playing, play, pause, restart: () => { reset(); setTimeout(play, 50); }, voice, setVoice, startedAt,
+           rate, setRate, finish };
 }

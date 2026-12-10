@@ -1,0 +1,1935 @@
+{
+ "call_id": "v2-wages",
+ "kind": "scripted",
+ "label": "Scripted simulation: typed lines run through Roko's real help flow, office-call engine and guard. The office is played by a script, not a real office",
+ "title": "They owe me: unpaid wages, chased to a free claim",
+ "summary": "Roko calls the employer, notes the promise, calls again when the date passes, and drafts the SAMADHAN claim when the employer refuses.",
+ "channel": "replay",
+ "language": "hi-IN",
+ "duration": 170.6,
+ "metrics": {},
+ "flow": "help",
+ "events": [
+  {
+   "type": "call_started",
+   "t": 0.0,
+   "seq": 0,
+   "channel": "replay",
+   "language": "hi",
+   "started_at": "2026-12-10T23:57:56+05:30",
+   "stt": "browser",
+   "tts": "browser",
+   "nlu": "rules",
+   "msisdn": "+91••••••0002"
+  },
+  {
+   "type": "state",
+   "t": 0.0,
+   "seq": 1,
+   "state": "GREET"
+  },
+  {
+   "type": "metric",
+   "t": 0.0,
+   "seq": 2,
+   "time_to_answer": 0.0
+  },
+  {
+   "type": "say",
+   "t": 0.0,
+   "seq": 3,
+   "who": "roko",
+   "key": "P_GREET",
+   "text": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है। कोई मैसेज या कॉल असली है या नहीं, किसी से अपने पैसे निकलवाने हैं, या धमकी मिली है, किसी भी भाषा में बताइए, क्या हुआ?",
+   "gloss": "Hello, I'm Roko, an AI assistant. This is an independent demo service. Tell me in any language what happened: a message or call you're not sure about, money someone owes you, or a threat.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है। कोई मैसेज या कॉल असली है या नहीं, किसी से अपने पैसे निकलवाने हैं, या धमकी मिली है, किसी भी भाषा में बताइए, क्या हुआ?",
+   "browser_voice": true,
+   "dur": 14.4
+  },
+  {
+   "type": "state",
+   "t": 14.7,
+   "seq": 4,
+   "state": "STORY"
+  },
+  {
+   "type": "case",
+   "t": 14.7,
+   "seq": 5,
+   "case": {
+    "id": "case-10f4a977",
+    "call_id": "v2-wages",
+    "situation": "unknown",
+    "language": "hi",
+    "status": "intake",
+    "msisdn": "+91••••••0002",
+    "details": {},
+    "plan": null,
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:56+05:30"
+   },
+   "token": "18e72087a250bd623df2bbb8"
+  },
+  {
+   "type": "caption",
+   "t": 15.4,
+   "seq": 6,
+   "who": "caller",
+   "text": "Maine do mahine kaam kiya, malik ne November ki 12,000 rupaye salary nahi di",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 22.38,
+   "seq": 7,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "situation",
+   "t": 22.38,
+   "seq": 8,
+   "situation": "owe_me"
+  },
+  {
+   "type": "decision",
+   "t": 22.38,
+   "seq": 9,
+   "text": "Situation: owe me"
+  },
+  {
+   "type": "case",
+   "t": 22.38,
+   "seq": 10,
+   "case": {
+    "id": "case-10f4a977",
+    "call_id": "v2-wages",
+    "situation": "owe_me",
+    "language": "hi",
+    "status": "intake",
+    "msisdn": "+91••••••0002",
+    "details": {
+     "story": "Maine do mahine kaam kiya, malik ne November ki 12,000 rupaye salary nahi di"
+    },
+    "plan": null,
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: owe me"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:56+05:30"
+   },
+   "token": "18e72087a250bd623df2bbb8"
+  },
+  {
+   "type": "say",
+   "t": 22.38,
+   "seq": 11,
+   "who": "roko",
+   "key": "W_ASK_EMPLOYER",
+   "text": "किसके यहाँ काम किया? मालिक या कंपनी का नाम बताइए।",
+   "gloss": "Who did you work for? Tell me the owner's or the company's name.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "किसके यहाँ काम किया? मालिक या कंपनी का नाम बताइए।",
+   "browser_voice": true,
+   "dur": 3.92
+  },
+  {
+   "type": "state",
+   "t": 26.6,
+   "seq": 12,
+   "state": "W_EMPLOYER"
+  },
+  {
+   "type": "caption",
+   "t": 27.3,
+   "seq": 13,
+   "who": "caller",
+   "text": "Sharma Construction",
+   "source": "scripted",
+   "language": "en",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 29.56,
+   "seq": 14,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "say",
+   "t": 29.56,
+   "seq": 15,
+   "who": "roko",
+   "key": "W_ASK_PHONE",
+   "text": "Sharma Construction का मोबाइल नंबर क्या है?",
+   "gloss": "What is Sharma Construction's mobile number?",
+   "lang": "hi",
+   "slow": false,
+   "speech": "Sharma Construction का मोबाइल नंबर क्या है?",
+   "browser_voice": true,
+   "dur": 3.44
+  },
+  {
+   "type": "state",
+   "t": 33.3,
+   "seq": 16,
+   "state": "W_PHONE"
+  },
+  {
+   "type": "caption",
+   "t": 34.0,
+   "seq": 17,
+   "who": "caller",
+   "text": "98765 43210",
+   "source": "scripted",
+   "language": "en",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 35.8,
+   "seq": 18,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "say",
+   "t": 35.8,
+   "seq": 19,
+   "who": "roko",
+   "key": "P_ASK_NAME",
+   "text": "मैं उन्हें आपका कौन-सा नाम बताऊँ? सिर्फ़ पहला नाम काफ़ी है।",
+   "gloss": "What first name should I give them?",
+   "lang": "hi",
+   "slow": false,
+   "speech": "मैं उन्हें आपका कौन-सा नाम बताऊँ? सिर्फ़ पहला नाम काफ़ी है।",
+   "browser_voice": true,
+   "dur": 4.72
+  },
+  {
+   "type": "state",
+   "t": 40.82,
+   "seq": 20,
+   "state": "W_NAME"
+  },
+  {
+   "type": "caption",
+   "t": 41.52,
+   "seq": 21,
+   "who": "caller",
+   "text": "Ramesh",
+   "source": "scripted",
+   "language": "en",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 43.32,
+   "seq": 22,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "plan",
+   "t": 43.32,
+   "seq": 23,
+   "plan": {
+    "purpose": "wages",
+    "qkind": "wages",
+    "office_id": null,
+    "office_name": "Sharma Construction",
+    "number_display": "98••• ••210",
+    "dial": null,
+    "source": null,
+    "checked": null,
+    "first_name": "Ramesh",
+    "facts": {
+     "amount_inr": 12000,
+     "month": "november"
+    },
+    "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+    "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+    "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+    "person_lang": "hi",
+    "approved_at": null
+   }
+  },
+  {
+   "type": "case",
+   "t": 43.32,
+   "seq": 24,
+   "case": {
+    "id": "case-10f4a977",
+    "call_id": "v2-wages",
+    "situation": "owe_me",
+    "language": "hi",
+    "status": "awaiting_approval",
+    "msisdn": "+91••••••0002",
+    "details": {
+     "story": "Maine do mahine kaam kiya, malik ne November ki 12,000 rupaye salary nahi di",
+     "amount_inr": 12000,
+     "month": "november",
+     "employer": "Sharma Construction",
+     "employer_phone": "987•••3210",
+     "first_name": "Ramesh"
+    },
+    "plan": {
+     "purpose": "wages",
+     "qkind": "wages",
+     "office_id": null,
+     "office_name": "Sharma Construction",
+     "number_display": "98••• ••210",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Ramesh",
+     "facts": {
+      "amount_inr": 12000,
+      "month": "november"
+     },
+     "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+     "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "person_lang": "hi",
+     "approved_at": null
+    },
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: owe me"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
+     }
+    ],
+    "created_at": "2026-12-10T23:57:56+05:30"
+   },
+   "token": "18e72087a250bd623df2bbb8"
+  },
+  {
+   "type": "say",
+   "t": 43.32,
+   "seq": 25,
+   "who": "roko",
+   "key": "W_PLAN",
+   "text": "मैं Sharma Construction को 98765 43210 पर कॉल करूँगा, बताऊँगा कि मैं Ramesh की तरफ़ से AI सहायक हूँ, और पूछूँगा कि नवंबर की ₹12,000 की तनख़्वाह कब मिलेगी। यह भी बताऊँगा कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है। न कोई धमकी दूँगा, न किसी बात पर हाँ कहूँगा। कॉल करूँ?",
+   "gloss": "I'll call Sharma Construction on 98765 43210, say I'm an AI assistant calling for Ramesh, and ask when the ₹12,000 wages for November will be paid. I'll mention that monthly wages are due by the 7th of the next month. I won't threaten them or agree to anything. Shall I call?",
+   "lang": "hi",
+   "slow": false,
+   "speech": "मैं Sharma Construction को 98765 43210 पर कॉल करूँगा, बताऊँगा कि मैं Ramesh की तरफ़ से AI सहायक हूँ, और पूछूँगा कि नवंबर की ₹12,000 की तनख़्वाह कब मिलेगी। यह भी बताऊँगा कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है। न कोई धमकी दूँगा, न किसी बात पर हाँ कहूँगा। कॉल करूँ?",
+   "browser_voice": true,
+   "dur": 22.64
+  },
+  {
+   "type": "state",
+   "t": 66.26,
+   "seq": 26,
+   "state": "CONSENT"
+  },
+  {
+   "type": "caption",
+   "t": 66.96,
+   "seq": 27,
+   "who": "caller",
+   "text": "Haan",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 68.76,
+   "seq": 28,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "consent",
+   "t": 68.76,
+   "seq": 29,
+   "at": "2026-12-10T23:57:57+05:30"
+  },
+  {
+   "type": "office",
+   "t": 68.76,
+   "seq": 30,
+   "kind": "office_ring",
+   "office_call_id": "oc-e18d625d5e",
+   "case_id": "case-10f4a977",
+   "call": {
+    "id": "oc-e18d625d5e",
+    "case_id": "case-10f4a977",
+    "state": "RINGING",
+    "leg": "browser",
+    "purpose": "wages",
+    "qkind": "wages",
+    "office": "Sharma Construction",
+    "number": "98••• ••210",
+    "source": null,
+    "checked": null,
+    "first_name": "Ramesh",
+    "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+    "transcript": [
+     {
+      "who": "roko",
+      "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+      "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+      "key": "O_INTRO_EMPLOYER"
+     },
+     {
+      "who": "roko",
+      "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+      "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "key": "O_ASK"
+     },
+     {
+      "who": "office",
+      "text": "Haan haan, agle hafte de denge",
+      "gloss": null,
+      "answer": "promised",
+      "act": null,
+      "source": "scripted",
+      "heard_by": "rules"
+     },
+     {
+      "who": "roko",
+      "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+      "gloss": "Thank you very much, that's all. Goodbye.",
+      "key": "O_BYE"
+     }
+    ],
+    "verdict": null,
+    "ended": false,
+    "blocked": 0
+   },
+   "join": "/office?id=oc-e18d625d5e&token=5254081f05693cd0bb93cef8"
+  },
+  {
+   "type": "case",
+   "t": 72.26,
+   "seq": 31,
+   "case": {
+    "id": "case-10f4a977",
+    "call_id": "v2-wages",
+    "situation": "owe_me",
+    "language": "hi",
+    "status": "calling",
+    "msisdn": "+91••••••0002",
+    "details": {
+     "story": "Maine do mahine kaam kiya, malik ne November ki 12,000 rupaye salary nahi di",
+     "amount_inr": 12000,
+     "month": "november",
+     "employer": "Sharma Construction",
+     "employer_phone": "987•••3210",
+     "first_name": "Ramesh"
+    },
+    "plan": {
+     "purpose": "wages",
+     "qkind": "wages",
+     "office_id": null,
+     "office_name": "Sharma Construction",
+     "number_display": "98••• ••210",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Ramesh",
+     "facts": {
+      "amount_inr": 12000,
+      "month": "november"
+     },
+     "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+     "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:57:57+05:30"
+    },
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: owe me"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Calling Sharma Construction (demo office page)"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:56+05:30"
+   },
+   "token": "18e72087a250bd623df2bbb8"
+  },
+  {
+   "type": "say",
+   "t": 72.26,
+   "seq": 32,
+   "who": "roko",
+   "key": "P_CALLING",
+   "text": "ठीक है, मैं अभी Sharma Construction को कॉल कर रहा हूँ। लाइन पर रहिए, या फ़ोन रख दीजिए, जवाब मिलते ही मैं आपको वापस कॉल करूँगा।",
+   "gloss": "Okay, I'm calling Sharma Construction now. Stay on the line, or hang up and I'll call you back with the answer.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "ठीक है, मैं अभी Sharma Construction को कॉल कर रहा हूँ। लाइन पर रहिए, या फ़ोन रख दीजिए, जवाब मिलते ही मैं आपको वापस कॉल करूँगा।",
+   "browser_voice": true,
+   "dur": 10.08
+  },
+  {
+   "type": "state",
+   "t": 82.64,
+   "seq": 33,
+   "state": "CALLING"
+  },
+  {
+   "type": "office",
+   "t": 82.64,
+   "seq": 34,
+   "kind": "office_state",
+   "office_call_id": "oc-e18d625d5e",
+   "case_id": "case-10f4a977",
+   "state": "INTRO"
+  },
+  {
+   "type": "office",
+   "t": 82.64,
+   "seq": 35,
+   "kind": "office_say",
+   "office_call_id": "oc-e18d625d5e",
+   "case_id": "case-10f4a977",
+   "who": "roko",
+   "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+   "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+   "key": "O_INTRO_EMPLOYER",
+   "lang": "hi",
+   "browser_voice": true,
+   "dur": 9.92
+  },
+  {
+   "type": "office",
+   "t": 92.86,
+   "seq": 36,
+   "kind": "office_state",
+   "office_call_id": "oc-e18d625d5e",
+   "case_id": "case-10f4a977",
+   "state": "ASK"
+  },
+  {
+   "type": "office",
+   "t": 92.86,
+   "seq": 37,
+   "kind": "office_say",
+   "office_call_id": "oc-e18d625d5e",
+   "case_id": "case-10f4a977",
+   "who": "roko",
+   "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+   "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+   "key": "O_ASK",
+   "lang": "hi",
+   "browser_voice": true,
+   "dur": 10.56
+  },
+  {
+   "type": "office",
+   "t": 103.72,
+   "seq": 38,
+   "kind": "office_state",
+   "office_call_id": "oc-e18d625d5e",
+   "case_id": "case-10f4a977",
+   "state": "LISTEN"
+  },
+  {
+   "type": "office",
+   "t": 104.42,
+   "seq": 39,
+   "kind": "office_heard",
+   "office_call_id": "oc-e18d625d5e",
+   "case_id": "case-10f4a977",
+   "text": "Haan haan, agle hafte de denge",
+   "gloss": null,
+   "answer": "promised",
+   "act": null,
+   "source": "scripted",
+   "heard_by": "rules",
+   "who": "office"
+  },
+  {
+   "type": "office",
+   "t": 107.72,
+   "seq": 40,
+   "kind": "office_say",
+   "office_call_id": "oc-e18d625d5e",
+   "case_id": "case-10f4a977",
+   "who": "roko",
+   "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+   "gloss": "Thank you very much, that's all. Goodbye.",
+   "key": "O_BYE",
+   "lang": "hi",
+   "browser_voice": true,
+   "dur": 2.88
+  },
+  {
+   "type": "office",
+   "t": 110.9,
+   "seq": 41,
+   "kind": "office_verdict",
+   "office_call_id": "oc-e18d625d5e",
+   "case_id": "case-10f4a977",
+   "verdict": {
+    "answer": "promised",
+    "amount_inr": null,
+    "reference": null,
+    "promised_date": "2026-12-17",
+    "reason": "done",
+    "office": "Sharma Construction",
+    "number": "98••• ••210",
+    "qkind": "wages",
+    "purpose": "wages",
+    "heard_by": "rules",
+    "at": "2026-12-10T23:57+05:30"
+   },
+   "call": {
+    "id": "oc-e18d625d5e",
+    "case_id": "case-10f4a977",
+    "state": "ENDED",
+    "leg": "browser",
+    "purpose": "wages",
+    "qkind": "wages",
+    "office": "Sharma Construction",
+    "number": "98••• ••210",
+    "source": null,
+    "checked": null,
+    "first_name": "Ramesh",
+    "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+    "transcript": [
+     {
+      "who": "roko",
+      "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+      "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+      "key": "O_INTRO_EMPLOYER"
+     },
+     {
+      "who": "roko",
+      "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+      "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "key": "O_ASK"
+     },
+     {
+      "who": "office",
+      "text": "Haan haan, agle hafte de denge",
+      "gloss": null,
+      "answer": "promised",
+      "act": null,
+      "source": "scripted",
+      "heard_by": "rules"
+     },
+     {
+      "who": "roko",
+      "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+      "gloss": "Thank you very much, that's all. Goodbye.",
+      "key": "O_BYE"
+     }
+    ],
+    "verdict": {
+     "answer": "promised",
+     "amount_inr": null,
+     "reference": null,
+     "promised_date": "2026-12-17",
+     "reason": "done",
+     "office": "Sharma Construction",
+     "number": "98••• ••210",
+     "qkind": "wages",
+     "purpose": "wages",
+     "heard_by": "rules",
+     "at": "2026-12-10T23:57+05:30"
+    },
+    "ended": true,
+    "blocked": 0
+   }
+  },
+  {
+   "type": "case",
+   "t": 110.9,
+   "seq": 42,
+   "case": {
+    "id": "case-10f4a977",
+    "call_id": "v2-wages",
+    "situation": "owe_me",
+    "language": "hi",
+    "status": "chasing",
+    "msisdn": "+91••••••0002",
+    "details": {
+     "story": "Maine do mahine kaam kiya, malik ne November ki 12,000 rupaye salary nahi di",
+     "amount_inr": 12000,
+     "month": "november",
+     "employer": "Sharma Construction",
+     "employer_phone": "987•••3210",
+     "first_name": "Ramesh"
+    },
+    "plan": {
+     "purpose": "wages",
+     "qkind": "wages",
+     "office_id": null,
+     "office_name": "Sharma Construction",
+     "number_display": "98••• ••210",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Ramesh",
+     "facts": {
+      "amount_inr": 12000,
+      "month": "november"
+     },
+     "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+     "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:57:57+05:30"
+    },
+    "calls": [
+     {
+      "id": "oc-e18d625d5e",
+      "case_id": "case-10f4a977",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "wages",
+      "qkind": "wages",
+      "office": "Sharma Construction",
+      "number": "98••• ••210",
+      "source": null,
+      "checked": null,
+      "first_name": "Ramesh",
+      "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+        "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+        "key": "O_INTRO_EMPLOYER"
+       },
+       {
+        "who": "roko",
+        "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+        "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Haan haan, agle hafte de denge",
+        "gloss": null,
+        "answer": "promised",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "promised",
+       "amount_inr": null,
+       "reference": null,
+       "promised_date": "2026-12-17",
+       "reason": "done",
+       "office": "Sharma Construction",
+       "number": "98••• ••210",
+       "qkind": "wages",
+       "purpose": "wages",
+       "heard_by": "rules",
+       "at": "2026-12-10T23:57+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     }
+    ],
+    "verdict": {
+     "answer": "promised",
+     "amount_inr": null,
+     "reference": null,
+     "promised_date": "2026-12-17",
+     "reason": "done",
+     "office": "Sharma Construction",
+     "number": "98••• ••210",
+     "qkind": "wages",
+     "purpose": "wages",
+     "heard_by": "rules",
+     "at": "2026-12-10T23:57+05:30"
+    },
+    "ladder_step": 1,
+    "next_action_at": "2026-12-18",
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: owe me"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Calling Sharma Construction (demo office page)"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Answer from Sharma Construction: promised"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Sharma Construction promised to pay by 2026-12-17; next check 2026-12-18"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:56+05:30"
+   },
+   "token": "18e72087a250bd623df2bbb8"
+  },
+  {
+   "type": "say",
+   "t": 110.9,
+   "seq": 43,
+   "who": "roko",
+   "key": "W_PROMISED",
+   "text": "Sharma Construction ने कहा कि 17 दिसंबर तक पैसे दे देंगे। 18 दिसंबर को मैं फिर पूछूँगा। तब भी न मिले, तो आपके लिए समाधान पोर्टल पर मुफ़्त शिकायत तैयार कर दूँगा।",
+   "gloss": "Sharma Construction said they'll pay by 17 December. I'll check again on 18 December. If it still hasn't come, I'll prepare a free claim for you on the SAMADHAN portal.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "Sharma Construction ने कहा कि 17 दिसंबर तक पैसे दे देंगे। 18 दिसंबर को मैं फिर पूछूँगा। तब भी न मिले, तो आपके लिए समाधान पोर्टल पर मुफ़्त शिकायत तैयार कर दूँगा।",
+   "browser_voice": true,
+   "dur": 12.8
+  },
+  {
+   "type": "say",
+   "t": 124.0,
+   "seq": 44,
+   "who": "roko",
+   "key": "P_ANYTHING_ELSE",
+   "text": "और कुछ? नहीं तो ध्यान रखिए।",
+   "gloss": "Anything else? If not, take care.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "और कुछ? नहीं तो ध्यान रखिए।",
+   "browser_voice": true,
+   "dur": 2.16
+  },
+  {
+   "type": "state",
+   "t": 126.46,
+   "seq": 45,
+   "state": "AFTER"
+  },
+  {
+   "type": "caption",
+   "t": 127.16,
+   "seq": 46,
+   "who": "caller",
+   "text": "Nahi, bas",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 128.96,
+   "seq": 47,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "say",
+   "t": 128.96,
+   "seq": 48,
+   "who": "roko",
+   "key": "P_GOODBYE",
+   "text": "ध्यान रखिए। नमस्ते।",
+   "gloss": "Take care. Goodbye.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "ध्यान रखिए। नमस्ते।",
+   "browser_voice": true,
+   "dur": 1.52
+  },
+  {
+   "type": "case",
+   "t": 130.78,
+   "seq": 49,
+   "case": {
+    "id": "case-10f4a977",
+    "call_id": "v2-wages",
+    "situation": "owe_me",
+    "language": "hi",
+    "status": "chasing",
+    "msisdn": "+91••••••0002",
+    "details": {
+     "story": "Maine do mahine kaam kiya, malik ne November ki 12,000 rupaye salary nahi di",
+     "amount_inr": 12000,
+     "month": "november",
+     "employer": "Sharma Construction",
+     "employer_phone": "987•••3210",
+     "first_name": "Ramesh"
+    },
+    "plan": {
+     "purpose": "wages",
+     "qkind": "wages",
+     "office_id": null,
+     "office_name": "Sharma Construction",
+     "number_display": "98••• ••210",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Ramesh",
+     "facts": {
+      "amount_inr": 12000,
+      "month": "november"
+     },
+     "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+     "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:57:57+05:30"
+    },
+    "calls": [
+     {
+      "id": "oc-e18d625d5e",
+      "case_id": "case-10f4a977",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "wages",
+      "qkind": "wages",
+      "office": "Sharma Construction",
+      "number": "98••• ••210",
+      "source": null,
+      "checked": null,
+      "first_name": "Ramesh",
+      "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+        "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+        "key": "O_INTRO_EMPLOYER"
+       },
+       {
+        "who": "roko",
+        "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+        "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Haan haan, agle hafte de denge",
+        "gloss": null,
+        "answer": "promised",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "promised",
+       "amount_inr": null,
+       "reference": null,
+       "promised_date": "2026-12-17",
+       "reason": "done",
+       "office": "Sharma Construction",
+       "number": "98••• ••210",
+       "qkind": "wages",
+       "purpose": "wages",
+       "heard_by": "rules",
+       "at": "2026-12-10T23:57+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     }
+    ],
+    "verdict": {
+     "answer": "promised",
+     "amount_inr": null,
+     "reference": null,
+     "promised_date": "2026-12-17",
+     "reason": "done",
+     "office": "Sharma Construction",
+     "number": "98••• ••210",
+     "qkind": "wages",
+     "purpose": "wages",
+     "heard_by": "rules",
+     "at": "2026-12-10T23:57+05:30"
+    },
+    "ladder_step": 1,
+    "next_action_at": "2026-12-18",
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: owe me"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Calling Sharma Construction (demo office page)"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Answer from Sharma Construction: promised"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Sharma Construction promised to pay by 2026-12-17; next check 2026-12-18"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:56+05:30"
+   },
+   "token": "18e72087a250bd623df2bbb8"
+  },
+  {
+   "type": "call_ended",
+   "t": 130.78,
+   "seq": 50,
+   "reason": "done",
+   "cost_usd": 0.0
+  },
+  {
+   "type": "office",
+   "office_call_id": "oc-19a335f1c3",
+   "case_id": "case-10f4a977",
+   "seq": 51,
+   "t": 130.78,
+   "call": {
+    "id": "oc-19a335f1c3",
+    "case_id": "case-10f4a977",
+    "state": "RINGING",
+    "leg": "browser",
+    "purpose": "wages",
+    "qkind": "wages",
+    "office": "Sharma Construction",
+    "number": "98••• ••210",
+    "source": null,
+    "checked": null,
+    "first_name": "Ramesh",
+    "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+    "transcript": [
+     {
+      "who": "roko",
+      "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+      "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+      "key": "O_INTRO_EMPLOYER"
+     },
+     {
+      "who": "roko",
+      "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+      "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "key": "O_ASK"
+     },
+     {
+      "who": "office",
+      "text": "Abhi paise nahi hai, nahi denge",
+      "gloss": null,
+      "answer": "refused",
+      "act": null,
+      "source": "scripted",
+      "heard_by": "rules"
+     },
+     {
+      "who": "roko",
+      "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+      "gloss": "Thank you very much, that's all. Goodbye.",
+      "key": "O_BYE"
+     }
+    ],
+    "verdict": null,
+    "ended": false,
+    "blocked": 0
+   },
+   "join": "/office?id=oc-19a335f1c3&token=95f9c54d5fb7b8a03a8bd11f",
+   "kind": "office_ring"
+  },
+  {
+   "type": "case",
+   "case": {
+    "id": "case-10f4a977",
+    "call_id": "v2-wages",
+    "situation": "owe_me",
+    "language": "hi",
+    "status": "chasing",
+    "msisdn": "+91••••••0002",
+    "details": {
+     "story": "Maine do mahine kaam kiya, malik ne November ki 12,000 rupaye salary nahi di",
+     "amount_inr": 12000,
+     "month": "november",
+     "employer": "Sharma Construction",
+     "employer_phone": "987•••3210",
+     "first_name": "Ramesh"
+    },
+    "plan": {
+     "purpose": "wages",
+     "qkind": "wages",
+     "office_id": null,
+     "office_name": "Sharma Construction",
+     "number_display": "98••• ••210",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Ramesh",
+     "facts": {
+      "amount_inr": 12000,
+      "month": "november"
+     },
+     "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+     "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:57:57+05:30"
+    },
+    "calls": [
+     {
+      "id": "oc-e18d625d5e",
+      "case_id": "case-10f4a977",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "wages",
+      "qkind": "wages",
+      "office": "Sharma Construction",
+      "number": "98••• ••210",
+      "source": null,
+      "checked": null,
+      "first_name": "Ramesh",
+      "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+        "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+        "key": "O_INTRO_EMPLOYER"
+       },
+       {
+        "who": "roko",
+        "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+        "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Haan haan, agle hafte de denge",
+        "gloss": null,
+        "answer": "promised",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "promised",
+       "amount_inr": null,
+       "reference": null,
+       "promised_date": "2026-12-17",
+       "reason": "done",
+       "office": "Sharma Construction",
+       "number": "98••• ••210",
+       "qkind": "wages",
+       "purpose": "wages",
+       "heard_by": "rules",
+       "at": "2026-12-10T23:57+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     }
+    ],
+    "verdict": {
+     "answer": "promised",
+     "amount_inr": null,
+     "reference": null,
+     "promised_date": "2026-12-17",
+     "reason": "done",
+     "office": "Sharma Construction",
+     "number": "98••• ••210",
+     "qkind": "wages",
+     "purpose": "wages",
+     "heard_by": "rules",
+     "at": "2026-12-10T23:57+05:30"
+    },
+    "ladder_step": 2,
+    "next_action_at": "2026-12-18",
+    "clock_offset_days": 8,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: owe me"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Calling Sharma Construction (demo office page)"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Answer from Sharma Construction: promised"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Sharma Construction promised to pay by 2026-12-17; next check 2026-12-18"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Demo clock moved 8 days forward"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Follow-up: the promised date has passed; asking the employer again"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Calling Sharma Construction (demo office page)"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:56+05:30"
+   },
+   "t": 136.28,
+   "seq": 52
+  },
+  {
+   "type": "office",
+   "office_call_id": "oc-19a335f1c3",
+   "case_id": "case-10f4a977",
+   "seq": 53,
+   "t": 136.28,
+   "state": "INTRO",
+   "kind": "office_state"
+  },
+  {
+   "type": "office",
+   "office_call_id": "oc-19a335f1c3",
+   "case_id": "case-10f4a977",
+   "seq": 54,
+   "t": 136.28,
+   "who": "roko",
+   "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+   "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+   "key": "O_INTRO_EMPLOYER",
+   "lang": "hi",
+   "browser_voice": true,
+   "kind": "office_say",
+   "dur": 9.92
+  },
+  {
+   "type": "office",
+   "office_call_id": "oc-19a335f1c3",
+   "case_id": "case-10f4a977",
+   "seq": 55,
+   "t": 146.5,
+   "state": "ASK",
+   "kind": "office_state"
+  },
+  {
+   "type": "office",
+   "office_call_id": "oc-19a335f1c3",
+   "case_id": "case-10f4a977",
+   "seq": 56,
+   "t": 146.5,
+   "who": "roko",
+   "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+   "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+   "key": "O_ASK",
+   "lang": "hi",
+   "browser_voice": true,
+   "kind": "office_say",
+   "dur": 10.56
+  },
+  {
+   "type": "office",
+   "office_call_id": "oc-19a335f1c3",
+   "case_id": "case-10f4a977",
+   "seq": 57,
+   "t": 157.36,
+   "state": "LISTEN",
+   "kind": "office_state"
+  },
+  {
+   "type": "office",
+   "office_call_id": "oc-19a335f1c3",
+   "case_id": "case-10f4a977",
+   "seq": 58,
+   "t": 158.06,
+   "text": "Abhi paise nahi hai, nahi denge",
+   "gloss": null,
+   "answer": "refused",
+   "act": null,
+   "source": "scripted",
+   "heard_by": "rules",
+   "who": "office",
+   "kind": "office_heard"
+  },
+  {
+   "type": "office",
+   "office_call_id": "oc-19a335f1c3",
+   "case_id": "case-10f4a977",
+   "seq": 59,
+   "t": 161.44,
+   "who": "roko",
+   "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+   "gloss": "Thank you very much, that's all. Goodbye.",
+   "key": "O_BYE",
+   "lang": "hi",
+   "browser_voice": true,
+   "kind": "office_say",
+   "dur": 2.88
+  },
+  {
+   "type": "office",
+   "office_call_id": "oc-19a335f1c3",
+   "case_id": "case-10f4a977",
+   "seq": 60,
+   "t": 164.62,
+   "verdict": {
+    "answer": "refused",
+    "amount_inr": null,
+    "reference": null,
+    "promised_date": null,
+    "reason": "done",
+    "office": "Sharma Construction",
+    "number": "98••• ••210",
+    "qkind": "wages",
+    "purpose": "wages",
+    "heard_by": "rules",
+    "at": "2026-12-18T23:57+05:30"
+   },
+   "call": {
+    "id": "oc-19a335f1c3",
+    "case_id": "case-10f4a977",
+    "state": "ENDED",
+    "leg": "browser",
+    "purpose": "wages",
+    "qkind": "wages",
+    "office": "Sharma Construction",
+    "number": "98••• ••210",
+    "source": null,
+    "checked": null,
+    "first_name": "Ramesh",
+    "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+    "transcript": [
+     {
+      "who": "roko",
+      "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+      "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+      "key": "O_INTRO_EMPLOYER"
+     },
+     {
+      "who": "roko",
+      "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+      "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "key": "O_ASK"
+     },
+     {
+      "who": "office",
+      "text": "Abhi paise nahi hai, nahi denge",
+      "gloss": null,
+      "answer": "refused",
+      "act": null,
+      "source": "scripted",
+      "heard_by": "rules"
+     },
+     {
+      "who": "roko",
+      "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+      "gloss": "Thank you very much, that's all. Goodbye.",
+      "key": "O_BYE"
+     }
+    ],
+    "verdict": {
+     "answer": "refused",
+     "amount_inr": null,
+     "reference": null,
+     "promised_date": null,
+     "reason": "done",
+     "office": "Sharma Construction",
+     "number": "98••• ••210",
+     "qkind": "wages",
+     "purpose": "wages",
+     "heard_by": "rules",
+     "at": "2026-12-18T23:57+05:30"
+    },
+    "ended": true,
+    "blocked": 0
+   },
+   "kind": "office_verdict"
+  },
+  {
+   "type": "case",
+   "case": {
+    "id": "case-10f4a977",
+    "call_id": "v2-wages",
+    "situation": "owe_me",
+    "language": "hi",
+    "status": "chasing",
+    "msisdn": "+91••••••0002",
+    "details": {
+     "story": "Maine do mahine kaam kiya, malik ne November ki 12,000 rupaye salary nahi di",
+     "amount_inr": 12000,
+     "month": "november",
+     "employer": "Sharma Construction",
+     "employer_phone": "987•••3210",
+     "first_name": "Ramesh",
+     "callback": {
+      "text": "Sharma Construction ने अब तक ₹12,000 नहीं दिए। आपकी मुफ़्त शिकायत तैयार है: samadhan.labour.gov.in पर या नज़दीकी CSC पर दर्ज कीजिए। मज़मून आपके केस पेज पर है।",
+      "lang": "hi",
+      "at": "2026-12-18T23:57+05:30"
+     }
+    },
+    "plan": {
+     "purpose": "wages",
+     "qkind": "wages",
+     "office_id": null,
+     "office_name": "Sharma Construction",
+     "number_display": "98••• ••210",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Ramesh",
+     "facts": {
+      "amount_inr": 12000,
+      "month": "november"
+     },
+     "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+     "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:57:57+05:30"
+    },
+    "calls": [
+     {
+      "id": "oc-e18d625d5e",
+      "case_id": "case-10f4a977",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "wages",
+      "qkind": "wages",
+      "office": "Sharma Construction",
+      "number": "98••• ••210",
+      "source": null,
+      "checked": null,
+      "first_name": "Ramesh",
+      "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+        "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+        "key": "O_INTRO_EMPLOYER"
+       },
+       {
+        "who": "roko",
+        "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+        "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Haan haan, agle hafte de denge",
+        "gloss": null,
+        "answer": "promised",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "promised",
+       "amount_inr": null,
+       "reference": null,
+       "promised_date": "2026-12-17",
+       "reason": "done",
+       "office": "Sharma Construction",
+       "number": "98••• ••210",
+       "qkind": "wages",
+       "purpose": "wages",
+       "heard_by": "rules",
+       "at": "2026-12-10T23:57+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     },
+     {
+      "id": "oc-19a335f1c3",
+      "case_id": "case-10f4a977",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "wages",
+      "qkind": "wages",
+      "office": "Sharma Construction",
+      "number": "98••• ••210",
+      "source": null,
+      "checked": null,
+      "first_name": "Ramesh",
+      "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+        "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+        "key": "O_INTRO_EMPLOYER"
+       },
+       {
+        "who": "roko",
+        "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+        "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Abhi paise nahi hai, nahi denge",
+        "gloss": null,
+        "answer": "refused",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "refused",
+       "amount_inr": null,
+       "reference": null,
+       "promised_date": null,
+       "reason": "done",
+       "office": "Sharma Construction",
+       "number": "98••• ••210",
+       "qkind": "wages",
+       "purpose": "wages",
+       "heard_by": "rules",
+       "at": "2026-12-18T23:57+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     }
+    ],
+    "verdict": {
+     "answer": "refused",
+     "amount_inr": null,
+     "reference": null,
+     "promised_date": null,
+     "reason": "done",
+     "office": "Sharma Construction",
+     "number": "98••• ••210",
+     "qkind": "wages",
+     "purpose": "wages",
+     "heard_by": "rules",
+     "at": "2026-12-18T23:57+05:30"
+    },
+    "ladder_step": 2,
+    "next_action_at": null,
+    "clock_offset_days": 8,
+    "claim_draft": "Claim for unpaid wages (Code on Wages, 2019)\nWorker: Ramesh\nEmployer: Sharma Construction, phone 9876543210\nAmount due: Rs 12,000 for November\nDue date: monthly wages are due within seven days of the next month (Code on Wages, 2019; PIB factsheet 23 Nov 2025).\nAttempts to resolve: 2026-12-10: Answer from Sharma Construction: promised; 2026-12-18: Answer from Sharma Construction: refused\nRequest: direct the employer to pay the wages due.\nFile free on samadhan.labour.gov.in, the UMANG app, or at a Common Service Centre. Filing needs an OTP on the worker's own phone.",
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: owe me"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Calling Sharma Construction (demo office page)"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Answer from Sharma Construction: promised"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Sharma Construction promised to pay by 2026-12-17; next check 2026-12-18"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Demo clock moved 8 days forward"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Follow-up: the promised date has passed; asking the employer again"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Calling Sharma Construction (demo office page)"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Answer from Sharma Construction: refused"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Person told: Sharma Construction ने अब तक ₹12,000 नहीं दिए। आपकी मुफ़्त शिकायत तैयार है: samadhan.labour.gov.in पर या नज़दीकी CSC पर "
+     }
+    ],
+    "created_at": "2026-12-10T23:57:56+05:30"
+   },
+   "t": 166.62,
+   "seq": 61
+  },
+  {
+   "type": "case",
+   "case": {
+    "id": "case-10f4a977",
+    "call_id": "v2-wages",
+    "situation": "owe_me",
+    "language": "hi",
+    "status": "chasing",
+    "msisdn": "+91••••••0002",
+    "details": {
+     "story": "Maine do mahine kaam kiya, malik ne November ki 12,000 rupaye salary nahi di",
+     "amount_inr": 12000,
+     "month": "november",
+     "employer": "Sharma Construction",
+     "employer_phone": "987•••3210",
+     "first_name": "Ramesh",
+     "callback": {
+      "text": "Sharma Construction ने अब तक ₹12,000 नहीं दिए। आपकी मुफ़्त शिकायत तैयार है: samadhan.labour.gov.in पर या नज़दीकी CSC पर दर्ज कीजिए। मज़मून आपके केस पेज पर है।",
+      "lang": "hi",
+      "at": "2026-12-18T23:57+05:30"
+     }
+    },
+    "plan": {
+     "purpose": "wages",
+     "qkind": "wages",
+     "office_id": null,
+     "office_name": "Sharma Construction",
+     "number_display": "98••• ••210",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Ramesh",
+     "facts": {
+      "amount_inr": 12000,
+      "month": "november"
+     },
+     "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+     "question_hi": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "question_local": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:57:57+05:30"
+    },
+    "calls": [
+     {
+      "id": "oc-e18d625d5e",
+      "case_id": "case-10f4a977",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "wages",
+      "qkind": "wages",
+      "office": "Sharma Construction",
+      "number": "98••• ••210",
+      "source": null,
+      "checked": null,
+      "first_name": "Ramesh",
+      "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+        "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+        "key": "O_INTRO_EMPLOYER"
+       },
+       {
+        "who": "roko",
+        "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+        "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Haan haan, agle hafte de denge",
+        "gloss": null,
+        "answer": "promised",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "promised",
+       "amount_inr": null,
+       "reference": null,
+       "promised_date": "2026-12-17",
+       "reason": "done",
+       "office": "Sharma Construction",
+       "number": "98••• ••210",
+       "qkind": "wages",
+       "purpose": "wages",
+       "heard_by": "rules",
+       "at": "2026-12-10T23:57+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     },
+     {
+      "id": "oc-19a335f1c3",
+      "case_id": "case-10f4a977",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "wages",
+      "qkind": "wages",
+      "office": "Sharma Construction",
+      "number": "98••• ••210",
+      "source": null,
+      "checked": null,
+      "first_name": "Ramesh",
+      "question_en": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Ramesh की तरफ़ से कॉल कर रहा हूँ, जिन्होंने आपके यहाँ काम किया है। मेरा बस एक सवाल है।",
+        "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Ramesh, who has worked for you. I have just one question.",
+        "key": "O_INTRO_EMPLOYER"
+       },
+       {
+        "who": "roko",
+        "text": "नवंबर की ₹12,000 की तनख़्वाह Ramesh को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
+        "gloss": "by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month.",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Abhi paise nahi hai, nahi denge",
+        "gloss": null,
+        "answer": "refused",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "refused",
+       "amount_inr": null,
+       "reference": null,
+       "promised_date": null,
+       "reason": "done",
+       "office": "Sharma Construction",
+       "number": "98••• ••210",
+       "qkind": "wages",
+       "purpose": "wages",
+       "heard_by": "rules",
+       "at": "2026-12-18T23:57+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     }
+    ],
+    "verdict": {
+     "answer": "refused",
+     "amount_inr": null,
+     "reference": null,
+     "promised_date": null,
+     "reason": "done",
+     "office": "Sharma Construction",
+     "number": "98••• ••210",
+     "qkind": "wages",
+     "purpose": "wages",
+     "heard_by": "rules",
+     "at": "2026-12-18T23:57+05:30"
+    },
+    "ladder_step": 2,
+    "next_action_at": null,
+    "clock_offset_days": 8,
+    "claim_draft": "Claim for unpaid wages (Code on Wages, 2019)\nWorker: Ramesh\nEmployer: Sharma Construction, phone 9876543210\nAmount due: Rs 12,000 for November\nDue date: monthly wages are due within seven days of the next month (Code on Wages, 2019; PIB factsheet 23 Nov 2025).\nAttempts to resolve: 2026-12-10: Answer from Sharma Construction: promised; 2026-12-18: Answer from Sharma Construction: refused\nRequest: direct the employer to pay the wages due.\nFile free on samadhan.labour.gov.in, the UMANG app, or at a Common Service Centre. Filing needs an OTP on the worker's own phone.",
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: owe me"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call Sharma Construction on 98••• ••210 and ask: by which date will Ramesh get the ₹12,000 wages for November? For reference, monthly wages are due by the 7th of the following month."
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Calling Sharma Construction (demo office page)"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Answer from Sharma Construction: promised"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Sharma Construction promised to pay by 2026-12-17; next check 2026-12-18"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Demo clock moved 8 days forward"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Follow-up: the promised date has passed; asking the employer again"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Calling Sharma Construction (demo office page)"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Answer from Sharma Construction: refused"
+     },
+     {
+      "at": "2026-12-18T23:57+05:30",
+      "text": "Person told: Sharma Construction ने अब तक ₹12,000 नहीं दिए। आपकी मुफ़्त शिकायत तैयार है: samadhan.labour.gov.in पर या नज़दीकी CSC पर "
+     }
+    ],
+    "created_at": "2026-12-10T23:57:56+05:30"
+   },
+   "t": 168.62,
+   "seq": 62
+  }
+ ]
+}

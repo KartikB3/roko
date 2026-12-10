@@ -1,0 +1,1096 @@
+{
+ "call_id": "v2-threat",
+ "kind": "scripted",
+ "label": "Scripted simulation: typed lines run through Roko's real help flow, office-call engine and guard. The office is played by a script, not a real office",
+ "title": "Being threatened: a fake 'digital arrest', family brought in",
+ "summary": "A fake CBI officer is on a video call. Roko says no agency arrests by video call, tells her to call 112 or 1930 herself, and calls her sister.",
+ "channel": "replay",
+ "language": "hi-IN",
+ "duration": 138.7,
+ "metrics": {},
+ "flow": "help",
+ "events": [
+  {
+   "type": "call_started",
+   "t": 0.0,
+   "seq": 0,
+   "channel": "replay",
+   "language": "hi",
+   "started_at": "2026-12-10T23:58:00+05:30",
+   "stt": "browser",
+   "tts": "browser",
+   "nlu": "rules",
+   "msisdn": "+91••••••0003"
+  },
+  {
+   "type": "state",
+   "t": 0.0,
+   "seq": 1,
+   "state": "GREET"
+  },
+  {
+   "type": "metric",
+   "t": 0.0,
+   "seq": 2,
+   "time_to_answer": 0.0
+  },
+  {
+   "type": "say",
+   "t": 0.0,
+   "seq": 3,
+   "who": "roko",
+   "key": "P_GREET",
+   "text": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है। कोई मैसेज या कॉल असली है या नहीं, किसी से अपने पैसे निकलवाने हैं, या धमकी मिली है, किसी भी भाषा में बताइए, क्या हुआ?",
+   "gloss": "Hello, I'm Roko, an AI assistant. This is an independent demo service. Tell me in any language what happened: a message or call you're not sure about, money someone owes you, or a threat.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है। कोई मैसेज या कॉल असली है या नहीं, किसी से अपने पैसे निकलवाने हैं, या धमकी मिली है, किसी भी भाषा में बताइए, क्या हुआ?",
+   "browser_voice": true,
+   "dur": 14.4
+  },
+  {
+   "type": "state",
+   "t": 14.7,
+   "seq": 4,
+   "state": "STORY"
+  },
+  {
+   "type": "case",
+   "t": 14.7,
+   "seq": 5,
+   "case": {
+    "id": "case-a888f929",
+    "call_id": "v2-threat",
+    "situation": "unknown",
+    "language": "hi",
+    "status": "intake",
+    "msisdn": "+91••••••0003",
+    "details": {},
+    "plan": null,
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Case opened"
+     }
+    ],
+    "created_at": "2026-12-10T23:58:00+05:30"
+   },
+   "token": "8f5ceaddf651a97927c6b6f6"
+  },
+  {
+   "type": "caption",
+   "t": 15.4,
+   "seq": 6,
+   "who": "caller",
+   "text": "Ek CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 22.62,
+   "seq": 7,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "situation",
+   "t": 22.62,
+   "seq": 8,
+   "situation": "threatened"
+  },
+  {
+   "type": "decision",
+   "t": 22.62,
+   "seq": 9,
+   "text": "Situation: threatened"
+  },
+  {
+   "type": "case",
+   "t": 22.62,
+   "seq": 10,
+   "case": {
+    "id": "case-a888f929",
+    "call_id": "v2-threat",
+    "situation": "threatened",
+    "language": "hi",
+    "status": "intake",
+    "msisdn": "+91••••••0003",
+    "details": {
+     "story": "Ek CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega"
+    },
+    "plan": null,
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Situation: threatened"
+     }
+    ],
+    "created_at": "2026-12-10T23:58:00+05:30"
+   },
+   "token": "8f5ceaddf651a97927c6b6f6"
+  },
+  {
+   "type": "say",
+   "t": 22.62,
+   "seq": 11,
+   "who": "roko",
+   "key": "P_KNOWN_SCAM",
+   "text": "पुलिस, CBI, ED, कस्टम या जज कभी वीडियो कॉल पर गिरफ़्तार नहीं करते। डिजिटल अरेस्ट जैसी कोई चीज़ नहीं होती। कॉल काटिए, और कोई पैसा मत भेजिए।",
+   "gloss": "Police, CBI, ED, customs and judges do not arrest anyone on a video call. There is no such thing as a digital arrest. Hang up, and do not send any money.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "पुलिस, CBI, ED, कस्टम या जज कभी वीडियो कॉल पर गिरफ़्तार नहीं करते। डिजिटल अरेस्ट जैसी कोई चीज़ नहीं होती। कॉल काटिए, और कोई पैसा मत भेजिए।",
+   "browser_voice": true,
+   "dur": 11.04
+  },
+  {
+   "type": "say",
+   "t": 33.96,
+   "seq": 12,
+   "who": "roko",
+   "key": "T_SAFETY",
+   "text": "क्या वह आदमी अभी भी आपसे फ़ोन या वीडियो कॉल पर है?",
+   "gloss": "Is that person still on the phone or a video call with you?",
+   "lang": "hi",
+   "slow": false,
+   "speech": "क्या वह आदमी अभी भी आपसे फ़ोन या वीडियो कॉल पर है?",
+   "browser_voice": true,
+   "dur": 4.0
+  },
+  {
+   "type": "state",
+   "t": 38.26,
+   "seq": 13,
+   "state": "T_SAFETY"
+  },
+  {
+   "type": "caption",
+   "t": 38.96,
+   "seq": 14,
+   "who": "caller",
+   "text": "Haan abhi bhi call pe hai",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 41.86,
+   "seq": 15,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "flag",
+   "t": 41.86,
+   "seq": 16,
+   "kind": "ongoing_contact"
+  },
+  {
+   "type": "say",
+   "t": 41.86,
+   "seq": 17,
+   "who": "roko",
+   "key": "T_HANG_UP",
+   "text": "अभी वह कॉल काट दीजिए। मैं आपके साथ हूँ।",
+   "gloss": "Hang up that call now. I'm here with you.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "अभी वह कॉल काट दीजिए। मैं आपके साथ हूँ।",
+   "browser_voice": true,
+   "dur": 3.12
+  },
+  {
+   "type": "say",
+   "t": 45.28,
+   "seq": 18,
+   "who": "roko",
+   "key": "T_ASK_FAMILY",
+   "text": "मैं परिवार में किसे बुलाऊँ जो अभी आपके साथ रहे? उनका रिश्ता और मोबाइल नंबर बताइए।",
+   "gloss": "Who in your family should I call to be with you right now? Tell me who they are and their mobile number.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "मैं परिवार में किसे बुलाऊँ जो अभी आपके साथ रहे? उनका रिश्ता और मोबाइल नंबर बताइए।",
+   "browser_voice": true,
+   "dur": 6.48
+  },
+  {
+   "type": "state",
+   "t": 52.06,
+   "seq": 19,
+   "state": "T_FAMILY"
+  },
+  {
+   "type": "caption",
+   "t": 52.76,
+   "seq": 20,
+   "who": "caller",
+   "text": "Meri behen ko bulao, 98123 12345",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 56.22,
+   "seq": 21,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "say",
+   "t": 56.22,
+   "seq": 22,
+   "who": "roko",
+   "key": "P_ASK_NAME",
+   "text": "मैं उन्हें आपका कौन-सा नाम बताऊँ? सिर्फ़ पहला नाम काफ़ी है।",
+   "gloss": "What first name should I give them?",
+   "lang": "hi",
+   "slow": false,
+   "speech": "मैं उन्हें आपका कौन-सा नाम बताऊँ? सिर्फ़ पहला नाम काफ़ी है।",
+   "browser_voice": true,
+   "dur": 4.72
+  },
+  {
+   "type": "state",
+   "t": 61.24,
+   "seq": 23,
+   "state": "T_NAME"
+  },
+  {
+   "type": "caption",
+   "t": 61.94,
+   "seq": 24,
+   "who": "caller",
+   "text": "Sunita",
+   "source": "scripted",
+   "language": "en",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 63.74,
+   "seq": 25,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "plan",
+   "t": 63.74,
+   "seq": 26,
+   "plan": {
+    "purpose": "family",
+    "qkind": "family",
+    "office_id": null,
+    "office_name": "sister",
+    "number_display": "98••• ••345",
+    "dial": null,
+    "source": null,
+    "checked": null,
+    "first_name": "Sunita",
+    "facts": {},
+    "question_en": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+    "question_hi": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+    "question_local": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+    "person_lang": "hi",
+    "approved_at": null
+   }
+  },
+  {
+   "type": "case",
+   "t": 63.74,
+   "seq": 27,
+   "case": {
+    "id": "case-a888f929",
+    "call_id": "v2-threat",
+    "situation": "threatened",
+    "language": "hi",
+    "status": "awaiting_approval",
+    "msisdn": "+91••••••0003",
+    "details": {
+     "story": "Ek CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega",
+     "fake_police": true,
+     "relation": "sister",
+     "family_phone": "981•••2345",
+     "first_name": "Sunita"
+    },
+    "plan": {
+     "purpose": "family",
+     "qkind": "family",
+     "office_id": null,
+     "office_name": "sister",
+     "number_display": "98••• ••345",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Sunita",
+     "facts": {},
+     "question_en": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+     "question_hi": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+     "question_local": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+     "person_lang": "hi",
+     "approved_at": null
+    },
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Situation: threatened"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Plan: call sister on 98••• ••345 and ask: Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?"
+     }
+    ],
+    "created_at": "2026-12-10T23:58:00+05:30"
+   },
+   "token": "8f5ceaddf651a97927c6b6f6"
+  },
+  {
+   "type": "say",
+   "t": 63.74,
+   "seq": 28,
+   "who": "roko",
+   "key": "T_PLAN",
+   "text": "मैं आपकी बहन को 98123 12345 पर कॉल करके बताऊँगा कि आपको धमकी भरा कॉल आया है और आपको उनकी ज़रूरत है। और कुछ नहीं बताऊँगा। कॉल करूँ?",
+   "gloss": "I'll call your sister on 98123 12345 and tell them you got a threatening call and need them now. Nothing else. Shall I call?",
+   "lang": "hi",
+   "slow": false,
+   "speech": "मैं आपकी बहन को 98123 12345 पर कॉल करके बताऊँगा कि आपको धमकी भरा कॉल आया है और आपको उनकी ज़रूरत है। और कुछ नहीं बताऊँगा। कॉल करूँ?",
+   "browser_voice": true,
+   "dur": 10.4
+  },
+  {
+   "type": "state",
+   "t": 74.44,
+   "seq": 29,
+   "state": "CONSENT"
+  },
+  {
+   "type": "caption",
+   "t": 75.14,
+   "seq": 30,
+   "who": "caller",
+   "text": "Haan",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 76.94,
+   "seq": 31,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "consent",
+   "t": 76.94,
+   "seq": 32,
+   "at": "2026-12-10T23:58:01+05:30"
+  },
+  {
+   "type": "office",
+   "t": 76.94,
+   "seq": 33,
+   "kind": "office_ring",
+   "office_call_id": "oc-464efcd5c5",
+   "case_id": "case-a888f929",
+   "call": {
+    "id": "oc-464efcd5c5",
+    "case_id": "case-a888f929",
+    "state": "RINGING",
+    "leg": "browser",
+    "purpose": "family",
+    "qkind": "family",
+    "office": "sister",
+    "number": "98••• ••345",
+    "source": null,
+    "checked": null,
+    "first_name": "Sunita",
+    "question_en": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+    "transcript": [
+     {
+      "who": "roko",
+      "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक। Sunita ने मुझसे आपको कॉल करने को कहा है।",
+      "gloss": "Hello. I'm Roko, an AI assistant. Sunita asked me to call you.",
+      "key": "O_INTRO_FAMILY"
+     },
+     {
+      "who": "roko",
+      "text": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+      "gloss": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+      "key": "O_ASK"
+     },
+     {
+      "who": "office",
+      "text": "Haan, main abhi usko call karti hoon",
+      "gloss": null,
+      "answer": "yes",
+      "act": null,
+      "source": "scripted",
+      "heard_by": "rules"
+     },
+     {
+      "who": "roko",
+      "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+      "gloss": "Thank you very much, that's all. Goodbye.",
+      "key": "O_BYE"
+     }
+    ],
+    "verdict": null,
+    "ended": false,
+    "blocked": 0
+   },
+   "join": "/office?id=oc-464efcd5c5&token=bb2e8adc0bb356321a7f7c7a"
+  },
+  {
+   "type": "case",
+   "t": 80.44,
+   "seq": 34,
+   "case": {
+    "id": "case-a888f929",
+    "call_id": "v2-threat",
+    "situation": "threatened",
+    "language": "hi",
+    "status": "calling",
+    "msisdn": "+91••••••0003",
+    "details": {
+     "story": "Ek CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega",
+     "fake_police": true,
+     "relation": "sister",
+     "family_phone": "981•••2345",
+     "first_name": "Sunita"
+    },
+    "plan": {
+     "purpose": "family",
+     "qkind": "family",
+     "office_id": null,
+     "office_name": "sister",
+     "number_display": "98••• ••345",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Sunita",
+     "facts": {},
+     "question_en": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+     "question_hi": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+     "question_local": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:58:01+05:30"
+    },
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Situation: threatened"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Plan: call sister on 98••• ••345 and ask: Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Calling sister (demo office page)"
+     }
+    ],
+    "created_at": "2026-12-10T23:58:00+05:30"
+   },
+   "token": "8f5ceaddf651a97927c6b6f6"
+  },
+  {
+   "type": "say",
+   "t": 80.44,
+   "seq": 35,
+   "who": "roko",
+   "key": "P_CALLING",
+   "text": "ठीक है, मैं अभी बहन को कॉल कर रहा हूँ। लाइन पर रहिए, या फ़ोन रख दीजिए, जवाब मिलते ही मैं आपको वापस कॉल करूँगा।",
+   "gloss": "Okay, I'm calling sister now. Stay on the line, or hang up and I'll call you back with the answer.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "ठीक है, मैं अभी बहन को कॉल कर रहा हूँ। लाइन पर रहिए, या फ़ोन रख दीजिए, जवाब मिलते ही मैं आपको वापस कॉल करूँगा।",
+   "browser_voice": true,
+   "dur": 8.8
+  },
+  {
+   "type": "state",
+   "t": 89.54,
+   "seq": 36,
+   "state": "CALLING"
+  },
+  {
+   "type": "office",
+   "t": 89.54,
+   "seq": 37,
+   "kind": "office_state",
+   "office_call_id": "oc-464efcd5c5",
+   "case_id": "case-a888f929",
+   "state": "INTRO"
+  },
+  {
+   "type": "office",
+   "t": 89.54,
+   "seq": 38,
+   "kind": "office_say",
+   "office_call_id": "oc-464efcd5c5",
+   "case_id": "case-a888f929",
+   "who": "roko",
+   "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक। Sunita ने मुझसे आपको कॉल करने को कहा है।",
+   "gloss": "Hello. I'm Roko, an AI assistant. Sunita asked me to call you.",
+   "key": "O_INTRO_FAMILY",
+   "lang": "hi",
+   "browser_voice": true,
+   "dur": 6.0
+  },
+  {
+   "type": "office",
+   "t": 95.84,
+   "seq": 39,
+   "kind": "office_state",
+   "office_call_id": "oc-464efcd5c5",
+   "case_id": "case-a888f929",
+   "state": "ASK"
+  },
+  {
+   "type": "office",
+   "t": 95.84,
+   "seq": 40,
+   "kind": "office_say",
+   "office_call_id": "oc-464efcd5c5",
+   "case_id": "case-a888f929",
+   "who": "roko",
+   "text": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+   "gloss": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+   "key": "O_ASK",
+   "lang": "hi",
+   "browser_voice": true,
+   "dur": 14.64
+  },
+  {
+   "type": "office",
+   "t": 110.78,
+   "seq": 41,
+   "kind": "office_state",
+   "office_call_id": "oc-464efcd5c5",
+   "case_id": "case-a888f929",
+   "state": "LISTEN"
+  },
+  {
+   "type": "office",
+   "t": 111.48,
+   "seq": 42,
+   "kind": "office_heard",
+   "office_call_id": "oc-464efcd5c5",
+   "case_id": "case-a888f929",
+   "text": "Haan, main abhi usko call karti hoon",
+   "gloss": null,
+   "answer": "yes",
+   "act": null,
+   "source": "scripted",
+   "heard_by": "rules",
+   "who": "office"
+  },
+  {
+   "type": "office",
+   "t": 115.26,
+   "seq": 43,
+   "kind": "office_say",
+   "office_call_id": "oc-464efcd5c5",
+   "case_id": "case-a888f929",
+   "who": "roko",
+   "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+   "gloss": "Thank you very much, that's all. Goodbye.",
+   "key": "O_BYE",
+   "lang": "hi",
+   "browser_voice": true,
+   "dur": 2.88
+  },
+  {
+   "type": "office",
+   "t": 118.44,
+   "seq": 44,
+   "kind": "office_verdict",
+   "office_call_id": "oc-464efcd5c5",
+   "case_id": "case-a888f929",
+   "verdict": {
+    "answer": "yes",
+    "amount_inr": null,
+    "reference": null,
+    "promised_date": null,
+    "reason": "done",
+    "office": "sister",
+    "number": "98••• ••345",
+    "qkind": "family",
+    "purpose": "family",
+    "heard_by": "rules",
+    "at": "2026-12-10T23:58+05:30"
+   },
+   "call": {
+    "id": "oc-464efcd5c5",
+    "case_id": "case-a888f929",
+    "state": "ENDED",
+    "leg": "browser",
+    "purpose": "family",
+    "qkind": "family",
+    "office": "sister",
+    "number": "98••• ••345",
+    "source": null,
+    "checked": null,
+    "first_name": "Sunita",
+    "question_en": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+    "transcript": [
+     {
+      "who": "roko",
+      "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक। Sunita ने मुझसे आपको कॉल करने को कहा है।",
+      "gloss": "Hello. I'm Roko, an AI assistant. Sunita asked me to call you.",
+      "key": "O_INTRO_FAMILY"
+     },
+     {
+      "who": "roko",
+      "text": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+      "gloss": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+      "key": "O_ASK"
+     },
+     {
+      "who": "office",
+      "text": "Haan, main abhi usko call karti hoon",
+      "gloss": null,
+      "answer": "yes",
+      "act": null,
+      "source": "scripted",
+      "heard_by": "rules"
+     },
+     {
+      "who": "roko",
+      "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+      "gloss": "Thank you very much, that's all. Goodbye.",
+      "key": "O_BYE"
+     }
+    ],
+    "verdict": {
+     "answer": "yes",
+     "amount_inr": null,
+     "reference": null,
+     "promised_date": null,
+     "reason": "done",
+     "office": "sister",
+     "number": "98••• ••345",
+     "qkind": "family",
+     "purpose": "family",
+     "heard_by": "rules",
+     "at": "2026-12-10T23:58+05:30"
+    },
+    "ended": true,
+    "blocked": 0
+   }
+  },
+  {
+   "type": "case",
+   "t": 118.44,
+   "seq": 45,
+   "case": {
+    "id": "case-a888f929",
+    "call_id": "v2-threat",
+    "situation": "threatened",
+    "language": "hi",
+    "status": "closed",
+    "msisdn": "+91••••••0003",
+    "details": {
+     "story": "Ek CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega",
+     "fake_police": true,
+     "relation": "sister",
+     "family_phone": "981•••2345",
+     "first_name": "Sunita"
+    },
+    "plan": {
+     "purpose": "family",
+     "qkind": "family",
+     "office_id": null,
+     "office_name": "sister",
+     "number_display": "98••• ••345",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Sunita",
+     "facts": {},
+     "question_en": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+     "question_hi": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+     "question_local": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:58:01+05:30"
+    },
+    "calls": [
+     {
+      "id": "oc-464efcd5c5",
+      "case_id": "case-a888f929",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "family",
+      "qkind": "family",
+      "office": "sister",
+      "number": "98••• ••345",
+      "source": null,
+      "checked": null,
+      "first_name": "Sunita",
+      "question_en": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक। Sunita ने मुझसे आपको कॉल करने को कहा है।",
+        "gloss": "Hello. I'm Roko, an AI assistant. Sunita asked me to call you.",
+        "key": "O_INTRO_FAMILY"
+       },
+       {
+        "who": "roko",
+        "text": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+        "gloss": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Haan, main abhi usko call karti hoon",
+        "gloss": null,
+        "answer": "yes",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "yes",
+       "amount_inr": null,
+       "reference": null,
+       "promised_date": null,
+       "reason": "done",
+       "office": "sister",
+       "number": "98••• ••345",
+       "qkind": "family",
+       "purpose": "family",
+       "heard_by": "rules",
+       "at": "2026-12-10T23:58+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     }
+    ],
+    "verdict": {
+     "answer": "yes",
+     "amount_inr": null,
+     "reference": null,
+     "promised_date": null,
+     "reason": "done",
+     "office": "sister",
+     "number": "98••• ••345",
+     "qkind": "family",
+     "purpose": "family",
+     "heard_by": "rules",
+     "at": "2026-12-10T23:58+05:30"
+    },
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Situation: threatened"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Plan: call sister on 98••• ••345 and ask: Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Calling sister (demo office page)"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Answer from sister: yes"
+     }
+    ],
+    "created_at": "2026-12-10T23:58:00+05:30"
+   },
+   "token": "8f5ceaddf651a97927c6b6f6"
+  },
+  {
+   "type": "say",
+   "t": 118.44,
+   "seq": 46,
+   "who": "roko",
+   "key": "T_COMING",
+   "text": "आपकी बहन ने कहा कि वे अभी आपको कॉल कर रही हैं। उस दूसरे नंबर का फ़ोन मत उठाइए। ख़तरा लगे तो ख़ुद 112 पर कॉल कीजिए, और शिकायत के लिए 1930 पर।",
+   "gloss": "Your sister said they're calling you right now. Don't pick up that other number. If you feel in danger, call 112 yourself; to report it, call 1930.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "आपकी बहन ने कहा कि वे अभी आपको कॉल कर रही हैं। उस दूसरे नंबर का फ़ोन मत उठाइए। ख़तरा लगे तो ख़ुद 112 पर कॉल कीजिए, और शिकायत के लिए 1930 पर।",
+   "browser_voice": true,
+   "dur": 11.2
+  },
+  {
+   "type": "say",
+   "t": 129.94,
+   "seq": 47,
+   "who": "roko",
+   "key": "P_ANYTHING_ELSE",
+   "text": "और कुछ? नहीं तो ध्यान रखिए।",
+   "gloss": "Anything else? If not, take care.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "और कुछ? नहीं तो ध्यान रखिए।",
+   "browser_voice": true,
+   "dur": 2.16
+  },
+  {
+   "type": "state",
+   "t": 132.4,
+   "seq": 48,
+   "state": "AFTER"
+  },
+  {
+   "type": "caption",
+   "t": 133.1,
+   "seq": 49,
+   "who": "caller",
+   "text": "Nahi, bas",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 134.9,
+   "seq": 50,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "say",
+   "t": 134.9,
+   "seq": 51,
+   "who": "roko",
+   "key": "P_GOODBYE",
+   "text": "ध्यान रखिए। नमस्ते।",
+   "gloss": "Take care. Goodbye.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "ध्यान रखिए। नमस्ते।",
+   "browser_voice": true,
+   "dur": 1.52
+  },
+  {
+   "type": "case",
+   "t": 136.72,
+   "seq": 52,
+   "case": {
+    "id": "case-a888f929",
+    "call_id": "v2-threat",
+    "situation": "threatened",
+    "language": "hi",
+    "status": "closed",
+    "msisdn": "+91••••••0003",
+    "details": {
+     "story": "Ek CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega",
+     "fake_police": true,
+     "relation": "sister",
+     "family_phone": "981•••2345",
+     "first_name": "Sunita"
+    },
+    "plan": {
+     "purpose": "family",
+     "qkind": "family",
+     "office_id": null,
+     "office_name": "sister",
+     "number_display": "98••• ••345",
+     "dial": null,
+     "source": null,
+     "checked": null,
+     "first_name": "Sunita",
+     "facts": {},
+     "question_en": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+     "question_hi": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+     "question_local": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:58:01+05:30"
+    },
+    "calls": [
+     {
+      "id": "oc-464efcd5c5",
+      "case_id": "case-a888f929",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "family",
+      "qkind": "family",
+      "office": "sister",
+      "number": "98••• ••345",
+      "source": null,
+      "checked": null,
+      "first_name": "Sunita",
+      "question_en": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक। Sunita ने मुझसे आपको कॉल करने को कहा है।",
+        "gloss": "Hello. I'm Roko, an AI assistant. Sunita asked me to call you.",
+        "key": "O_INTRO_FAMILY"
+       },
+       {
+        "who": "roko",
+        "text": "Sunita को अभी किसी ने पुलिस बनकर धमकी भरा कॉल किया है, और वे चाहते हैं कि आप उनके साथ रहें। वे सुरक्षित हैं पर डरे हुए हैं। क्या आप अभी उन्हें कॉल कर सकते हैं या उनके पास जा सकते हैं?",
+        "gloss": "Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Haan, main abhi usko call karti hoon",
+        "gloss": null,
+        "answer": "yes",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "yes",
+       "amount_inr": null,
+       "reference": null,
+       "promised_date": null,
+       "reason": "done",
+       "office": "sister",
+       "number": "98••• ••345",
+       "qkind": "family",
+       "purpose": "family",
+       "heard_by": "rules",
+       "at": "2026-12-10T23:58+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     }
+    ],
+    "verdict": {
+     "answer": "yes",
+     "amount_inr": null,
+     "reference": null,
+     "promised_date": null,
+     "reason": "done",
+     "office": "sister",
+     "number": "98••• ••345",
+     "qkind": "family",
+     "purpose": "family",
+     "heard_by": "rules",
+     "at": "2026-12-10T23:58+05:30"
+    },
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Situation: threatened"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Plan: call sister on 98••• ••345 and ask: Sunita just got a threatening call from someone pretending to be police and wants you with them. They're safe but scared. Can you call them or go to them right now?"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Calling sister (demo office page)"
+     },
+     {
+      "at": "2026-12-10T23:58+05:30",
+      "text": "Answer from sister: yes"
+     }
+    ],
+    "created_at": "2026-12-10T23:58:00+05:30"
+   },
+   "token": "8f5ceaddf651a97927c6b6f6"
+  },
+  {
+   "type": "call_ended",
+   "t": 136.72,
+   "seq": 53,
+   "reason": "done",
+   "cost_usd": 0.0
+  }
+ ]
+}

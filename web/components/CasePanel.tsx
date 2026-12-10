@@ -61,6 +61,10 @@ export default function CasePanel({ s, caseData, liveCalls, onApprove, onDecline
   }
 
   const awaiting = c?.status === "awaiting_approval" && !s.ended;
+  const flagged = s.flags.find((f) => f.kind === "scam_number");
+  const scam: string | null = flagged?.number
+    ? spaced(flagged.number)
+    : c?.details?.message_number && c.details.message_number_official === false ? spaced(c.details.message_number) : null;
 
   return (
     <div className="console">
@@ -80,8 +84,12 @@ export default function CasePanel({ s, caseData, liveCalls, onApprove, onDecline
         <section className={`card plan ${awaiting ? "attn" : ""}`}>
           <h3>The plan {plan.approved_at ? <span className="ok-tag">approved</span> : <span className="muted">needs your yes</span>}</h3>
           <div className="plan-grid">
+            {scam ? (<>
+              <div className="k">Not this</div>
+              <div className="scam-number"><s>{scam}</s> <span className="bad-tag">from the message · not {plan.office_name}&apos;s number · never dialled</span></div>
+            </>) : null}
             <div className="k">Calls</div>
-            <div><b>{plan.office_name}</b> on <b>{plan.number_display}</b></div>
+            <div><b>{plan.office_name}</b> on <b>{plan.number_display}</b>{scam ? <span className="ok-tag">official</span> : null}</div>
             {plan.source ? (<>
               <div className="k">Number from</div>
               <div><a href={plan.source} target="_blank" rel="noreferrer">{host(plan.source)}</a>{plan.checked ? <span className="muted">, checked {plan.checked}</span> : null}</div>
@@ -246,4 +254,9 @@ function verdictText(v: any, purpose?: string): string {
   if (a === "need_person") return "The office will only talk to the account holder. Call the official number yourself.";
   if (a === "no_answer") return "The office didn't pick up. Don't act on the message meanwhile.";
   return "No clear answer. Don't act on the message; use only the official number.";
+}
+
+function spaced(n: string): string {
+  const d = n.replace(/\D/g, "").slice(-10);
+  return d.length === 10 ? `${d.slice(0, 5)} ${d.slice(5)}` : n;
 }

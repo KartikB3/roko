@@ -1,0 +1,1276 @@
+{
+ "call_id": "v2-is-this-real",
+ "kind": "scripted",
+ "label": "Scripted simulation: typed lines run through Roko's real help flow, office-call engine and guard. The office is played by a script, not a real office",
+ "title": "Is this real: a fake electricity SMS, checked with the real office",
+ "summary": "A grandmother gets an MSEDCL disconnection SMS. Roko flags the number in the message, calls the office's official number as an AI, hears 'no dues', and tells her it's a fraud.",
+ "channel": "replay",
+ "language": "hi-IN",
+ "duration": 169.2,
+ "metrics": {},
+ "flow": "help",
+ "events": [
+  {
+   "type": "call_started",
+   "t": 0.0,
+   "seq": 0,
+   "channel": "replay",
+   "language": "hi",
+   "started_at": "2026-12-10T23:57:53+05:30",
+   "stt": "browser",
+   "tts": "browser",
+   "nlu": "rules",
+   "msisdn": "+91••••••0001"
+  },
+  {
+   "type": "state",
+   "t": 0.0,
+   "seq": 1,
+   "state": "GREET"
+  },
+  {
+   "type": "metric",
+   "t": 0.0,
+   "seq": 2,
+   "time_to_answer": 0.0
+  },
+  {
+   "type": "say",
+   "t": 0.0,
+   "seq": 3,
+   "who": "roko",
+   "key": "P_GREET",
+   "text": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है। कोई मैसेज या कॉल असली है या नहीं, किसी से अपने पैसे निकलवाने हैं, या धमकी मिली है, किसी भी भाषा में बताइए, क्या हुआ?",
+   "gloss": "Hello, I'm Roko, an AI assistant. This is an independent demo service. Tell me in any language what happened: a message or call you're not sure about, money someone owes you, or a threat.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है। कोई मैसेज या कॉल असली है या नहीं, किसी से अपने पैसे निकलवाने हैं, या धमकी मिली है, किसी भी भाषा में बताइए, क्या हुआ?",
+   "browser_voice": true,
+   "dur": 14.4
+  },
+  {
+   "type": "state",
+   "t": 14.7,
+   "seq": 4,
+   "state": "STORY"
+  },
+  {
+   "type": "case",
+   "t": 14.7,
+   "seq": 5,
+   "case": {
+    "id": "case-affdb8bb",
+    "call_id": "v2-is-this-real",
+    "situation": "unknown",
+    "language": "hi",
+    "status": "intake",
+    "msisdn": "+91••••••0001",
+    "details": {},
+    "plan": null,
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:53+05:30"
+   },
+   "token": "780fe5a16bd55a1566d6d961"
+  },
+  {
+   "type": "caption",
+   "t": 15.4,
+   "seq": 6,
+   "who": "caller",
+   "text": "Bijli wale ka message aaya hai, MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega, officer ko 98765 12345 pe call karo",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 26.54,
+   "seq": 7,
+   "stt_ms": null,
+   "nlu_ms": 3,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "situation",
+   "t": 26.54,
+   "seq": 8,
+   "situation": "is_this_real"
+  },
+  {
+   "type": "decision",
+   "t": 26.54,
+   "seq": 9,
+   "text": "Situation: is this real"
+  },
+  {
+   "type": "case",
+   "t": 26.54,
+   "seq": 10,
+   "case": {
+    "id": "case-affdb8bb",
+    "call_id": "v2-is-this-real",
+    "situation": "is_this_real",
+    "language": "hi",
+    "status": "intake",
+    "msisdn": "+91••••••0001",
+    "details": {
+     "story": "Bijli wale ka message aaya hai, MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega, officer ko 98765 12345 pe call karo",
+     "message_number": "9876512345"
+    },
+    "plan": null,
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: is this real"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:53+05:30"
+   },
+   "token": "780fe5a16bd55a1566d6d961"
+  },
+  {
+   "type": "decision",
+   "t": 26.54,
+   "seq": 11,
+   "text": "Directory: MSEDCL (Mahavitaran) (checked, checked 2026-12-10, source mahadiscom.in)"
+  },
+  {
+   "type": "flag",
+   "t": 26.54,
+   "seq": 12,
+   "kind": "scam_number",
+   "number": "9876512345",
+   "office": "MSEDCL (Mahavitaran)"
+  },
+  {
+   "type": "decision",
+   "t": 26.54,
+   "seq": 13,
+   "text": "Number in the message is not MSEDCL (Mahavitaran)'s: do not call it"
+  },
+  {
+   "type": "say",
+   "t": 26.54,
+   "seq": 14,
+   "who": "roko",
+   "key": "P_FLAG_NUMBER",
+   "text": "मैसेज में दिया नंबर, 98765 12345, MSEDCL (Mahavitaran) का आधिकारिक नंबर नहीं है। उस पर कॉल मत कीजिए।",
+   "gloss": "The number in your message, 98765 12345, is not MSEDCL (Mahavitaran)'s official number. Don't call it.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "मैसेज में दिया नंबर, 98765 12345, MSEDCL (Mahavitaran) का आधिकारिक नंबर नहीं है। उस पर कॉल मत कीजिए।",
+   "browser_voice": true,
+   "dur": 8.0
+  },
+  {
+   "type": "case",
+   "t": 34.84,
+   "seq": 15,
+   "case": {
+    "id": "case-affdb8bb",
+    "call_id": "v2-is-this-real",
+    "situation": "is_this_real",
+    "language": "hi",
+    "status": "intake",
+    "msisdn": "+91••••••0001",
+    "details": {
+     "story": "Bijli wale ka message aaya hai, MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega, officer ko 98765 12345 pe call karo",
+     "message_number": "9876512345",
+     "office_id": "msedcl",
+     "message_number_official": false
+    },
+    "plan": null,
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: is this real"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Number in the message (98••••••45) is not in MSEDCL (Mahavitaran)'s official list"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:53+05:30"
+   },
+   "token": "780fe5a16bd55a1566d6d961"
+  },
+  {
+   "type": "say",
+   "t": 34.84,
+   "seq": 16,
+   "who": "roko",
+   "key": "P_ASK_FACT",
+   "text": "MSEDCL (Mahavitaran) से पक्का करने के लिए आपका कंज़्यूमर नंबर चाहिए। यह आपके बिल पर लिखा होता है। पढ़कर बताइए, या 'पता नहीं' कहिए।",
+   "gloss": "To check with MSEDCL (Mahavitaran), I need your consumer number. It's on your bill. Read it out, or say you don't know.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "MSEDCL (Mahavitaran) से पक्का करने के लिए आपका कंज़्यूमर नंबर चाहिए। यह आपके बिल पर लिखा होता है। पढ़कर बताइए, या 'पता नहीं' कहिए।",
+   "browser_voice": true,
+   "dur": 10.4
+  },
+  {
+   "type": "state",
+   "t": 45.54,
+   "seq": 17,
+   "state": "R_FACT"
+  },
+  {
+   "type": "caption",
+   "t": 46.24,
+   "seq": 18,
+   "who": "caller",
+   "text": "Consumer number 1700 1234 5678 hai",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 49.86,
+   "seq": 19,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "say",
+   "t": 49.86,
+   "seq": 20,
+   "who": "roko",
+   "key": "P_ASK_NAME",
+   "text": "मैं उन्हें आपका कौन-सा नाम बताऊँ? सिर्फ़ पहला नाम काफ़ी है।",
+   "gloss": "What first name should I give them?",
+   "lang": "hi",
+   "slow": false,
+   "speech": "मैं उन्हें आपका कौन-सा नाम बताऊँ? सिर्फ़ पहला नाम काफ़ी है।",
+   "browser_voice": true,
+   "dur": 4.72
+  },
+  {
+   "type": "state",
+   "t": 54.88,
+   "seq": 21,
+   "state": "R_NAME"
+  },
+  {
+   "type": "caption",
+   "t": 55.58,
+   "seq": 22,
+   "who": "caller",
+   "text": "Kamala",
+   "source": "scripted",
+   "language": "en",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 57.38,
+   "seq": 23,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "plan",
+   "t": 57.38,
+   "seq": 24,
+   "plan": {
+    "purpose": "verify",
+    "qkind": "pending_dues",
+    "office_id": "msedcl",
+    "office_name": "MSEDCL (Mahavitaran)",
+    "number_display": "1912",
+    "dial": null,
+    "source": "https://www.mahadiscom.in/en/contact-us/",
+    "checked": "2026-12-10",
+    "first_name": "Kamala",
+    "facts": {
+     "consumer_number": "170012345678"
+    },
+    "question_en": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+    "question_hi": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+    "question_local": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+    "person_lang": "hi",
+    "approved_at": null
+   }
+  },
+  {
+   "type": "case",
+   "t": 57.38,
+   "seq": 25,
+   "case": {
+    "id": "case-affdb8bb",
+    "call_id": "v2-is-this-real",
+    "situation": "is_this_real",
+    "language": "hi",
+    "status": "awaiting_approval",
+    "msisdn": "+91••••••0001",
+    "details": {
+     "story": "Bijli wale ka message aaya hai, MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega, officer ko 98765 12345 pe call karo",
+     "message_number": "9876512345",
+     "office_id": "msedcl",
+     "message_number_official": false,
+     "fact": {
+      "key": "consumer_number",
+      "value": "170012345678"
+     },
+     "first_name": "Kamala"
+    },
+    "plan": {
+     "purpose": "verify",
+     "qkind": "pending_dues",
+     "office_id": "msedcl",
+     "office_name": "MSEDCL (Mahavitaran)",
+     "number_display": "1912",
+     "dial": null,
+     "source": "https://www.mahadiscom.in/en/contact-us/",
+     "checked": "2026-12-10",
+     "first_name": "Kamala",
+     "facts": {
+      "consumer_number": "170012345678"
+     },
+     "question_en": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+     "question_hi": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+     "question_local": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+     "person_lang": "hi",
+     "approved_at": null
+    },
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: is this real"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Number in the message (98••••••45) is not in MSEDCL (Mahavitaran)'s official list"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call MSEDCL (Mahavitaran) on 1912 and ask: is there any unpaid bill or disconnection notice on consumer number 170012345678?"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:53+05:30"
+   },
+   "token": "780fe5a16bd55a1566d6d961"
+  },
+  {
+   "type": "say",
+   "t": 57.38,
+   "seq": 26,
+   "who": "roko",
+   "key": "P_PLAN",
+   "text": "मैं MSEDCL (Mahavitaran) के आधिकारिक नंबर 1912 पर कॉल करूँगा, जो mahadiscom.in पर लिखा है। बताऊँगा कि मैं Kamala की तरफ़ से AI सहायक हूँ, और बस इतना पूछूँगा: कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या? इसके अलावा कुछ नहीं बताऊँगा, न कोई पैसा देने की बात करूँगा। कॉल करूँ?",
+   "gloss": "I'll call MSEDCL (Mahavitaran) on their official number 1912, from mahadiscom.in. I'll say I'm an AI assistant calling for Kamala, and ask only this: Is there any unpaid bill or disconnection notice on consumer number 170012345678? I won't share anything else or agree to any payment. Shall I call?",
+   "lang": "hi",
+   "slow": false,
+   "speech": "मैं MSEDCL (Mahavitaran) के आधिकारिक नंबर 1912 पर कॉल करूँगा, जो mahadiscom.in पर लिखा है। बताऊँगा कि मैं Kamala की तरफ़ से AI सहायक हूँ, और बस इतना पूछूँगा: कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या? इसके अलावा कुछ नहीं बताऊँगा, न कोई पैसा देने की बात करूँगा। कॉल करूँ?",
+   "browser_voice": true,
+   "dur": 24.56
+  },
+  {
+   "type": "say",
+   "t": 82.24,
+   "seq": 27,
+   "who": "roko",
+   "key": "P_PLAN_DEMO",
+   "text": "यह डेमो है, इसलिए असली दफ़्तर की जगह कॉल डेमो ऑफ़िस पेज पर जाएगी।",
+   "gloss": "This is a demo, so the call goes to the demo office page instead of the real office.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "यह डेमो है, इसलिए असली दफ़्तर की जगह कॉल डेमो ऑफ़िस पेज पर जाएगी।",
+   "browser_voice": true,
+   "dur": 5.2
+  },
+  {
+   "type": "state",
+   "t": 87.74,
+   "seq": 28,
+   "state": "CONSENT"
+  },
+  {
+   "type": "caption",
+   "t": 88.44,
+   "seq": 29,
+   "who": "caller",
+   "text": "Haan, call kar do",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 90.7,
+   "seq": 30,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "consent",
+   "t": 90.7,
+   "seq": 31,
+   "at": "2026-12-10T23:57:54+05:30"
+  },
+  {
+   "type": "office",
+   "t": 90.7,
+   "seq": 32,
+   "kind": "office_ring",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "call": {
+    "id": "oc-554d99dce5",
+    "case_id": "case-affdb8bb",
+    "state": "RINGING",
+    "leg": "browser",
+    "purpose": "verify",
+    "qkind": "pending_dues",
+    "office": "MSEDCL (Mahavitaran)",
+    "number": "1912",
+    "source": "https://www.mahadiscom.in/en/contact-us/",
+    "checked": "2026-12-10",
+    "first_name": "Kamala",
+    "question_en": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+    "transcript": [
+     {
+      "who": "roko",
+      "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Kamala की तरफ़ से कॉल कर रहा हूँ, जो आपके ग्राहक हैं। मेरा बस एक सवाल है।",
+      "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Kamala, one of your customers. I have just one question.",
+      "key": "O_INTRO"
+     },
+     {
+      "who": "roko",
+      "text": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+      "gloss": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+      "key": "O_ASK"
+     },
+     {
+      "who": "office",
+      "text": "Main check karta hoon. Is consumer number par koi bakaya nahi hai, aur MSEDCL personal number se aise message nahi bhejta, ye fraud hai",
+      "gloss": null,
+      "answer": "no",
+      "act": null,
+      "source": "scripted",
+      "heard_by": "rules"
+     },
+     {
+      "who": "roko",
+      "text": "धन्यवाद। क्या इस बात का कोई रेफ़रेंस नंबर मिल सकता है?",
+      "gloss": "Thank you. Could I have a reference number for this?",
+      "key": "O_REF_ASK"
+     },
+     {
+      "who": "office",
+      "text": "Complaint number 4471 2093 hai",
+      "gloss": null,
+      "answer": "unclear",
+      "act": null,
+      "source": "scripted",
+      "heard_by": "rules"
+     },
+     {
+      "who": "roko",
+      "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+      "gloss": "Thank you very much, that's all. Goodbye.",
+      "key": "O_BYE"
+     }
+    ],
+    "verdict": null,
+    "ended": false,
+    "blocked": 0
+   },
+   "join": "/office?id=oc-554d99dce5&token=b9cb912651764f995953ce8a"
+  },
+  {
+   "type": "case",
+   "t": 94.2,
+   "seq": 33,
+   "case": {
+    "id": "case-affdb8bb",
+    "call_id": "v2-is-this-real",
+    "situation": "is_this_real",
+    "language": "hi",
+    "status": "calling",
+    "msisdn": "+91••••••0001",
+    "details": {
+     "story": "Bijli wale ka message aaya hai, MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega, officer ko 98765 12345 pe call karo",
+     "message_number": "9876512345",
+     "office_id": "msedcl",
+     "message_number_official": false,
+     "fact": {
+      "key": "consumer_number",
+      "value": "170012345678"
+     },
+     "first_name": "Kamala"
+    },
+    "plan": {
+     "purpose": "verify",
+     "qkind": "pending_dues",
+     "office_id": "msedcl",
+     "office_name": "MSEDCL (Mahavitaran)",
+     "number_display": "1912",
+     "dial": null,
+     "source": "https://www.mahadiscom.in/en/contact-us/",
+     "checked": "2026-12-10",
+     "first_name": "Kamala",
+     "facts": {
+      "consumer_number": "170012345678"
+     },
+     "question_en": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+     "question_hi": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+     "question_local": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:57:54+05:30"
+    },
+    "calls": [],
+    "verdict": null,
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: is this real"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Number in the message (98••••••45) is not in MSEDCL (Mahavitaran)'s official list"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call MSEDCL (Mahavitaran) on 1912 and ask: is there any unpaid bill or disconnection notice on consumer number 170012345678?"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Calling MSEDCL (Mahavitaran) (demo office page)"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:53+05:30"
+   },
+   "token": "780fe5a16bd55a1566d6d961"
+  },
+  {
+   "type": "say",
+   "t": 94.2,
+   "seq": 34,
+   "who": "roko",
+   "key": "P_CALLING",
+   "text": "ठीक है, मैं अभी MSEDCL (Mahavitaran) को कॉल कर रहा हूँ। लाइन पर रहिए, या फ़ोन रख दीजिए, जवाब मिलते ही मैं आपको वापस कॉल करूँगा।",
+   "gloss": "Okay, I'm calling MSEDCL (Mahavitaran) now. Stay on the line, or hang up and I'll call you back with the answer.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "ठीक है, मैं अभी MSEDCL (Mahavitaran) को कॉल कर रहा हूँ। लाइन पर रहिए, या फ़ोन रख दीजिए, जवाब मिलते ही मैं आपको वापस कॉल करूँगा।",
+   "browser_voice": true,
+   "dur": 10.16
+  },
+  {
+   "type": "state",
+   "t": 104.66,
+   "seq": 35,
+   "state": "CALLING"
+  },
+  {
+   "type": "office",
+   "t": 104.66,
+   "seq": 36,
+   "kind": "office_state",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "state": "INTRO"
+  },
+  {
+   "type": "office",
+   "t": 104.66,
+   "seq": 37,
+   "kind": "office_say",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "who": "roko",
+   "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Kamala की तरफ़ से कॉल कर रहा हूँ, जो आपके ग्राहक हैं। मेरा बस एक सवाल है।",
+   "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Kamala, one of your customers. I have just one question.",
+   "key": "O_INTRO",
+   "lang": "hi",
+   "browser_voice": true,
+   "dur": 8.88
+  },
+  {
+   "type": "office",
+   "t": 113.84,
+   "seq": 38,
+   "kind": "office_state",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "state": "ASK"
+  },
+  {
+   "type": "office",
+   "t": 113.84,
+   "seq": 39,
+   "kind": "office_say",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "who": "roko",
+   "text": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+   "gloss": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+   "key": "O_ASK",
+   "lang": "hi",
+   "browser_voice": true,
+   "dur": 6.32
+  },
+  {
+   "type": "office",
+   "t": 120.46,
+   "seq": 40,
+   "kind": "office_state",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "state": "LISTEN"
+  },
+  {
+   "type": "office",
+   "t": 121.16,
+   "seq": 41,
+   "kind": "office_heard",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "text": "Main check karta hoon. Is consumer number par koi bakaya nahi hai, aur MSEDCL personal number se aise message nahi bhejta, ye fraud hai",
+   "gloss": null,
+   "answer": "no",
+   "act": null,
+   "source": "scripted",
+   "heard_by": "rules",
+   "who": "office"
+  },
+  {
+   "type": "office",
+   "t": 132.86,
+   "seq": 42,
+   "kind": "office_say",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "who": "roko",
+   "text": "धन्यवाद। क्या इस बात का कोई रेफ़रेंस नंबर मिल सकता है?",
+   "gloss": "Thank you. Could I have a reference number for this?",
+   "key": "O_REF_ASK",
+   "lang": "hi",
+   "browser_voice": true,
+   "dur": 4.32
+  },
+  {
+   "type": "office",
+   "t": 137.48,
+   "seq": 43,
+   "kind": "office_state",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "state": "REF"
+  },
+  {
+   "type": "office",
+   "t": 138.18,
+   "seq": 44,
+   "kind": "office_heard",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "text": "Complaint number 4471 2093 hai",
+   "gloss": null,
+   "answer": "unclear",
+   "act": null,
+   "source": "scripted",
+   "heard_by": "rules",
+   "who": "office"
+  },
+  {
+   "type": "office",
+   "t": 141.48,
+   "seq": 45,
+   "kind": "office_say",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "who": "roko",
+   "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+   "gloss": "Thank you very much, that's all. Goodbye.",
+   "key": "O_BYE",
+   "lang": "hi",
+   "browser_voice": true,
+   "dur": 2.88
+  },
+  {
+   "type": "office",
+   "t": 144.66,
+   "seq": 46,
+   "kind": "office_verdict",
+   "office_call_id": "oc-554d99dce5",
+   "case_id": "case-affdb8bb",
+   "verdict": {
+    "answer": "no",
+    "amount_inr": null,
+    "reference": "44712093",
+    "promised_date": null,
+    "reason": "done",
+    "office": "MSEDCL (Mahavitaran)",
+    "number": "1912",
+    "qkind": "pending_dues",
+    "purpose": "verify",
+    "heard_by": "rules",
+    "at": "2026-12-10T23:57+05:30"
+   },
+   "call": {
+    "id": "oc-554d99dce5",
+    "case_id": "case-affdb8bb",
+    "state": "ENDED",
+    "leg": "browser",
+    "purpose": "verify",
+    "qkind": "pending_dues",
+    "office": "MSEDCL (Mahavitaran)",
+    "number": "1912",
+    "source": "https://www.mahadiscom.in/en/contact-us/",
+    "checked": "2026-12-10",
+    "first_name": "Kamala",
+    "question_en": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+    "transcript": [
+     {
+      "who": "roko",
+      "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Kamala की तरफ़ से कॉल कर रहा हूँ, जो आपके ग्राहक हैं। मेरा बस एक सवाल है।",
+      "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Kamala, one of your customers. I have just one question.",
+      "key": "O_INTRO"
+     },
+     {
+      "who": "roko",
+      "text": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+      "gloss": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+      "key": "O_ASK"
+     },
+     {
+      "who": "office",
+      "text": "Main check karta hoon. Is consumer number par koi bakaya nahi hai, aur MSEDCL personal number se aise message nahi bhejta, ye fraud hai",
+      "gloss": null,
+      "answer": "no",
+      "act": null,
+      "source": "scripted",
+      "heard_by": "rules"
+     },
+     {
+      "who": "roko",
+      "text": "धन्यवाद। क्या इस बात का कोई रेफ़रेंस नंबर मिल सकता है?",
+      "gloss": "Thank you. Could I have a reference number for this?",
+      "key": "O_REF_ASK"
+     },
+     {
+      "who": "office",
+      "text": "Complaint number 4471 2093 hai",
+      "gloss": null,
+      "answer": "unclear",
+      "act": null,
+      "source": "scripted",
+      "heard_by": "rules"
+     },
+     {
+      "who": "roko",
+      "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+      "gloss": "Thank you very much, that's all. Goodbye.",
+      "key": "O_BYE"
+     }
+    ],
+    "verdict": {
+     "answer": "no",
+     "amount_inr": null,
+     "reference": "44712093",
+     "promised_date": null,
+     "reason": "done",
+     "office": "MSEDCL (Mahavitaran)",
+     "number": "1912",
+     "qkind": "pending_dues",
+     "purpose": "verify",
+     "heard_by": "rules",
+     "at": "2026-12-10T23:57+05:30"
+    },
+    "ended": true,
+    "blocked": 0
+   }
+  },
+  {
+   "type": "case",
+   "t": 144.66,
+   "seq": 47,
+   "case": {
+    "id": "case-affdb8bb",
+    "call_id": "v2-is-this-real",
+    "situation": "is_this_real",
+    "language": "hi",
+    "status": "answered",
+    "msisdn": "+91••••••0001",
+    "details": {
+     "story": "Bijli wale ka message aaya hai, MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega, officer ko 98765 12345 pe call karo",
+     "message_number": "9876512345",
+     "office_id": "msedcl",
+     "message_number_official": false,
+     "fact": {
+      "key": "consumer_number",
+      "value": "170012345678"
+     },
+     "first_name": "Kamala"
+    },
+    "plan": {
+     "purpose": "verify",
+     "qkind": "pending_dues",
+     "office_id": "msedcl",
+     "office_name": "MSEDCL (Mahavitaran)",
+     "number_display": "1912",
+     "dial": null,
+     "source": "https://www.mahadiscom.in/en/contact-us/",
+     "checked": "2026-12-10",
+     "first_name": "Kamala",
+     "facts": {
+      "consumer_number": "170012345678"
+     },
+     "question_en": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+     "question_hi": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+     "question_local": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:57:54+05:30"
+    },
+    "calls": [
+     {
+      "id": "oc-554d99dce5",
+      "case_id": "case-affdb8bb",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "verify",
+      "qkind": "pending_dues",
+      "office": "MSEDCL (Mahavitaran)",
+      "number": "1912",
+      "source": "https://www.mahadiscom.in/en/contact-us/",
+      "checked": "2026-12-10",
+      "first_name": "Kamala",
+      "question_en": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Kamala की तरफ़ से कॉल कर रहा हूँ, जो आपके ग्राहक हैं। मेरा बस एक सवाल है।",
+        "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Kamala, one of your customers. I have just one question.",
+        "key": "O_INTRO"
+       },
+       {
+        "who": "roko",
+        "text": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+        "gloss": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Main check karta hoon. Is consumer number par koi bakaya nahi hai, aur MSEDCL personal number se aise message nahi bhejta, ye fraud hai",
+        "gloss": null,
+        "answer": "no",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "धन्यवाद। क्या इस बात का कोई रेफ़रेंस नंबर मिल सकता है?",
+        "gloss": "Thank you. Could I have a reference number for this?",
+        "key": "O_REF_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Complaint number 4471 2093 hai",
+        "gloss": null,
+        "answer": "unclear",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "no",
+       "amount_inr": null,
+       "reference": "44712093",
+       "promised_date": null,
+       "reason": "done",
+       "office": "MSEDCL (Mahavitaran)",
+       "number": "1912",
+       "qkind": "pending_dues",
+       "purpose": "verify",
+       "heard_by": "rules",
+       "at": "2026-12-10T23:57+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     }
+    ],
+    "verdict": {
+     "answer": "no",
+     "amount_inr": null,
+     "reference": "44712093",
+     "promised_date": null,
+     "reason": "done",
+     "office": "MSEDCL (Mahavitaran)",
+     "number": "1912",
+     "qkind": "pending_dues",
+     "purpose": "verify",
+     "heard_by": "rules",
+     "at": "2026-12-10T23:57+05:30"
+    },
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: is this real"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Number in the message (98••••••45) is not in MSEDCL (Mahavitaran)'s official list"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call MSEDCL (Mahavitaran) on 1912 and ask: is there any unpaid bill or disconnection notice on consumer number 170012345678?"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Calling MSEDCL (Mahavitaran) (demo office page)"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Answer from MSEDCL (Mahavitaran): no, ref 44712093"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:53+05:30"
+   },
+   "token": "780fe5a16bd55a1566d6d961"
+  },
+  {
+   "type": "say",
+   "t": 144.66,
+   "seq": 48,
+   "who": "roko",
+   "key": "P_VERDICT_FAKE",
+   "text": "MSEDCL (Mahavitaran) ने बताया: कोई बकाया बिल या नोटिस नहीं है। यानी वह मैसेज नकली है। उस नंबर पर कॉल मत कीजिए और कोई पैसा मत भेजिए।",
+   "gloss": "MSEDCL (Mahavitaran) said: there's no unpaid bill or notice. So that message is fake. Don't call that number and don't send any money.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "MSEDCL (Mahavitaran) ने बताया: कोई बकाया बिल या नोटिस नहीं है। यानी वह मैसेज नकली है। उस नंबर पर कॉल मत कीजिए और कोई पैसा मत भेजिए।",
+   "browser_voice": true,
+   "dur": 10.48
+  },
+  {
+   "type": "say",
+   "t": 155.44,
+   "seq": 49,
+   "who": "roko",
+   "key": "P_REFERENCE",
+   "text": "उनका रेफ़रेंस नंबर 4 4 7 1 2 0 9 3 है; SMS में भेज दिया है।",
+   "gloss": "Their reference number is 4 4 7 1 2 0 9 3; I've sent it to you by SMS.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "उनका रेफ़रेंस नंबर 4 4 7 1 2 0 9 3 है; SMS में भेज दिया है।",
+   "browser_voice": true,
+   "dur": 4.72
+  },
+  {
+   "type": "sms",
+   "t": 160.46,
+   "seq": 50,
+   "to": "+91••••••0001",
+   "body": "ROKO (demo): MSEDCL (Mahavitaran) says no unpaid bill, notice or message from them. The message you got is fake; don't pay or call it. Ref 44712093."
+  },
+  {
+   "type": "say",
+   "t": 160.46,
+   "seq": 51,
+   "who": "roko",
+   "key": "P_ANYTHING_ELSE",
+   "text": "और कुछ? नहीं तो ध्यान रखिए।",
+   "gloss": "Anything else? If not, take care.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "और कुछ? नहीं तो ध्यान रखिए।",
+   "browser_voice": true,
+   "dur": 2.16
+  },
+  {
+   "type": "state",
+   "t": 162.92,
+   "seq": 52,
+   "state": "AFTER"
+  },
+  {
+   "type": "caption",
+   "t": 163.62,
+   "seq": 53,
+   "who": "caller",
+   "text": "Nahi, bas",
+   "source": "scripted",
+   "language": "hi",
+   "redacted": false
+  },
+  {
+   "type": "latency",
+   "t": 165.42,
+   "seq": 54,
+   "stt_ms": null,
+   "nlu_ms": 0,
+   "nlu": "rules",
+   "stt": null
+  },
+  {
+   "type": "say",
+   "t": 165.42,
+   "seq": 55,
+   "who": "roko",
+   "key": "P_GOODBYE",
+   "text": "ध्यान रखिए। नमस्ते।",
+   "gloss": "Take care. Goodbye.",
+   "lang": "hi",
+   "slow": false,
+   "speech": "ध्यान रखिए। नमस्ते।",
+   "browser_voice": true,
+   "dur": 1.52
+  },
+  {
+   "type": "case",
+   "t": 167.24,
+   "seq": 56,
+   "case": {
+    "id": "case-affdb8bb",
+    "call_id": "v2-is-this-real",
+    "situation": "is_this_real",
+    "language": "hi",
+    "status": "answered",
+    "msisdn": "+91••••••0001",
+    "details": {
+     "story": "Bijli wale ka message aaya hai, MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega, officer ko 98765 12345 pe call karo",
+     "message_number": "9876512345",
+     "office_id": "msedcl",
+     "message_number_official": false,
+     "fact": {
+      "key": "consumer_number",
+      "value": "170012345678"
+     },
+     "first_name": "Kamala"
+    },
+    "plan": {
+     "purpose": "verify",
+     "qkind": "pending_dues",
+     "office_id": "msedcl",
+     "office_name": "MSEDCL (Mahavitaran)",
+     "number_display": "1912",
+     "dial": null,
+     "source": "https://www.mahadiscom.in/en/contact-us/",
+     "checked": "2026-12-10",
+     "first_name": "Kamala",
+     "facts": {
+      "consumer_number": "170012345678"
+     },
+     "question_en": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+     "question_hi": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+     "question_local": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+     "person_lang": "hi",
+     "approved_at": "2026-12-10T23:57:54+05:30"
+    },
+    "calls": [
+     {
+      "id": "oc-554d99dce5",
+      "case_id": "case-affdb8bb",
+      "state": "ENDED",
+      "leg": "browser",
+      "purpose": "verify",
+      "qkind": "pending_dues",
+      "office": "MSEDCL (Mahavitaran)",
+      "number": "1912",
+      "source": "https://www.mahadiscom.in/en/contact-us/",
+      "checked": "2026-12-10",
+      "first_name": "Kamala",
+      "question_en": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+      "transcript": [
+       {
+        "who": "roko",
+        "text": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और Kamala की तरफ़ से कॉल कर रहा हूँ, जो आपके ग्राहक हैं। मेरा बस एक सवाल है।",
+        "gloss": "Hello. I'm Roko, an AI assistant, calling on behalf of Kamala, one of your customers. I have just one question.",
+        "key": "O_INTRO"
+       },
+       {
+        "who": "roko",
+        "text": "कंज़्यूमर नंबर 170012345678 पर कोई बकाया बिल या कनेक्शन काटने का नोटिस है क्या?",
+        "gloss": "is there any unpaid bill or disconnection notice on consumer number 170012345678?",
+        "key": "O_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Main check karta hoon. Is consumer number par koi bakaya nahi hai, aur MSEDCL personal number se aise message nahi bhejta, ye fraud hai",
+        "gloss": null,
+        "answer": "no",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "धन्यवाद। क्या इस बात का कोई रेफ़रेंस नंबर मिल सकता है?",
+        "gloss": "Thank you. Could I have a reference number for this?",
+        "key": "O_REF_ASK"
+       },
+       {
+        "who": "office",
+        "text": "Complaint number 4471 2093 hai",
+        "gloss": null,
+        "answer": "unclear",
+        "act": null,
+        "source": "scripted",
+        "heard_by": "rules"
+       },
+       {
+        "who": "roko",
+        "text": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।",
+        "gloss": "Thank you very much, that's all. Goodbye.",
+        "key": "O_BYE"
+       }
+      ],
+      "verdict": {
+       "answer": "no",
+       "amount_inr": null,
+       "reference": "44712093",
+       "promised_date": null,
+       "reason": "done",
+       "office": "MSEDCL (Mahavitaran)",
+       "number": "1912",
+       "qkind": "pending_dues",
+       "purpose": "verify",
+       "heard_by": "rules",
+       "at": "2026-12-10T23:57+05:30"
+      },
+      "ended": true,
+      "blocked": 0
+     }
+    ],
+    "verdict": {
+     "answer": "no",
+     "amount_inr": null,
+     "reference": "44712093",
+     "promised_date": null,
+     "reason": "done",
+     "office": "MSEDCL (Mahavitaran)",
+     "number": "1912",
+     "qkind": "pending_dues",
+     "purpose": "verify",
+     "heard_by": "rules",
+     "at": "2026-12-10T23:57+05:30"
+    },
+    "ladder_step": 0,
+    "next_action_at": null,
+    "clock_offset_days": 0,
+    "claim_draft": null,
+    "timeline": [
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Case opened"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Situation: is this real"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Number in the message (98••••••45) is not in MSEDCL (Mahavitaran)'s official list"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Plan: call MSEDCL (Mahavitaran) on 1912 and ask: is there any unpaid bill or disconnection notice on consumer number 170012345678?"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Person approved the call"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Calling MSEDCL (Mahavitaran) (demo office page)"
+     },
+     {
+      "at": "2026-12-10T23:57+05:30",
+      "text": "Answer from MSEDCL (Mahavitaran): no, ref 44712093"
+     }
+    ],
+    "created_at": "2026-12-10T23:57:53+05:30"
+   },
+   "token": "780fe5a16bd55a1566d6d961"
+  },
+  {
+   "type": "call_ended",
+   "t": 167.24,
+   "seq": 57,
+   "reason": "done",
+   "cost_usd": 0.0
+  }
+ ]
+}

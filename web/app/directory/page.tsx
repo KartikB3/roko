@@ -1,15 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiBase } from "@/lib/api";
+import { apiBase, withCode } from "@/lib/api";
 
 // The checked directory: every number Roko may call, where it was read and when.
 
 export default function DirectoryPage() {
-  const [d, setD] = useState<{ checked_on: string; about: string; entries: any[] } | null>(null);
+  const [d, setD] = useState<{ checked_on: string; about: string; entries: any[]; wanted_count?: number } | null>(null);
+  const [wanted, setWanted] = useState<{ name: string; kind: string | null; asks: number; last: string }[] | null>(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
     fetch(`${apiBase()}/api/directory`).then((r) => r.json()).then(setD).catch(() => setErr(true));
+    // names come from what callers said, so only staff see them; everyone sees the count
+    fetch(withCode(`${apiBase()}/api/directory/wanted`)).then((r) => (r.ok ? r.json() : null)).then((j) => setWanted(j?.wanted ?? null)).catch(() => {});
   }, []);
   return (
     <main className="landing">
@@ -17,6 +20,15 @@ export default function DirectoryPage() {
       <p className="lede">{d?.about || "Loading…"}</p>
       {err ? <div className="note warn">The voice server isn&apos;t reachable.</div> : null}
       {d ? <p className="muted">Last checked {d.checked_on}. {d.entries.filter((e) => e.status === "checked").length} of {d.entries.length} entries checked on the organisation&apos;s own site or a government page.</p> : null}
+      {d?.wanted_count ? (
+        <section className="card">
+          <h3>Asked about, not checked yet ({d.wanted_count})</h3>
+          <p className="small muted">Every case adds to the list: when someone asks about an organisation the list doesn&apos;t have, Roko calls no one and queues the name here, to be checked on the organisation&apos;s own site.</p>
+          {wanted?.length ? (
+            <ul className="plain">{wanted.map((w) => <li key={w.name}><b>{w.name}</b> <span className="muted small">{w.kind ? `${w.kind} · ` : ""}asked {w.asks}× · last {w.last.replace("T", " ")}</span></li>)}</ul>
+          ) : <p className="small muted">Names are shown to staff only (they come from what callers said).</p>}
+        </section>
+      ) : null}
       <div className="dir">
         {d?.entries.map((e) => (
           <div key={e.id} className={`dir-row ${e.status}`}>

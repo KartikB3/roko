@@ -132,6 +132,9 @@ async def test_unlisted_organisation_is_never_called(tmp_path):
     out = await h.turn("Kisi Sharma Finance wale ka hai")
     out += await h.turn("pata nahi")
     assert "P_NOT_LISTED" in out and h.flow.office_call is None
+    # every case adds to the list: the name is queued for checking, without filler or digits
+    assert C.wanted()[0]["name"] == "sharma finance" and C.wanted()[0]["asks"] == 1
+    assert C.wanted_name("SMS aaya tha, Sharma Finance 98765 43210 se") == "Sharma Finance"
 
 
 async def test_wages_owed_are_chased_then_a_claim_is_drafted(tmp_path):

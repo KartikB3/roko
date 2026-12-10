@@ -7,6 +7,7 @@ next date. A demo clock offset lets a judge press "7 days later" and watch the f
 from __future__ import annotations
 
 import json
+import re
 import secrets
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
@@ -24,6 +25,7 @@ def init(db: DB) -> None:
     _db = db
     db.conn.execute("CREATE TABLE IF NOT EXISTS cases (id TEXT PRIMARY KEY, updated TEXT, data TEXT)")
     db.conn.execute("CREATE TABLE IF NOT EXISTS outcalls (day TEXT, number TEXT, calls INTEGER, PRIMARY KEY (day, number))")
+    db.conn.execute("CREATE TABLE IF NOT EXISTS wanted (name TEXT PRIMARY KEY, kind TEXT, first TEXT, last TEXT, asks INTEGER)")
 
 
 def now_ist() -> datetime:
@@ -153,3 +155,40 @@ def add_outcall(number: str, day: str) -> None:
         return
     _db._x("INSERT INTO outcalls (day, number, calls) VALUES (?, ?, 1) "
            "ON CONFLICT(day, number) DO UPDATE SET calls = calls + 1", (day, number))
+
+
+# ---------- organisations people asked about that the checked list doesn't have ----------
+
+_NOISE = re.compile(r"\b(kisi|koi|ka|ki|ke|hai|tha|wale|wala|waale|se|message|msg|sms|aaya|from|the|a|an|is|it|was|by|"
+                    r"called|naam|nam|company|bank)\b", re.I)
+
+
+def wanted_name(text: str) -> str:
+    """The organisation's name, from what the person said: no digits, no filler words."""
+    t = re.sub(r"[\d@+#]", " ", text or "")
+    t = _NOISE.sub(" ", t)
+    t = re.sub(r"[^\w\s&.-]", " ", t)
+    return " ".join(t.split())[:60].strip(" .-")
+
+
+def add_wanted(text: str, kind: Optional[str]) -> Optional[str]:
+    name = wanted_name(text)
+    if _db is None or len(name) < 3:
+        return None
+    at = now_ist().isoformat(timespec="minutes")
+    _db._x("INSERT INTO wanted (name, kind, first, last, asks) VALUES (?, ?, ?, ?, 1) "
+           "ON CONFLICT(name) DO UPDATE SET asks = asks + 1, last = excluded.last", (name.lower(), kind, at, at))
+    return name
+
+
+def wanted(limit: int = 50) -> list[dict]:
+    if _db is None:
+        return []
+    rows = _db._x("SELECT name, kind, first, last, asks FROM wanted ORDER BY asks DESC, last DESC LIMIT ?", (limit,)).fetchall()
+    return [dict(zip(["name", "kind", "first", "last", "asks"], r)) for r in rows]
+
+
+def wanted_count() -> int:
+    if _db is None:
+        return 0
+    return int(_db._x("SELECT COUNT(*) FROM wanted").fetchone()[0])

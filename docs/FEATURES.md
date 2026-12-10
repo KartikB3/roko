@@ -37,6 +37,7 @@ Shown for about 10 seconds each, from recorded runs (`/watch`, "⏭ Result" jump
 | Talk to a person | "Officer se baat karao" or a console take-over rings `HANDOFF_NUMBER`, which hears a summary first. Without it Roko says honestly that nobody is on duty | 🟡 tested with a fake Twilio |
 | **Money already gone** | Hands over to the v1 report flow (simulated bank, labelled) | ✅ |
 | **Checked list** of 25 offices | Official number, the page it came from, the date checked, the complaint ladder. Unverified entries are shown, never dialled | ✅ 21 checked, 4 unverified (incl. BESCOM: press source only) |
+| **Every case adds to the list** | An organisation the list doesn't have is never called; its name (no digits, no filler) is queued on `/directory` to be checked. Names shown to staff only | ✅ |
 | **Safety guard** on every outgoing sentence | Blocks money words, promises, secrets and any digits the person didn't approve | ✅ |
 | **Dialing rules** | Never 112, 100, 101, 102, 108, 1930, 1098, 181, 1091. At most 3 calls a number a day. Demo mode only rings test phones | ✅ |
 | **Call-back** | If she hung up, Roko rings back and reads the answer | 🟡 untested on Twilio |

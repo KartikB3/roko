@@ -296,10 +296,16 @@ class HelpFlow:
         if said.office_id:
             await self.use_entry(directory.get(said.office_id))
             return
+        if not said.unknown:
+            self.case.details["sender_said"] = text[:120]
         if self._try("sender") < 2 and not said.unknown:
             await self.say("P_UNCLEAR", ask=True)
             return
         await self.decide("Organisation not in the checked directory: Roko will not call anyone")
+        if self.case.details.get("sender_said"):
+            name = C.add_wanted(self.case.details["sender_said"], self.case.details.get("kind"))
+            if name:
+                self.case.log(f"Not in the checked list: '{name}' added to the list to check")
         await self.say("P_NOT_LISTED")
         await self.say("P_SCAM_NEXT")
         await self.after()

@@ -302,7 +302,16 @@ async def takeover(call_id: str, request: Request) -> dict:
 @app.get("/api/directory")
 async def get_directory() -> dict:
     d = directory.load()
-    return {"checked_on": d["checked_on"], "about": d["about"], "entries": d["entries"]}
+    return {"checked_on": d["checked_on"], "about": d["about"], "entries": d["entries"],
+            "wanted_count": help_cases.wanted_count()}
+
+
+@app.get("/api/directory/wanted")
+async def directory_wanted(request: Request) -> dict:
+    """Organisations people asked about that the list doesn't have yet: the next ones to check.
+    Staff only: the names come from what callers said."""
+    access.require_staff(request)
+    return {"wanted": help_cases.wanted()}
 
 
 @app.get("/api/cases")

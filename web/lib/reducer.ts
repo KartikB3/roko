@@ -44,6 +44,28 @@ export interface CallEvent {
   [k: string]: any;
 }
 
+// v2: the person's case and the call Roko places for them (to an office, employer or family).
+export interface OfficeLine {
+  who: "roko" | "office";
+  text: string;
+  gloss?: string | null;
+  key?: string;
+  answer?: string;
+  act?: string | null;
+}
+
+export interface OfficeView {
+  id: string;
+  office?: string;
+  number?: string;
+  purpose?: string;
+  state: string;
+  join?: string;
+  lines: OfficeLine[];
+  verdict?: any;
+  blocked: number;
+}
+
 export interface CallState {
   callId: string;
   channel: string;
@@ -66,6 +88,14 @@ export interface CallState {
   speaking: boolean;
   t: number;
   msisdn?: string;
+  flow: "report" | "help";
+  switched?: boolean;     // a help call handed over to the report flow (money already gone)
+  situation?: string;
+  caseInfo?: any;
+  caseToken?: string;
+  plan?: any;
+  office: OfficeView | null;
+  callback?: { text: string; lang: string } | null;
 }
 
 export const FIELD_ORDER: { key: string; label: string; optional?: boolean }[] = [
@@ -106,6 +136,9 @@ export function emptyState(callId = ""): CallState {
     ended: null,
     speaking: false,
     t: 0,
+    flow: "report",
+    office: null,
+    callback: null,
   };
 }
 
@@ -178,10 +211,65 @@ export function reduce(s: CallState, e: CallEvent): CallState {
     case "handoff":
       n.flags = [...s.flags, { kind: "handoff", reason: e.reason, t: e.t }];
       break;
+    case "flow":
+      n.flow = e.flow;
+      n.switched = true;
+      break;
+    case "situation":
+      n.situation = e.situation;
+      n.flow = "help";
+      break;
+    case "case":
+      n.caseInfo = e.case;
+      n.caseToken = e.token ?? s.caseToken;
+      if (!s.switched) n.flow = "help";
+      if (e.case?.plan) n.plan = e.case.plan;
+      break;
+    case "plan":
+      n.plan = e.plan;
+      break;
+    case "callback":
+      n.callback = { text: e.text, lang: e.lang };
+      break;
+    case "office":
+      n.office = reduceOffice(s.office, e);
+      break;
     case "call_ended":
       n.ended = { reason: e.reason };
       n.state = "END";
       n.speaking = false;
+      break;
+  }
+  return n;
+}
+
+export function reduceOffice(o: OfficeView | null, e: CallEvent): OfficeView {
+  const id = e.office_call_id as string;
+  const cur: OfficeView = o && o.id === id ? o : { id, state: "RINGING", lines: [], blocked: 0 };
+  const n: OfficeView = { ...cur };
+  switch (e.kind) {
+    case "office_ring":
+      n.office = e.call?.office;
+      n.number = e.call?.number;
+      n.purpose = e.call?.purpose;
+      n.join = e.join;
+      n.state = "RINGING";
+      break;
+    case "office_state":
+      n.state = e.state;
+      break;
+    case "office_say":
+      n.lines = [...cur.lines, { who: "roko", text: e.text, gloss: e.gloss, key: e.key }];
+      break;
+    case "office_heard":
+      n.lines = [...cur.lines, { who: "office", text: e.text, gloss: e.gloss, answer: e.answer, act: e.act }];
+      break;
+    case "office_blocked":
+      n.blocked = cur.blocked + 1;
+      break;
+    case "office_verdict":
+      n.verdict = e.verdict;
+      n.state = "ENDED";
       break;
   }
   return n;
@@ -212,4 +300,6 @@ export const END_REASON: Record<string, string> = {
   silence: "Caller went silent: partial saved",
   caller_hung_up: "Caller hung up",
   time_limit: "Demo time limit reached",
+  done: "Done",
+  unclear: "Ended: not understood",
 };

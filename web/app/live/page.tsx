@@ -56,7 +56,7 @@ export default function Live() {
       <div className="replay-head">
         <div>
           <h1>Try it live</h1>
-          <p className="muted">Talk to Roko in Hindi, Hinglish, Marathi or English. Pretend money was just taken from your account. The bank, ticket system and SMS are simulated. Test calls show on the public officer console, so please don't share real personal details.</p>
+          <p className="muted">The report flow: talk to Roko in Hindi, Hinglish, Marathi or English as if money was just taken from your account. The bank, ticket system and SMS are simulated. Please don't share real personal details. For the new flow, where Roko calls the office for you, open <Link href="/help">Roko calls for you</Link>.</p>
         </div>
       </div>
       {health === null ? (
@@ -72,7 +72,7 @@ export default function Live() {
         <div className="phone-col">
           <Phone s={call.state} elapsed={call.elapsed} active={live} onCall={health === null ? undefined : startVoice}
                  onHangup={call.hangup} onDtmf={call.dtmf} interim={call.interim} listening={call.listening}
-                 callLabel="Call 1930 (mic)" />
+                 callLabel="Call Roko (mic)" />
           {!live && call.status !== "ended" ? (
             <div className="live-start">
               {keyless ? (
@@ -106,7 +106,7 @@ export default function Live() {
           </details>
         </div>
         <ConsolePanel s={call.state} now={new Date()} label={script ? "Scripted caller: computer-generated lines in a live call" : undefined}
-                      exportHref={call.state.callId && call.state.ended ? `${apiBase()}/api/calls/${call.state.callId}/export` : undefined} />
+                      exportHref={call.state.callId && call.state.ended ? `${apiBase()}/api/calls/${call.state.callId}/export${call.callToken ? `?token=${call.callToken}` : ""}` : undefined} />
       </div>
     </main>
   );

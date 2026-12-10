@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ConsolePanel from "@/components/ConsolePanel";
-import { apiBase, getReplayIndex, ReplayIndexItem, wsUrl } from "@/lib/api";
+import { apiBase, consoleCode, getReplayIndex, ReplayIndexItem, setConsoleCode, withCode, wsUrl } from "@/lib/api";
 import { CallEvent, CallState, emptyState, END_REASON, fmtClock, reduce } from "@/lib/reducer";
 
 interface Row { id: string; channel: string; live: boolean; state: CallState; started?: string }
@@ -16,6 +16,9 @@ export default function ConsolePage() {
   const [replays, setReplays] = useState<ReplayIndexItem[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [connected, setConnected] = useState<boolean | null>(null);
+  const [locked, setLocked] = useState(false);
+  const [codeInput, setCodeInput] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [, setTick] = useState(0);
   const callsRef = useRef(calls);
   callsRef.current = calls;
@@ -35,13 +38,19 @@ export default function ConsolePage() {
     let ws: WebSocket | null = null;
     let stop = false;
     const connect = () => {
-      ws = new WebSocket(wsUrl("/ws/console"));
+      ws = new WebSocket(wsUrl(withCode("/ws/console")));
       ws.onopen = () => setConnected(true);
-      ws.onclose = () => { setConnected(false); if (!stop) setTimeout(connect, 3000); };
+      ws.onclose = (ev) => {
+        setConnected(false);
+        if (ev.code === 4401) { setLocked(true); stop = true; return; }
+        if (!stop) setTimeout(connect, 3000);
+      };
       ws.onerror = () => setConnected(false);
       ws.onmessage = (m) => {
         const msg = JSON.parse(m.data);
+        if (msg.type === "error") { setLocked(true); stop = true; return; }
         if (msg.type === "snapshot") {
+          setLocked(false);
           const rows: Record<string, Row> = {};
           for (const c of msg.calls) {
             let st = emptyState(c.call_id);
@@ -53,15 +62,15 @@ export default function ConsolePage() {
       };
     };
     connect();
-    fetch(`${apiBase()}/api/calls?limit=20`).then((r) => r.json()).then((d) => setPast(d.calls || [])).catch(() => {});
+    fetch(withCode(`${apiBase()}/api/calls?limit=20`)).then((r) => (r.ok ? r.json() : { calls: [] })).then((d) => setPast(d.calls || [])).catch(() => {});
     getReplayIndex().then(setReplays);
     const t = setInterval(() => setTick((x) => x + 1), 1000);
     return () => { stop = true; ws?.close(); clearInterval(t); };
-  }, [apply]);
+  }, [apply, attempt]);
 
   const openPast = async (id: string) => {
     if (callsRef.current[id]) { setSelected(id); return; }
-    const r = await fetch(`${apiBase()}/api/calls/${id}`);
+    const r = await fetch(withCode(`${apiBase()}/api/calls/${id}`));
     if (!r.ok) return;
     const d = await r.json();
     let st = emptyState(id);
@@ -107,10 +116,18 @@ export default function ConsolePage() {
         ))}
       </aside>
       <section className="console-main">
+        {locked ? (
+          <form className="note warn" onSubmit={(e) => { e.preventDefault(); setConsoleCode(codeInput.trim()); setLocked(false); setAttempt((a) => a + 1); }}>
+            This console is locked. Enter the console passcode to watch live calls.{" "}
+            <input value={codeInput} onChange={(e) => setCodeInput(e.target.value)} placeholder="Passcode" type="password" />{" "}
+            <button className="btn primary">Unlock</button>
+            {consoleCode() ? <span className="small muted"> The saved passcode was not accepted.</span> : null}
+          </form>
+        ) : null}
         {row ? (
           <ConsolePanel s={row.state} now={new Date()}
-                        onTakeover={row.live ? () => fetch(`${apiBase()}/api/calls/${row.id}/takeover`, { method: "POST" }) : undefined}
-                        exportHref={`${apiBase()}/api/calls/${row.id}/export`} />
+                        onTakeover={row.live ? () => fetch(withCode(`${apiBase()}/api/calls/${row.id}/takeover`), { method: "POST" }) : undefined}
+                        exportHref={withCode(`${apiBase()}/api/calls/${row.id}/export`)} />
         ) : (
           <div className="empty-console">
             <h2>One officer, many calls</h2>

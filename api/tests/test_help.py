@@ -156,7 +156,7 @@ async def test_wages_owed_are_chased_then_a_claim_is_drafted(tmp_path):
     assert out == ["O_BYE"] and oc.verdict["answer"] == "promised"
     assert "W_PROMISED" in h.says() and h.case.status == "chasing" and h.case.next_action_at
     # a week passes; the employer has not paid
-    res = await followup.advance(h.case, 9)
+    res = await followup.advance(h.case)
     oc2 = OFFICE_CALLS[res["ran"]]
     assert oc2.state == "RINGING"
     await oc2.answer()

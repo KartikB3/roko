@@ -9,7 +9,6 @@ const VIDEO = process.env.NEXT_PUBLIC_VIDEO_URL || "";
 
 export default function Home() {
   const [replays, setReplays] = useState<ReplayIndexItem[]>([]);
-  const [phoneNote, setPhoneNote] = useState(false);
   useEffect(() => { getReplayIndex().then(setReplays); }, []);
   const featured = replays.find((r) => r.kind === "recorded") || replays.find((r) => r.featured) || replays[0];
   const hasRecorded = replays.some((r) => r.kind === "recorded");
@@ -18,18 +17,20 @@ export default function Home() {
     <main className="landing">
       <section className="hero">
         <div className="hero-copy">
-          <div className="eyebrow">Built for 1930, India's cyber fraud helpline</div>
-          <h1>Say what happened.<br /><span>Roko stops the money.</span></h1>
+          <div className="eyebrow">An AI that makes the call you can&apos;t</div>
+          <h1>Not sure it&apos;s real?<br /><span>Roko calls the real office for you.</span></h1>
           <p className="lede">
-            Fraud victims call in panic, often elderly, often not in English. Roko answers at once, in Hindi, Marathi or English,
-            asks only what is missing, and files the bank freeze request while the money can still be held.
+            A “your power will be cut tonight” SMS. A “CBI officer” on a video call. Wages your employer won&apos;t pay.
+            Tell Roko in Hindi, Marathi or English. It finds the office&apos;s official number in a checked list, tells you exactly
+            what it will say, calls only after you say yes, says it is an AI, asks one question, and brings back the answer.
+            Then it keeps going until it is solved.
           </p>
           <div className="cta">
-            <Link className="btn big primary" href={featured ? `/watch?id=${featured.id}` : "/watch"}>▶ {hasRecorded ? "Watch a real call" : "Watch a call"}</Link>
-            <Link className="btn big" href="/live">Try it live</Link>
-            <button className="btn big ghost" onClick={() => setPhoneNote((v) => !v)}>Phone line: Round 3</button>
+            <Link className="btn big primary" href="/help">▶ Try it: Roko calls for you</Link>
+            <Link className="btn big" href="/office">Play the office</Link>
+            <Link className="btn big ghost" href="/directory">The checked numbers</Link>
           </div>
-          {phoneNote ? <div className="note">The phone channel (Twilio Media Streams) is built and tested end to end over the Twilio protocol; a public Indian number opens in Round 3. Today, live calls run in the browser, including on a phone.</div> : null}
+          <div className="fineprint">Demo: calls ring the office page, or a test phone, instead of real offices. Money already gone? Roko still files the bank freeze request: <Link href={featured ? `/watch?id=${featured.id}` : "/watch"}>watch that flow</Link>.</div>
           {featured ? (
             <div className="hero-stats">
               <div><b>{featured.metrics.time_to_answer?.toFixed(1) ?? "0.8"} s</b><span>to answer</span></div>
@@ -58,18 +59,18 @@ export default function Home() {
       </section>
 
       <section className="how">
-        <h2>How a call works</h2>
+        <h2>How it works</h2>
         <ol className="steps">
-          <li><b>Tell the story</b>In any language, in one breath. Roko listens, then checks that no one is still asking for an OTP.</li>
-          <li><b>Two short questions</b>At most, and only for what is missing: the amount, the time or the bank.</li>
-          <li><b>One “haan”</b>The bank finds the debit from the registered mobile, amount and time; the caller just confirms it.</li>
-          <li><b>Spoken consent</b>Then the freeze request is filed and the acknowledgement number arrives by SMS.</li>
+          <li><b>Say what happened</b>In any language, in one breath: a message you doubt, money you are owed, a threat.</li>
+          <li><b>See the plan</b>Which office, which official number and where it was checked, the one question Roko will ask, and what it will never say. Nothing is dialled until you say yes.</li>
+          <li><b>Roko calls, as an AI</b>It says who it is and for whom, asks that one question, and reads the answer into a yes, no or date.</li>
+          <li><b>It keeps going</b>Tells you the answer, asks again when a promised date passes, drafts the free claim, or calls your family when you are threatened.</li>
         </ol>
-        <p className="principle"><b>AI understands, code decides.</b> The models only turn speech into text and fields. A fixed, tested flow decides every step, every number is checked, and every line Roko says was written and reviewed in advance.</p>
+        <p className="principle"><b>AI understands, code decides.</b> Models turn speech into text and fields. Code picks every step and every line, and a safety check runs on each sentence Roko says on a call: it never pays, agrees to anything, shares an OTP or PIN, says digits you didn&apos;t approve, or dials 112 or 1930.</p>
       </section>
 
       <section className="replay-list">
-        <h2>Calls you can watch</h2>
+        <h2>The report flow: money already gone</h2>
         <div className="cards">
           {replays.map((r) => (
             <Link key={r.id} href={`/watch?id=${r.id}`} className="rcard">
@@ -83,8 +84,8 @@ export default function Home() {
       </section>
 
       <footer className="foot">
-        Prototype for the Wispr Flow “Build for Bharat” hackathon. The ticket system, bank lookup, SMS and scammer list are simulated and labelled so.
-        Roko never calls anyone and never asks for an OTP, PIN or CVV.
+        Prototype for the Scaler × Wispr Flow hackathon. An independent demo service, not a government helpline. The bank lookup, ticket system and SMS
+        are simulated and labelled so; in demo mode Roko&apos;s calls ring the office page, not real offices. Roko never asks anyone for an OTP, PIN or CVV.
       </footer>
     </main>
   );

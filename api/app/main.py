@@ -316,12 +316,14 @@ def _case_or_404(case_id: str, request: Request) -> help_cases.Case:
 @app.get("/api/cases/{case_id}")
 async def get_case(case_id: str, request: Request) -> dict:
     c = _case_or_404(case_id, request)
-    live = [oc.public() for oc in OFFICE_CALLS.values() if oc.case.id == case_id and not oc.ended]
+    demo = settings.outcall_mode != "live"
+    live = [{**oc.public(), "join": f"/office?id={oc.id}&token={oc.token()}" if demo and oc.leg == "browser" else None}
+            for oc in OFFICE_CALLS.values() if oc.case.id == case_id and not oc.ended]
     return {"case": c.public(), "live_calls": live}
 
 
 @app.post("/api/cases/{case_id}/advance")
-async def advance_case(case_id: str, request: Request, days: int = 7) -> dict:
+async def advance_case(case_id: str, request: Request, days: int = 0) -> dict:
     """Demo only: move this case's clock forward and run any follow-up that falls due."""
     if settings.outcall_mode == "live":
         raise HTTPException(400, "the demo clock is off in live mode")

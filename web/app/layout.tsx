@@ -8,8 +8,8 @@ import "./globals.css";
 import Nav from "@/components/Nav";
 
 export const metadata: Metadata = {
-  title: "Roko · Say what happened. Roko stops the money.",
-  description: "A voice-first first responder for financial fraud: any victim, any language, any phone, a freeze request filed within minutes.",
+  title: "Roko · Not sure it's real? Roko calls the real office for you.",
+  description: "A voice AI that checks a doubtful message with the real office, chases money you are owed, and calls family when you are threatened: in Hindi, Marathi or English, only after you say yes.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b3d91" };

@@ -88,8 +88,10 @@ export class Speaker {
     if (v) u.voice = v;
     u.rate = item.slow ? 0.85 : item.caller ? 1.05 : 0.98;
     u.pitch = item.caller ? 1.25 : 1.0;
-    u.onend = done;
-    u.onerror = done;
+    // Chrome sometimes never fires onend (long lines, no voice installed): move on anyway.
+    const guard = setTimeout(() => { window.speechSynthesis.cancel(); done(); }, 3000 + item.text.length * 110);
+    u.onend = () => { clearTimeout(guard); done(); };
+    u.onerror = () => { clearTimeout(guard); done(); };
     window.speechSynthesis.speak(u);
   }
 }

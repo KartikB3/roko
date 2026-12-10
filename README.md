@@ -1,11 +1,18 @@
-# Roko: say what happened, Roko stops the money
+# Roko: not sure it's real? Roko calls the real office for you
 
-Roko is an AI first responder for financial fraud in India. A victim calls, tells the story in Hindi, Marathi, English or a mix, and Roko files the bank freeze request within minutes. It asks only for what is missing, confirms the payment with one "haan" instead of 12 spoken digits, takes spoken consent and sends the acknowledgement number by SMS. One officer supervises many calls from a live console and can take over with the full context.
+Roko is a voice AI that makes the phone call people can't or won't make. Tell it what happened, in Hindi, Marathi, English or a mix:
 
-**Why voice.** Victims find out with the phone still in their hand: scared, often elderly, often not comfortable reading English. Telling the story takes two minutes; typing a 12-digit transaction ID in that state does not happen. A call works on any phone, even one without data. Banks can still hold stolen money if it is reported fast, ideally within the first hour, but in Mumbai victims averaged 15 attempts to reach the 1930 helpline and one call in four was answered. In 2025, Indians filed 24,02,579 financial-fraud complaints and reported ₹22,495 crore lost.
+- **"Is this real?"** A "your power will be cut tonight, call this number" SMS, a "KYC pending" message, a "parcel held" text. Roko finds the organisation in a **checked directory of official numbers**, shows you exactly who it will call, on which number, where that number was checked, the one question it will ask and what it will never say, and calls only after you say yes. On the call it says it is an AI first, asks that one question, and tells you the answer: fake, real, or "call them yourself".
+- **"They owe me."** Unpaid wages, a deposit, a refund. Roko calls the employer on the number you give, asks by which date you will be paid (and mentions that monthly wages are due by the 7th of the next month), and **chases**: when a promised date passes it asks again, and if they refuse it drafts your free claim for the government's SAMADHAN portal.
+- **"I'm being threatened."** A fake CBI officer on a video call, a "digital arrest". Roko tells you no real agency does this, gets you off that call, and **calls someone in your family** to be with you. It never dials 112 or 1930 itself; it tells you to.
+- **"Money's already gone."** Roko hands over to the original report flow below, which files the bank freeze request in minutes.
+
+**Why voice, and why a call.** The people most targeted are the least able to check: elders, migrant workers, small shop owners, people who don't read English. Most scams work because the real office is hard to reach and the fake one picks up first. Roko reverses that: it reaches the real office for you, and every number it dials was read on the organisation's own site or a government page.
+
+The original flow is still here: Roko as an AI first responder for financial fraud. A victim calls, tells the story, and Roko files the bank freeze request within minutes, asks only for what is missing, confirms the payment with one "haan" instead of 12 spoken digits, takes spoken consent and sends the acknowledgement number by SMS. One officer supervises many calls from a live console.
 
 - **Demo video (3 min):** _link added at submission_
-- **Live link:** https://roko-five.vercel.app (start with **Watch a call**: it plays a full call in one click; **Try it live** needs Chrome and a microphone, 3 calls per visitor per day)
+- **Live link:** https://roko-five.vercel.app (shows v1 until this branch is deployed; then start with **Roko calls for you** and a scripted demo, which plays the person and the office in one page, or untick the box and open **Office side** on a second phone to play the office yourself)
 - **Deck:** [`docs/Roko-deck.pdf`](docs/Roko-deck.pdf)
 
 ## Run it
@@ -28,6 +35,22 @@ The phone channel needs a public HTTPS address for Twilio, so it runs on the dep
 
 ## What works today
 
+**v2: Roko calls the office for you** (`api/app/help/`, `api/app/outcall/`, `web/app/help`, `web/app/office`)
+
+- [x] Help line that sorts a call into four situations and asks only what that situation needs
+- [x] Checked directory (`api/app/data/directory.json`): 25 entries (electricity companies, banks, telecoms, India Post, RBI Ombudsman, consumer, labour and senior-citizen helplines), each with its source page and the date it was checked. 21 are read on the organisation's own site or a government page; 4 seen only on third-party pages are marked unverified and never dialled. Known answers (TRAI never disconnects numbers; no agency arrests on a video call) are given without a call, with the advisory cited
+- [x] The plan, before anything is dialled: office, number, source and date checked, the exact question in the person's language and in English, what is shared about them, and what Roko will never do. A spoken "haan" or a tap approves it
+- [x] The call itself, decided by code: Roko says it is an AI and for whom, asks the approved question, handles "who is this?", "hold on", "tell me the OTP" (refuses and hands back to the person), "you pay now" (refuses), asks up to twice more if unclear, and asks for a reference number
+- [x] **A safety check on every sentence Roko says on a call** (`api/app/outcall/guard.py`): no paying, transferring or promising money, no agreeing, accepting or signing, no OTP/PIN/CVV/password, and no digits the person did not approve. A blocked line is replaced, logged and counted on screen
+- [x] The reply is read by code into one answer (no such bill / bill unpaid / account holder only / a date / refused / already paid / coming); a model may read it too when a key is set, but its amounts, references and dates count only if they were actually said
+- [x] Follow-up: a promised date becomes a next-check date; the demo's "Jump to" button moves the case clock, Roko calls the employer again, and drafts the SAMADHAN claim when they don't pay
+- [x] Family call for threats, with the person's yes; Roko never dials 112, 100, 108, 1930, 1098, 181 or 1091 (`api/app/outcall/dialer.py`)
+- [x] Call-back: if the person hangs up while Roko is on the call, the answer comes back by a call (phone, Twilio) or on the case page (browser)
+- [x] Office side (`/office`): the demo office line. A signed join link rings any phone or tab; you answer and play MSEDCL, the employer or the family member, by voice or quick replies. With Twilio and `OFFICE_TEST_NUMBER` set, the call rings a real phone in the room instead
+- [x] Live mode (`OUTCALL_MODE=live`): only checked directory numbers, at most 3 calls a number a day. Short codes (1912) and Indian toll-free numbers need an Indian carrier, so live mode refuses them rather than fail quietly
+
+**v1: the report flow** (unchanged, now reached from the help line when money is already gone)
+
 - [x] Browser call in Hinglish, English and Marathi: microphone with turn detection, interruptions (barge-in), keypad entry, typed replies
 - [x] Phone call through a Twilio number over Media Streams (8 kHz audio both ways, barge-in with `clear`); built and tested, the public number opens for the Round 3 finale
 - [x] **Bank match: confirm, don't dictate.** Once amount, time and bank are known, the (simulated) bank finds the debit from the registered mobile, amount and time window, and the caller confirms it with one yes. If there is no match, Roko reads the UTR back in groups and accepts partial corrections ("nahi, aakhri 7 hai")
@@ -36,11 +59,31 @@ The phone channel needs a public HTTPS address for Twilio, so it runs on the dep
 - [x] Call recording and replay: every call leaves an event log (plus audio clips with keys) that the replay player runs; replays are static files, so they play even when the voice server sleeps
 - [x] Simulated ticket system (NCRP/CFCFRMS-style), bank lookup, SMS gateway and scammer registry, all labelled "Simulated", behind the same contracts a real integration would use
 - [x] Cost guard for the public link: 3 live calls per visitor per day, a $5 daily spend cap, past which the site offers replays, and hard caps per provider (Anthropic $2, Gemini $3, Google Cloud $5); past a cap Roko stops calling that provider and falls back down its chain
-- [x] 83 tests and CI: the call flow end to end in three languages, spoken numbers (हज़ार, lakh, डेढ़, साढ़े), digits spoken in Hindi, Marathi and English, validators, the API over WebSockets, a whole phone call over the Twilio protocol with fake speech services; GitHub Actions also builds and boots the Docker stack with no `.env`
+- [x] 123 tests and CI (the v2 help line, office calls, the safety check, the dialer's refusals and the whole demo path through the API and the office WebSocket are covered): the call flow end to end in three languages, spoken numbers (हज़ार, lakh, डेढ़, साढ़े), digits spoken in Hindi, Marathi and English, validators, the API over WebSockets, a whole phone call over the Twilio protocol with fake speech services; GitHub Actions also builds and boots the Docker stack with no `.env`
 
-**Opens in Round 3:** an Indian number, WhatsApp, "Ask Roko before you pay" (catching a scam while it is happening), more languages, voice takeover by an officer, an evidence PDF, and real integrations with the 1930 ticket system and banks.
+**Not yet:** an Indian carrier (Exotel or Vobiz) so live mode can dial short codes and toll-free numbers; a scheduler that runs follow-ups daily instead of the demo clock; bridging the family member into the person's phone call; more directory entries, checked by a person on a schedule; WhatsApp.
 
 ## How it works
+
+### v2: a call Roko places
+
+```
+ person ─ help line (phone or browser) ─▶ HelpFlow (api/app/help/flow.py)
+                                           situation → details → PLAN ──"haan"──▶ dialer
+                                                                                   │
+            checked directory ◀── only numbers from here, or the person's own contact
+                                                                                   ▼
+                                         OfficeCall (api/app/outcall/office.py)
+                     INTRO "I'm an AI, calling for Kartik" → ASK → LISTEN ⇄ CLARIFY / HOLD → REF → BYE
+                     every line → guard.py   every reply → hear.py (one structured answer)
+                                                                                   │
+             office leg: browser office page (/office, signed link) or Twilio phone stream
+                                                                                   ▼
+                                   answer → the person (in the call, or by call-back)
+                                   follow-up ladder → ask again → SAMADHAN claim draft
+```
+
+### v1: the report flow
 
 ```
  Caller ── phone (Twilio Media Streams, 8 kHz) ─┐
@@ -87,7 +130,8 @@ A prototype phone call costs about ₹9 and a production call in India ₹2.4–
 ## Safety and privacy
 
 - Roko never asks for an OTP, PIN or CVV; if a caller starts reading one out, Roko stops them, and the digits are removed before the transcript, the logs or any model sees them.
-- Roko never calls anyone; updates come only by SMS, and every call ends with that warning, because "refund recovery" calls are the next scam.
+- Roko places a call only after the person hears the plan and says yes, only to a checked official number or a contact the person gave, says it is an AI first, and never shares an OTP, PIN or ID or agrees to anything. Every sentence passes a code check before it is spoken. It never calls 112 or 1930, and never calls the person unless they asked it to call back.
+- Roko never asks for money, and every report call still ends with the warning that "refund recovery" calls are the next scam.
 - Consent is spoken and recorded before filing. Caller numbers are masked on every screen, log and replay; only the last four digits of an account are ever stored.
 - Every decision is in the event log, and replays and simulated systems are labelled as such everywhere they appear.
 
@@ -99,14 +143,18 @@ See [docs/SAFETY.md](docs/SAFETY.md).
 docker-compose.yml   proxy (Caddy :8080), web, api, govmock
 .env.example         every key, left blank
 api/                 FastAPI: channels, pipeline, understanding, flow, templates, recorder, tests
-  app/flow.py          the call flow (state machine)
+  app/help/            v2 help line: situations, plans, cases, follow-ups, every line Roko says
+  app/outcall/         v2 calls Roko places: the office call, the safety check, reading replies, dialer, legs
+  app/data/directory.json  the checked directory of official numbers
+  app/access.py        console passcode, judge code, signed per-call links
+  app/flow.py          the report flow (state machine)
   app/nlu/             Haiku → Gemini → rules, and the code that validates their output
   app/speech/          Gemini STT, Google TTS, mu-law codec, turn detection
   app/session.py       one live call, any channel
   app/twilio.py        phone channel
   scripts/             seed replays, publish a recorded call as a replay
 govmock/             simulated ticket system, bank lookup, SMS and scammer registry
-web/                 Next.js: landing, watch a call, try it live, officer console
+web/                 Next.js: landing, Roko calls for you, office side, checked numbers, watch a call, report flow, console
   public/replays/      replays served as static files
 deploy/              Cloud Run build and deploy
 docs/                design, costs, safety, deployment
@@ -119,4 +167,4 @@ cd api && pip install -r requirements-dev.txt && python -m pytest -q
 cd web && npm ci && npm run typecheck && npm run build
 ```
 
-Built for the Wispr Flow "Build for Bharat" hackathon by Kartik Bulusu.
+Built for the Scaler × Wispr Flow "India Runs on Voice" hackathon by Kartik Bulusu. No code was copied from other entries; the ideas this version answers are credited in the pitch.

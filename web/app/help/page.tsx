@@ -1,0 +1,220 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import CasePanel from "@/components/CasePanel";
+import Phone from "@/components/Phone";
+import { apiBase, getHealth, Health, visitorId, wsUrl } from "@/lib/api";
+import { useLiveCall } from "@/lib/useLiveCall";
+
+// Roko calls the office for you. The person's phone on the left, the case on the right.
+// A scripted demo can play both the person and the office from this one page, for a
+// single-screen pitch; otherwise the office is played on /office (any phone or tab).
+
+type Scenario = { name: string; lang: string; person: string[]; office: string[] };
+
+const SCENARIOS: Scenario[] = [
+  {
+    name: "Fake electricity SMS (MSEDCL)",
+    lang: "hi",
+    person: [
+      "Bijli wale ka message aaya hai, MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega, is number pe call karo",
+      "Consumer number 1700 1234 5678 hai",
+      "Kartik",
+      "Haan, call kar do",
+    ],
+    office: [
+      "Main check karta hoon. Is consumer number par koi bakaya nahi hai, aur MSEDCL personal number se aise message nahi bhejta, ye fraud hai",
+      "Complaint number 4471 2093 hai",
+    ],
+  },
+  {
+    name: "Wages not paid (employer)",
+    lang: "hi",
+    person: [
+      "Maine do mahine kaam kiya, malik ne November ki 12,000 rupaye salary nahi di",
+      "Sharma Construction",
+      "98765 43210",
+      "Ramesh",
+      "Haan",
+    ],
+    office: ["Haan haan, agle hafte de denge"],
+  },
+  {
+    name: "Fake CBI video call (family)",
+    lang: "hi",
+    person: [
+      "Ek CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega",
+      "Haan abhi bhi call pe hai",
+      "Meri behen ko bulao, 98123 12345",
+      "Sunita",
+      "Haan",
+    ],
+    office: ["Haan, main abhi usko call karti hoon"],
+  },
+];
+
+const CHIPS = ["Haan", "Nahi", "Pata nahi", "Bijli katne ka message aaya hai", "Malik ne salary nahi di", "Police wala dhamki de raha hai"];
+
+export default function HelpPage() {
+  const call = useLiveCall();
+  const [health, setHealth] = useState<Health | null | undefined>(undefined);
+  const [text, setText] = useState("");
+  const [lang, setLang] = useState("hi");
+  const [judgeCode, setJudgeCode] = useState("");
+  const [scenario, setScenario] = useState<Scenario | null>(null);
+  const [step, setStep] = useState(0);
+  const [autoOffice, setAutoOffice] = useState(true);
+  const [polled, setPolled] = useState<{ case?: any; live_calls?: any[] } | null>(null);
+  const [advancing, setAdvancing] = useState(false);
+  const officeSocks = useRef<Set<string>>(new Set());
+
+  useEffect(() => { getHealth(visitorId()).then((h) => setHealth(h)); }, []);
+
+  const s = call.state;
+  const caseId: string | undefined = s.caseInfo?.id;
+  const caseToken = s.caseToken;
+
+  // Scripted person: answers each time Roko asks something.
+  const last = s.transcript[s.transcript.length - 1];
+  useEffect(() => {
+    if (!scenario || call.status !== "live" || !last || last.who !== "roko" || s.ended) return;
+    if (["P_CALLING", "P_WAITING"].includes(last.key || "")) return;
+    if (last.key === "P_ANYTHING_ELSE") return;
+    const id = setTimeout(() => {
+      if (step < scenario.person.length) {
+        call.sayAsCaller(scenario.person[step], scenario.lang);
+        setStep(step + 1);
+      }
+    }, 1200);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [last?.seq, call.status]);
+
+  // Scripted office: joins the ringing call with its signed link and answers.
+  const playOffice = useCallback((join: string, lines: string[]) => {
+    const u = new URL(join, window.location.origin);
+    const id = u.searchParams.get("id");
+    const token = u.searchParams.get("token");
+    if (!id || !token || officeSocks.current.has(id)) return;
+    officeSocks.current.add(id);
+    const ws = new WebSocket(wsUrl(`/ws/office/${id}?token=${encodeURIComponent(token)}`));
+    let i = 0;
+    ws.onopen = () => setTimeout(() => ws.send(JSON.stringify({ type: "answer" })), 1500);
+    ws.onmessage = (m) => {
+      const e = JSON.parse(m.data);
+      if (e.type === "office_say" && e.key && ["O_ASK", "O_CLARIFY", "O_CLARIFY_WAGES", "O_REF_ASK", "O_WHO", "O_HELLO"].includes(e.key)) {
+        const line = lines[i] ?? (e.key === "O_REF_ASK" ? "Reference number nahi hai" : lines[lines.length - 1]);
+        i += 1;
+        setTimeout(() => ws.send(JSON.stringify({ type: "utterance", text: line, source: "typed" })), 1800);
+      }
+      if (e.type === "office_verdict") setTimeout(() => ws.close(), 500);
+    };
+  }, []);
+
+  useEffect(() => {
+    const join = s.office?.join;
+    if (autoOffice && scenario && join && s.office?.state === "RINGING") playOffice(join, scenario.office);
+  }, [s.office?.join, s.office?.state, autoOffice, scenario, playOffice]);
+
+  // After the call (or for follow-ups), the case page polls.
+  useEffect(() => {
+    if (!caseId || !caseToken) return;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const r = await fetch(`${apiBase()}/api/cases/${caseId}?token=${caseToken}`, { cache: "no-store" });
+        if (r.ok && !stop) setPolled(await r.json());
+      } catch { /* offline for a moment */ }
+    };
+    tick();
+    const id = setInterval(tick, call.status === "live" ? 4000 : 2000);
+    return () => { stop = true; clearInterval(id); };
+  }, [caseId, caseToken, call.status]);
+
+  useEffect(() => {
+    const live = polled?.live_calls?.[0];
+    if (autoOffice && scenario && live?.join && live.state === "RINGING") playOffice(live.join, ["Abhi paise nahi hai, nahi denge"]);
+  }, [polled, autoOffice, scenario, playOffice]);
+
+  const advance = async () => {
+    if (!caseId || !caseToken) return;
+    setAdvancing(true);
+    try {
+      await fetch(`${apiBase()}/api/cases/${caseId}/advance?token=${caseToken}`, { method: "POST" });
+    } finally {
+      setAdvancing(false);
+    }
+  };
+
+  const live = call.status === "live" || call.status === "connecting";
+  const keyless = health && health.mode === "no-key";
+  const begin = (mode: "voice" | "text", sc: Scenario | null = null) => {
+    setScenario(sc);
+    setStep(0);
+    setPolled(null);
+    officeSocks.current.clear();
+    call.start({ mode, language: sc?.lang || lang, flow: "help", code: judgeCode || undefined });
+  };
+  const yes = () => call.sendText(s.language === "en" ? "yes" : "haan");
+  const no = () => call.sendText(s.language === "en" ? "no" : "nahi");
+
+  return (
+    <main className="split-page">
+      <div className="replay-head">
+        <div>
+          <h1>Roko calls the real office for you</h1>
+          <p className="muted">
+            Tell Roko what happened: a message you&apos;re not sure about, wages someone owes you, or a threat. It finds the office&apos;s
+            official number in a <Link href="/directory">checked list</Link>, tells you exactly what it will say, and calls only after you say yes.
+            In this demo the call rings the <Link href="/office">office side</Link> (any phone or tab) instead of the real office.
+          </p>
+        </div>
+      </div>
+      {health === null ? <div className="note warn">The voice server isn&apos;t reachable.</div> : null}
+      {keyless ? <div className="note">No keys on this server: the browser&apos;s own speech and the rule-based reader are used.</div> : null}
+      {call.message ? <div className="note warn">{call.message}</div> : null}
+
+      <div className="split">
+        <div className="phone-col">
+          <Phone s={s} elapsed={call.elapsed} active={live} onCall={health === null ? undefined : () => begin("voice")}
+                 onHangup={call.hangup} onDtmf={call.dtmf} interim={call.interim} listening={call.listening}
+                 callLabel="Call Roko (mic)" />
+          {!live && call.status !== "ended" ? (
+            <div className="live-start">
+              {keyless ? (
+                <label className="small">Language&nbsp;
+                  <select value={lang} onChange={(e) => setLang(e.target.value)}>
+                    <option value="hi">Hindi / Hinglish</option><option value="mr">Marathi</option><option value="en">English</option>
+                  </select>
+                </label>
+              ) : null}
+              <button className="btn" onClick={() => begin("text")} disabled={health === null}>Type instead</button>
+            </div>
+          ) : null}
+          {call.status === "ended" ? <button className="btn primary" onClick={() => location.reload()}>New call</button> : null}
+          {live ? (
+            <form className="typebox" onSubmit={(e) => { e.preventDefault(); call.sendText(text); setText(""); }}>
+              <input value={text} onChange={(e) => setText(e.target.value)} placeholder={call.mode === "voice" ? "Speak, or type here" : "Type what you'd say"} />
+              <button className="btn primary">Send</button>
+            </form>
+          ) : null}
+          {live ? <div className="chips">{CHIPS.map((c) => <button key={c} onClick={() => call.sendText(c)}>{c}</button>)}</div> : null}
+          <details className="drawer" open>
+            <summary>Demo drawer</summary>
+            <div className="small muted">Scripted demos type the person&apos;s lines into a live call and, if you leave the box ticked, answer as the office from this page too. Every line is labelled computer-generated.</div>
+            <div className="drawer-row">
+              {SCENARIOS.map((sc) => <button key={sc.name} className="btn ghost" disabled={live || health === null} onClick={() => begin("text", sc)}>{sc.name}</button>)}
+            </div>
+            <label className="toggle"><input type="checkbox" checked={autoOffice} onChange={(e) => setAutoOffice(e.target.checked)} /> Play the office from this page (untick to answer on /office)</label>
+            <label className="small">Judge code&nbsp;<input value={judgeCode} onChange={(e) => setJudgeCode(e.target.value)} placeholder="optional" /></label>
+          </details>
+        </div>
+        <CasePanel s={s} caseData={polled?.case} liveCalls={polled?.live_calls}
+                   onApprove={live ? yes : undefined} onDecline={live ? no : undefined}
+                   onAdvance={advance} advancing={advancing}
+                   officeHint={scenario && autoOffice ? "This page will answer it in a moment." : null} />
+      </div>
+    </main>
+  );
+}

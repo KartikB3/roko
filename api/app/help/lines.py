@@ -155,7 +155,7 @@ LINES: dict[str, dict[str, str]] = {
     },
     "W_PLAN": {
         "hi": "मैं {employer} को {phone} पर कॉल करूँगा, बताऊँगा कि मैं {name} की तरफ़ से AI सहायक हूँ, और पूछूँगा कि {period}की ₹{amount} की तनख़्वाह कब मिलेगी। यह भी बताऊँगा कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है। न कोई धमकी दूँगा, न किसी बात पर हाँ कहूँगा। कॉल करूँ?",
-        "en": "I'll call {employer} on {phone}, say I'm an AI assistant calling for {name}, and ask when the ₹{amount} wages {period_en}will be paid. I'll mention that monthly wages are due by the 7th of the next month. I won't threaten them or agree to anything. Shall I call?",
+        "en": "I'll call {employer} on {phone}, say I'm an AI assistant calling for {name}, and ask when the ₹{amount} wages{period_en} will be paid. I'll mention that monthly wages are due by the 7th of the next month. I won't threaten them or agree to anything. Shall I call?",
         "mr": "मी {employer} यांना {phone} वर फोन करेन, सांगेन की मी {name} यांच्या वतीने AI सहाय्यक आहे, आणि विचारेन की {period}चा ₹{amount} पगार कधी मिळेल. महिन्याचा पगार पुढच्या महिन्याच्या 7 तारखेपर्यंत द्यायचा असतो, हेही सांगेन. धमकी देणार नाही, कशालाही होकार देणार नाही. फोन करू?",
     },
     "W_PROMISED": {
@@ -310,7 +310,7 @@ QUESTIONS: dict[str, dict[str, str]] = {
     },
     "wages": {
         "hi": "{period}की ₹{amount} की तनख़्वाह {name} को किस तारीख़ तक मिल जाएगी? बता दूँ कि महीने की तनख़्वाह अगले महीने की 7 तारीख़ तक देनी होती है।",
-        "en": "by which date will {name} get the ₹{amount} wages {period_en}? For reference, monthly wages are due by the 7th of the following month.",
+        "en": "by which date will {name} get the ₹{amount} wages{period_en}? For reference, monthly wages are due by the 7th of the following month.",
         "mr": "{period}चा ₹{amount} पगार {name} यांना कोणत्या तारखेपर्यंत मिळेल? महिन्याचा पगार पुढच्या महिन्याच्या 7 तारखेपर्यंत द्यायचा असतो.",
     },
     "family": {

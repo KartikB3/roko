@@ -12,6 +12,28 @@ export function wsUrl(path: string): string {
   return `${proto}//${window.location.host}${path}`;
 }
 
+// The console passcode, if this server has one. Kept in this browser only.
+export function consoleCode(): string {
+  try {
+    return localStorage.getItem("roko-console-code") || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setConsoleCode(code: string) {
+  try {
+    localStorage.setItem("roko-console-code", code);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function withCode(url: string): string {
+  const c = consoleCode();
+  return c ? `${url}${url.includes("?") ? "&" : "?"}code=${encodeURIComponent(c)}` : url;
+}
+
 export interface Health {
   ok: boolean;
   mode: "full" | "partial" | "no-key";
@@ -21,6 +43,9 @@ export interface Health {
   spend_cap_usd: number;
   calls_left_today: number | null;
   live_calls: number;
+  console_locked?: boolean;
+  outcall_mode?: string;
+  office_leg?: string;
 }
 
 export async function getHealth(visitor?: string): Promise<Health | null> {

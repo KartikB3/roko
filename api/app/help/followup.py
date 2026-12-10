@@ -45,9 +45,13 @@ def due(c: C.Case) -> bool:
     return c.now().date() >= date.fromisoformat(c.next_action_at)
 
 
-async def advance(c: C.Case, days: int) -> dict:
-    """Move the case clock (demo only) and run whatever has come due."""
-    c.clock_offset_days += max(0, min(int(days), 60))
+async def advance(c: C.Case, days: int = 0) -> dict:
+    """Move the case clock (demo only) and run whatever has come due. days=0 jumps to the
+    next follow-up date."""
+    if days <= 0 and c.next_action_at:
+        days = max(1, (date.fromisoformat(c.next_action_at) - c.now().date()).days)
+    days = max(0, min(int(days), 60))
+    c.clock_offset_days += days
     c.log(f"Demo clock moved {days} days forward")
     C.save(c)
     ran = None
@@ -114,6 +118,7 @@ async def on_followup_verdict(c: C.Case, v: dict) -> None:
     amount = fmt_inr(int((c.plan.facts or {}).get("amount_inr") or 0)) if c.plan else "0"
     c.verdict = v
     a = v.get("answer")
+    c.log(f"Answer from {emp}: {a}" + (f" (by {v['promised_date']})" if v.get("promised_date") else ""))
     if a == "promised" and v.get("promised_date") and c.ladder_step <= 2:
         pd = date.fromisoformat(v["promised_date"])
         c.next_action_at = (pd + timedelta(days=1)).isoformat()

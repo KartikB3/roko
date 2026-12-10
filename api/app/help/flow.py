@@ -134,7 +134,10 @@ class HelpFlow:
     async def on_said(self, text: str, said: Said) -> None:
         if self.ended:
             return
-        if said.language in ("hi", "en", "mr") and len(text.split()) >= 2 and said.language != self.case.language:
+        # Names, numbers and company names ("Sharma Construction") say nothing about the language.
+        free_talk = self.expecting_for_nlu() not in ("name", "employer", "employer_phone", "family", "fact")
+        if (said.language in ("hi", "en", "mr") and free_talk and len(text.split()) >= 3
+                and said.language != self.case.language):
             self.case.language = said.language
             await self.emit("language", {"language": said.language})
         if said.sensitive:
@@ -395,7 +398,11 @@ class HelpFlow:
         self.office_call = oc
         self.case.status = "calling"
         await self.push_case()
-        await self.say("P_CALLING", office=plan.office_name)
+        office: Any = plan.office_name
+        if plan.purpose == "family":
+            rel = self.case.details.get("relation")
+            office = {lng: L.relation_word(rel, lng) for lng in ("hi", "en", "mr")} if rel in L.RELATIONS else office
+        await self.say("P_CALLING", office=office)
         await self.set_state("CALLING")
 
     async def relay(self, kind: str, evt: dict) -> None:
@@ -431,8 +438,12 @@ class HelpFlow:
             return
         for key, kw in keys:
             await self.say(key, **kw)
-        if v.get("reference") and self.sms and c.msisdn:
-            await self.sms(c.msisdn, f"ROKO (demo): {v.get('office')} answered '{v.get('answer')}'. Ref {v['reference']}.")
+        if self.sms and c.msisdn and purpose == "verify" and v.get("answer") in ("no", "yes", "need_person"):
+            what = {"no": "no unpaid bill, notice or message from them. The message you got is fake; don't pay or call it.",
+                    "yes": "a bill is unpaid. Pay only in their own app or website, never through the message.",
+                    "need_person": "they will only speak to the account holder. Call them yourself on " + (c.plan.number_display if c.plan else "their official number") + "."}[v["answer"]]
+            ref = f" Ref {v['reference']}." if v.get("reference") else ""
+            await self.sms(c.msisdn, f"ROKO (demo): {v.get('office')} says {what}{ref}")
         if purpose == "family" and v.get("answer") != "yes" and self._try("family_round") < 2:
             await self.set_state("T_FAMILY")
             return
@@ -552,9 +563,9 @@ class HelpFlow:
         m = self.case.details.get("month")
         if m and m in L.MONTHS:
             hi, en = L.MONTHS[m]
-            return {"hi": f"{hi} ", "en": f"{hi} ", "mr": f"{hi} "}, f"for {en} "
+            return {"hi": f"{hi} ", "en": f"{hi} ", "mr": f"{hi} "}, f" for {en}"
         if m == "last_month":
-            return {"hi": "पिछले महीने ", "en": "पिछले महीने ", "mr": "मागच्या महिन्या"}, "for last month "
+            return {"hi": "पिछले महीने ", "en": "पिछले महीने ", "mr": "मागच्या महिन्या"}, " for last month"
         return {"hi": "", "en": "", "mr": ""}, ""
 
     async def plan_wages(self) -> None:
@@ -713,8 +724,9 @@ class HelpFlow:
 
 def claim_text(c: C.Case) -> str:
     d = c.details
-    per = d.get("month") or "the period worked"
-    tries = [t["text"] for t in c.timeline if "Answer from" in t["text"] or "promised" in t["text"]]
+    m = d.get("month")
+    per = "last month" if m == "last_month" else (m.capitalize() if m else "the period worked")
+    tries = [f'{t["at"][:10]}: {t["text"]}' for t in c.timeline if t["text"].startswith("Answer from")]
     lines = [
         "Claim for unpaid wages (Code on Wages, 2019)",
         f"Worker: {d.get('first_name') or '[name]'}",

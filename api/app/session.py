@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable, Optional
 
 from . import templates as T
+from . import bridge
 from .bus import bus
 from .config import settings
 from .db import DB
@@ -111,6 +112,42 @@ class CallSession:
             self.flow = CallFlow(self.complaint, _gov, self._on_flow_event, now=now_ist)
         self._ticker_task: Optional[asyncio.Task] = None
         self.on_end: Optional[Callable[[], Awaitable[None]]] = None
+        self.call_sid: Optional[str] = None      # Twilio's id for this call, on the phone channel
+        self._wire(self.flow)
+
+    # ---------- joining calls (phone channel only) ----------
+
+    def _wire(self, flow: Any) -> None:
+        flow.can_transfer = self._can_transfer
+        flow.transfer = self._transfer
+        flow.can_join = self._can_join
+        flow.join_office = self._join_office
+
+    def _can_join(self) -> bool:
+        return bool(self.channel == "phone" and self.call_sid and bridge.ready())
+
+    def _can_transfer(self) -> bool:
+        return self._can_join() and bool(settings.handoff_number)
+
+    async def _quiet(self, *others: Any, limit: float = 20.0) -> None:
+        """Wait until Roko has finished speaking on this call (and on the other calls)."""
+        end = time.monotonic() + limit
+        await asyncio.sleep(0.3)
+        while time.monotonic() < end and (self.speaking or any(getattr(o, "speaking", False) for o in others)):
+            await asyncio.sleep(0.2)
+        await asyncio.sleep(0.4)
+
+    async def _transfer(self, summary: str) -> bool:
+        if not self._can_transfer():
+            return False
+        await self._quiet()
+        return await bridge.transfer(self.call_sid or "", summary, self.complaint.language)
+
+    async def _join_office(self, oc: Any) -> bool:
+        if not (self._can_join() and getattr(oc, "leg", "") == "phone" and getattr(oc, "twilio_sid", None)):
+            return False
+        await self._quiet(oc)
+        return await bridge.join(f"roko-{oc.id}", [self.call_sid or "", oc.twilio_sid])
 
     # ---------- lifecycle ----------
 
@@ -165,6 +202,7 @@ class CallSession:
         cf = CallFlow(self.complaint, _gov, self._on_flow_event, now=now_ist)
         cf.state = "STORY"
         cf.answered_at = cf.now()
+        self._wire(cf)
         self.flow = cf
         await self.emit("flow", {"flow": "report"})
         nlu = await understand(text, expecting=None, now=now_ist(), context={}, on_cost=self.add_cost)

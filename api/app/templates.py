@@ -127,6 +127,11 @@ LINES: dict[str, dict[str, str]] = {
         "en": "Stop! Never share an OTP with anyone, not even me.",
         "mr": "थांबा! OTP कोणालाही सांगू नका, मलाही नाही.",
     },
+    "HANDOFF_SAVED": {
+        "hi": "इस डेमो लाइन पर अभी कोई अधिकारी नहीं है जिससे मैं आपको जोड़ सकूँ। आपकी सारी बात सेव है। अगर यह असली धोखाधड़ी है तो अभी 1930 पर ख़ुद कॉल कीजिए।",
+        "en": "There's no officer on duty on this demo line to connect you to. Everything you said is saved. If this is a real fraud, call 1930 yourself now.",
+        "mr": "या डेमो लाइनवर आत्ता तुम्हाला जोडण्यासाठी कोणी अधिकारी नाही. तुम्ही सांगितलेलं सगळं सेव्ह आहे. ही खरी फसवणूक असेल तर आत्ताच स्वतः 1930 वर फोन करा.",
+    },
     "HANDOFF": {
         "hi": "मैं आपको अभी हमारी टीम के एक व्यक्ति से जोड़ रहा हूँ, आपको दोबारा कुछ नहीं बताना पड़ेगा।",
         "en": "I'm connecting you to a person on our team now; you won't have to repeat anything.",

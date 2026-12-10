@@ -32,10 +32,12 @@ Roko only calls out on Sunday: "Call me" rings the judge, then Roko rings the of
    | `JUDGE_CODE` | a word you tell the judges; "Call me" needs it |
    | `CONSOLE_PASSCODE` | locks the console, case pages and the office switchboard |
    | `DAILY_SPEND_CAP_USD` | **15** for Sunday (default 5 stops calls after about a dozen demos) |
+   | `HANDOFF_NUMBER` | optional: the phone that rings when a caller asks for a person, or on a console take-over. It hears a short summary first. Without it Roko says nobody is on duty, and never "connecting you" |
    | `OFFICE_TEST_NUMBER`, `FAMILY_TEST_NUMBER` | optional: a phone that always plays the office or the family. The "Call me" form's second phone overrides it per call |
 
    With the auth token set, webhooks with a bad signature are rejected, and an audio stream only starts with the one-time token Roko issued for that call.
-6. **First real call.** Open `/help`, enter the judge code in the demo drawer, type your mobile in "Call me on my phone", leave the second phone empty, and answer the office on `/office` from a laptop. Then try with a second phone as the office.
+6. **Joined calls.** When both calls are on real phones, a family member who says yes, or an office that will only speak to the person, is joined to the person's call in a Twilio conference, and Roko steps out. Browser calls are never joined; Roko gives the usual answer instead.
+7. **First real call.** Open `/help`, enter the judge code in the demo drawer, type your mobile in "Call me on my phone", leave the second phone empty, and answer the office on `/office` from a laptop. Then try with a second phone as the office.
 
 What it costs: about ₹4.5 a minute per leg to an Indian mobile ($0.0496 + $0.004 for the audio stream). One "Is this real?" demo is two legs of about 2 minutes: roughly ₹18–20.
 

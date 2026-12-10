@@ -214,6 +214,26 @@ LINES: dict[str, dict[str, str]] = {
         "en": "I'll call your {relation} on {phone} and tell them you got a threatening call and need them now. Nothing else. Shall I call?",
         "mr": "मी तुमच्या {relation} ला {phone} वर फोन करून सांगेन की तुम्हाला धमकीचा कॉल आला आहे आणि तुम्हाला त्यांची गरज आहे. बाकी काही सांगणार नाही. फोन करू?",
     },
+    "T_JOINING": {
+        "hi": "आपकी {relation} लाइन पर हैं। मैं उन्हें अभी इसी कॉल पर जोड़ रहा हूँ, फिर मैं हट जाऊँगा। ख़तरा लगे तो ख़ुद 112 पर कॉल कीजिए।",
+        "en": "Your {relation} is on the line. I'm joining them to this call now, then I'll step out. If you feel in danger, call 112 yourself.",
+        "mr": "तुमच्या {relation} लाइनवर आहेत. मी त्यांना आत्ता याच कॉलवर जोडतोय, मग मी बाजूला होईन. धोका वाटला तर स्वतः 112 वर फोन करा.",
+    },
+    "P_JOIN_OFFICE": {
+        "hi": "{office} आपसे सीधे बात करना चाहता है। मैं आपको अभी उनसे जोड़ रहा हूँ। याद रखिए: OTP या PIN किसी को मत बताइए, उन्हें भी नहीं।",
+        "en": "{office} wants to speak to you directly. I'm connecting you to them now. Remember: never tell anyone an OTP or PIN, not even them.",
+        "mr": "{office} तुमच्याशी थेट बोलू इच्छितं. मी तुम्हाला आत्ता त्यांच्याशी जोडतोय. लक्षात ठेवा: OTP किंवा PIN कोणालाही सांगू नका, त्यांनाही नाही.",
+    },
+    "P_HANDOFF": {
+        "hi": "मैं आपको अभी हमारी टीम के एक व्यक्ति से जोड़ रहा हूँ। उन्हें आपकी बात पहले से पता होगी।",
+        "en": "I'm connecting you to a person on our team now. They'll already know what you told me.",
+        "mr": "मी तुम्हाला आत्ता आमच्या टीममधील एका व्यक्तीशी जोडतोय. तुम्ही सांगितलेलं त्यांना आधीच माहीत असेल.",
+    },
+    "P_HANDOFF_SAVED": {
+        "hi": "इस डेमो लाइन पर अभी कोई व्यक्ति नहीं है जिससे मैं आपको जोड़ सकूँ। आपकी सारी बात सेव है। अगर पैसे गए हैं तो 1930 पर, और ख़तरा हो तो 112 पर ख़ुद कॉल कीजिए।",
+        "en": "There's no person on duty on this demo line to connect you to. Everything you said is saved. If money was taken, call 1930 yourself; if you're in danger, call 112.",
+        "mr": "या डेमो लाइनवर आत्ता तुम्हाला जोडण्यासाठी कोणी व्यक्ती नाही. तुम्ही सांगितलेलं सगळं सेव्ह आहे. पैसे गेले असतील तर स्वतः 1930 वर, आणि धोका असेल तर 112 वर फोन करा.",
+    },
     "T_COMING": {
         "hi": "आपकी {relation} ने कहा कि वे अभी आपको कॉल कर रही हैं। उस दूसरे नंबर का फ़ोन मत उठाइए। ख़तरा लगे तो ख़ुद 112 पर कॉल कीजिए, और शिकायत के लिए 1930 पर।",
         "en": "Your {relation} said they're calling you right now. Don't pick up that other number. If you feel in danger, call 112 yourself; to report it, call 1930.",
@@ -268,6 +288,14 @@ LINES: dict[str, dict[str, str]] = {
     "O_REF_ASK": {
         "hi": "धन्यवाद। क्या इस बात का कोई रेफ़रेंस नंबर मिल सकता है?",
         "en": "Thank you. Could I have a reference number for this?",
+    },
+    "O_CONNECTING": {
+        "hi": "धन्यवाद। मैं आपको अभी {name} से इसी कॉल पर जोड़ रहा हूँ, लाइन पर रहिए।",
+        "en": "Thank you. I'm connecting you to {name} on this call now; please stay on the line.",
+    },
+    "O_BRING_PERSON": {
+        "hi": "ठीक है। एक मिनट रुकिए, मैं {name} को इसी कॉल पर जोड़ रहा हूँ।",
+        "en": "Understood. One moment please, I'm bringing {name} onto this call.",
     },
     "O_BYE": {"hi": "बहुत धन्यवाद, बस इतना ही था। नमस्ते।", "en": "Thank you very much, that's all. Goodbye."},
     "O_SAFE": {

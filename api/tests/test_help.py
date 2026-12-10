@@ -251,3 +251,98 @@ async def test_the_number_in_the_message_is_flagged(tmp_path):
     assert out[:2] == ["P_FLAG_NUMBER", "P_ASK_FACT"]
     assert "98765 12345" in h.texts()[-2] and h.case.details["message_number_official"] is False
     assert any(k == "flag" and p.get("kind") == "scam_number" for k, p in h.events)
+
+
+def phone_legs(h, ok=True):
+    """Pretend both calls are real phone calls that can be joined."""
+    joined = []
+
+    async def join_office(oc):
+        joined.append(oc.id)
+        return ok
+    h.flow.can_join = lambda: True
+    h.flow.join_office = join_office
+    return joined
+
+
+async def phone_office(h):
+    oc = h.office()
+    oc.leg, oc.twilio_sid = "phone", "CA" + "1" * 32
+    await oc.answer()
+    return oc
+
+
+async def test_family_who_says_yes_is_joined_to_the_call(tmp_path):
+    h = Help(tmp_path)
+    joined = phone_legs(h)
+    await h.flow.start()
+    await h.turn("CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega")
+    await h.turn("haan abhi bhi call pe hai")
+    await h.turn("Meri behen ko bulao, 98123 12345")
+    await h.turn("Sunita")
+    await h.turn("haan")
+    oc = await phone_office(h)
+    out = await h.office_says("Haan main abhi usko call karti hoon")
+    assert out == ["O_CONNECTING"] and oc.verdict["join"] is True
+    assert joined == [oc.id] and "T_JOINING" in h.says() and "T_COMING" not in h.says()
+    assert any(k == "bridge" for k, _ in h.events) and h.flow.ended
+
+
+async def test_office_that_needs_the_person_is_joined_to_them_not_told_secrets(tmp_path):
+    h = Help(tmp_path, lang="en")
+    joined = phone_legs(h)
+    await h.flow.start()
+    await h.turn("I got an SMS from HDFC saying my account will be blocked today unless I update KYC")
+    await h.turn("I don't know")
+    await h.turn("Priya")
+    await h.turn("yes")
+    oc = await phone_office(h)
+    out = await h.office_says("Please tell me the OTP sent to the registered mobile to verify")
+    assert out == ["O_CANT_SHARE", "O_BRING_PERSON"] and joined == [oc.id]
+    assert "P_JOIN_OFFICE" in h.says() and "OTP" in h.texts()[h.says().index("P_JOIN_OFFICE")]
+
+
+async def test_when_joining_fails_the_person_still_gets_the_answer(tmp_path):
+    h = Help(tmp_path)
+    phone_legs(h, ok=False)
+    await h.flow.start()
+    await h.turn("CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega")
+    await h.turn("haan abhi bhi call pe hai")
+    await h.turn("Meri behen ko bulao, 98123 12345")
+    await h.turn("Sunita")
+    await h.turn("haan")
+    await phone_office(h)
+    await h.office_says("Haan main abhi usko call karti hoon")
+    assert "T_COMING" in h.says() and not h.flow.ended
+
+
+async def test_browser_calls_are_never_joined(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    await h.turn("CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega")
+    await h.turn("haan abhi bhi call pe hai")
+    await h.turn("Meri behen ko bulao, 98123 12345")
+    await h.turn("Sunita")
+    await h.turn("haan")
+    oc = h.office()
+    await oc.answer()
+    out = await h.office_says("Haan main abhi usko call karti hoon")
+    assert out == ["O_BYE"] and oc.verdict["join"] is False
+
+
+async def test_asking_for_a_person_is_honest_about_who_answers(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("Mujhe kisi insaan se baat karni hai")
+    assert out == ["P_HANDOFF_SAVED"] and h.flow.ended
+    h2 = Help(tmp_path)
+    sent = []
+
+    async def transfer(summary):
+        sent.append(summary)
+        return True
+    h2.flow.can_transfer, h2.flow.transfer = (lambda: True), transfer
+    await h2.flow.start()
+    await h2.turn("Bijli katne ka message aaya hai MSEDCL ke naam se")
+    out = await h2.turn("Officer se baat karao")
+    assert out == ["P_HANDOFF"] and "MSEDCL" in sent[0]

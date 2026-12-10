@@ -68,6 +68,8 @@ class Settings:
     office_test_number: str = field(default_factory=lambda: _env("OFFICE_TEST_NUMBER"))
     # A family member's phone for the threat demo; in live mode the person gives the number on the call.
     family_test_number: str = field(default_factory=lambda: _env("FAMILY_TEST_NUMBER"))
+    # A person's phone for hand-overs ("officer se baat karao", console take-over). Phone calls only.
+    handoff_number: str = field(default_factory=lambda: _env("HANDOFF_NUMBER"))
     # Which flow a phone caller gets: "help" (Roko checks with the office for you; money already
     # gone hands over to the report flow) or "report" (straight to the complaint).
     phone_flow: str = field(default_factory=lambda: _env("PHONE_FLOW", "help"))

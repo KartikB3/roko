@@ -108,6 +108,7 @@ async def media_stream(ws: WebSocket) -> None:
                                       language=extra.get("language", "hi"),
                                       flow_kind="help" if (extra.get("callme") or settings.phone_flow == "help") else "report")
                 session.on_end = on_end
+                session.call_sid = start.get("callSid")
                 if extra.get("office_phone") and session.case:
                     session.case.details["demo_office_phone"] = extra["office_phone"]
                 ref = extra.get("ref")
@@ -197,3 +198,17 @@ async def callme_status(request: Request) -> Response:
         if status and not (CALLME[ref].get("call_id") and status in ("ringing", "initiated")):
             CALLME[ref]["status"] = status
     return Response(status_code=204)
+
+
+async def whisper(request: Request) -> Response:
+    """What the hand-over phone hears before the caller is put through."""
+    from . import bridge
+    form = dict((await request.form()).items())
+    if settings.twilio_auth_token:
+        url = f"{settings.public_base_url}/twilio/whisper?{request.url.query}"
+        if not _valid_signature(url, {k: str(v) for k, v in form.items()}, request.headers.get("X-Twilio-Signature", "")):
+            return Response(status_code=403)
+    xml = bridge.whisper(request.query_params.get("w", ""))
+    if not xml:
+        return _twiml("")
+    return Response(f'<?xml version="1.0" encoding="UTF-8"?>{xml}', media_type="application/xml")

@@ -32,7 +32,9 @@ Shown for about 10 seconds each, from recorded runs (`/watch`, "⏭ Result" jump
 |---|---|---|
 | **They owe me** (wages) | Calls the employer, notes the promise, calls again when the date passes, drafts the free SAMADHAN claim after a refusal | ✅ · replay `v2-wages` |
 | **Being threatened** (fake "digital arrest") | Says no agency arrests by video call, tells her to call 112 or 1930 herself, calls a family member | ✅ · replay `v2-threat` |
-| Family joins the same call (conference) | The family member is added to her call instead of a separate call | ⬜ cut first if short on time |
+| Family joins the same call | When the family member says yes, both phone calls are joined in a Twilio conference and Roko steps out | 🟡 tested with a fake Twilio; real phones only |
+| Office wants the person | When an office will only speak to the account holder, Roko brings her onto the office call (after warning: never tell anyone an OTP) | 🟡 tested with a fake Twilio; real phones only |
+| Talk to a person | "Officer se baat karao" or a console take-over rings `HANDOFF_NUMBER`, which hears a summary first. Without it Roko says honestly that nobody is on duty | 🟡 tested with a fake Twilio |
 | **Money already gone** | Hands over to the v1 report flow (simulated bank, labelled) | ✅ |
 | **Checked list** of 25 offices | Official number, the page it came from, the date checked, the complaint ladder. Unverified entries are shown, never dialled | ✅ 21 checked, 4 unverified (incl. BESCOM: press source only) |
 | **Safety guard** on every outgoing sentence | Blocks money words, promises, secrets and any digits the person didn't approve | ✅ |

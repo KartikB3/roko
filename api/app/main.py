@@ -425,6 +425,11 @@ async def call_me_status(ref: str, request: Request) -> dict:
     return out
 
 
+@app.post("/twilio/whisper")
+async def twilio_whisper(request: Request) -> Response:
+    return await twilio.whisper(request)
+
+
 @app.post("/twilio/callme-status")
 async def twilio_callme_status(request: Request) -> Response:
     return await twilio.callme_status(request)

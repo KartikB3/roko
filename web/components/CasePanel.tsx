@@ -172,6 +172,13 @@ export default function CasePanel({ s, caseData, liveCalls, onApprove, onDecline
         </section>
       ) : null}
 
+      {s.bridge ? (
+        <section className="card callback">
+          <h3>📞 One call now: you and the {s.bridge.with}</h3>
+          <p>Roko joined the two phone calls and stepped out. It doesn&apos;t listen or speak on the joined call.</p>
+        </section>
+      ) : null}
+
       {c?.details?.callback || s.callback ? (
         <section className="card callback">
           <h3>📞 Roko called you back</h3>

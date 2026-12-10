@@ -18,6 +18,7 @@ class FakeTwilio:
 
     async def post(self, url, data=None, auth=None, timeout=None):
         self.calls.append(data)
+        self.urls = getattr(self, "urls", []) + [url]
 
         class R:
             def raise_for_status(self):
@@ -128,3 +129,30 @@ def test_the_big_screen_watches_a_call_with_its_token():
                     got.append(watch.receive_json())
                 assert got[-1]["kind"] == "scam_number"
             ws.send_json({"type": "hangup"})
+
+
+async def test_joining_moves_both_calls_into_one_room(phone_line):
+    from app import bridge
+    assert await bridge.join("roko-oc-1", ["CAperson", "CAoffice"])
+    assert [u.rsplit("/", 1)[-1] for u in phone_line.urls[-2:]] == ["CAperson.json", "CAoffice.json"]
+    assert all("<Conference" in d["Twiml"] and "roko-oc-1" in d["Twiml"] for d in phone_line.calls[-2:])
+    assert not await bridge.join("roko-oc-2", ["CAperson", ""])
+
+
+async def test_hand_over_rings_the_person_on_duty_who_hears_the_summary_first(phone_line, monkeypatch):
+    from app import bridge
+    assert not await bridge.transfer("CAperson", "summary", "hi")     # no HANDOFF_NUMBER: nobody to ring
+    monkeypatch.setattr(settings, "handoff_number", "112")
+    assert not await bridge.transfer("CAperson", "summary", "hi")     # never an emergency line
+    monkeypatch.setattr(settings, "handoff_number", "+919000011111")
+    assert await bridge.transfer("CAperson", "UPI fraud, Rs 20,000 from SBI", "hi")
+    twiml = phone_line.calls[-1]["Twiml"]
+    assert "+919000011111" in twiml and 'callerId="+15550001111"' in twiml and "/twilio/whisper?w=" in twiml
+    wid = twiml.split("whisper?w=")[1].split('"')[0]
+    with TestClient(app) as c:
+        url = f"https://roko.test/twilio/whisper?w={wid}"
+        data = url
+        sig = base64.b64encode(hmac.new(b"secret", data.encode(), hashlib.sha1).digest()).decode()
+        r = c.post(f"/twilio/whisper?w={wid}", headers={"X-Twilio-Signature": sig})
+        assert r.status_code == 200 and "Rs 20,000 from SBI" in r.text
+        assert c.post(f"/twilio/whisper?w={wid}").status_code == 403

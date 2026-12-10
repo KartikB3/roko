@@ -138,9 +138,25 @@ async def test_request_for_officer_hands_over():
     call = Call()
     await call.flow.start()
     out = await call.turn("Mujhe kisi officer se baat karni hai")
-    assert out == ["HANDOFF"]
+    assert out == ["HANDOFF_SAVED"]          # nobody's phone can ring on a test call, so no "connecting you"
     assert call.of("call_ended")[0]["reason"] == "handoff"
     assert call.c.handoff_reason == "caller_asked_for_officer"
+
+
+async def test_request_for_officer_is_put_through_when_a_phone_can_ring():
+    call = Call()
+    put_through = []
+
+    async def transfer(summary):
+        put_through.append(summary)
+        return True
+    call.flow.can_transfer = lambda: True
+    call.flow.transfer = transfer
+    await call.flow.start()
+    await call.turn("Mere SBI account se 20,000 kat gaye")
+    out = await call.turn("Mujhe kisi officer se baat karni hai")
+    assert out == ["HANDOFF"] and put_through and "20,000" in put_through[0]
+    assert call.of("handoff")[0]["transfer"] is True
 
 
 async def test_digital_arrest_story_keeps_the_call_going():

@@ -769,10 +769,19 @@ class CallFlow:
         self.c.handoff_reason = reason
         self.c.summary_en = self.summary()
         await self.flag("handoff", reason=reason)
-        await self.decide(f"Handing over to an officer ({reason.replace('_', ' ')}) with the full summary")
+        # Only say "connecting you" when a person's phone will actually ring (phone calls with
+        # HANDOFF_NUMBER set). Otherwise say plainly that nobody is on duty and the case is saved.
+        can = getattr(self, "can_transfer", None)
+        live = bool(can and can())
         await self.set_state("HANDOFF", reason=reason)
-        await self.say("HANDOFF")
-        await self.emit("handoff", {"reason": reason, "summary_en": self.c.summary_en})
+        await self.say("HANDOFF" if live else "HANDOFF_SAVED")
+        await self.emit("handoff", {"reason": reason, "summary_en": self.c.summary_en, "transfer": live})
+        if live and await self.transfer(self.c.summary_en):
+            await self.decide(f"Put through to a person ({reason.replace('_', ' ')}); their phone heard the summary first")
+        else:
+            await self.decide(f"Saved for an officer ({reason.replace('_', ' ')}) with the full summary")
+            if live:
+                await self.say("HANDOFF_SAVED")
         await self.end("handoff")
 
     async def end(self, reason: str) -> None:

@@ -22,6 +22,7 @@ from .. import templates as T
 from ..config import settings
 from ..validators import fmt_inr
 from . import cases as C
+from ..nlu import rules
 from . import lines as L
 from .understand import Said
 
@@ -83,6 +84,11 @@ class HelpFlow:
         self.entry: Optional[dict] = None
         self.office_call = None
         self.slow = False
+        # set by the session on phone calls (see app/bridge.py); defaults: nothing can be joined
+        self.can_transfer: Callable[[], bool] = lambda: False
+        self.transfer: Optional[Callable[[str], Awaitable[bool]]] = None
+        self.can_join: Callable[[], bool] = lambda: False
+        self.join_office: Optional[Callable[[Any], Awaitable[bool]]] = None
 
     # ---------- plumbing ----------
 
@@ -146,6 +152,12 @@ class HelpFlow:
             await self.say("P_STOP_SENSITIVE")
             await self.repeat_question()
             return
+        # "officer se baat karao": a person, not a mention of one ("CBI officer video call pe hai").
+        # Names and numbers are never read as a request.
+        if (self.expecting_for_nlu() not in ("name", "employer") and self.state != "CALLING"
+                and rules.asks_for_human(text.lower())):
+            await self.handoff("caller_asked_for_person")
+            return
         handler = getattr(self, f"_in_{self.state.lower()}", None)
         if handler:
             await handler(text, said)
@@ -193,9 +205,33 @@ class HelpFlow:
         self.person_gone = True
 
     def summary(self) -> str:
-        return f"{self.case.situation}: {self.case.status}"
+        """What a person taking over hears first (English)."""
+        c, d = self.case, self.case.details
+        parts = [f"{(c.situation or 'new').replace('_', ' ')} case"]
+        if d.get("first_name"):
+            parts.append(f"for {d['first_name']}")
+        if c.plan:
+            parts.append(f"about {c.plan.office_name}")
+        if c.verdict:
+            parts.append(f"; the answer so far: {c.verdict.get('answer')}")
+        story = d.get("story")
+        return " ".join(parts) + (f". They said: {story[:220]}" if story else ".")
 
     async def handoff(self, reason: str) -> None:
+        """A person instead of Roko. 'Connecting you' only when a phone will really ring."""
+        if self.ended:
+            return
+        live = self.can_transfer()
+        self.case.log("Caller asked for a person" if reason == "caller_asked_for_person" else f"Hand-over ({reason.replace('_', ' ')})")
+        await self.emit("flag", {"kind": "handoff", "reason": reason})
+        await self.say("P_HANDOFF" if live else "P_HANDOFF_SAVED")
+        if live and self.transfer and await self.transfer(self.summary()):
+            await self.decide("Put through to a person; their phone heard the summary first")
+            self.case.log("Put through to a person")
+        else:
+            await self.decide("Saved for a person to follow up")
+            if live:
+                await self.say("P_HANDOFF_SAVED")
         await self.end("handoff")
 
     # ---------- the story ----------
@@ -415,6 +451,8 @@ class HelpFlow:
             await self.after()
             return
         self.office_call = oc
+        oc.can_join = lambda: (not self.person_gone and not self.ended and self.can_join()
+                               and oc.leg == "phone" and bool(oc.twilio_sid))
         self.case.status = "calling"
         await self.push_case()
         office: Any = plan.office_name
@@ -452,6 +490,9 @@ class HelpFlow:
         elif purpose == "family":
             keys = self.family_lines(v)
         await self.push_case()
+        if v.get("join") and not (self.ended or self.person_gone):
+            if await self.join_now(purpose):
+                return
         if self.ended or self.person_gone:
             await self.call_back_with(keys)
             return
@@ -467,6 +508,32 @@ class HelpFlow:
             await self.set_state("T_FAMILY")
             return
         await self.after()
+
+    async def join_now(self, purpose: str) -> bool:
+        """The family member said yes, or the office will only talk to the person: put the two
+        calls together and step out. Falls back to the usual answer if joining fails."""
+        oc, c = self.office_call, self.case
+        if purpose == "family":
+            rel = c.details.get("relation") or "family"
+            words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else {"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती"}[lng])
+                     for lng in ("hi", "en", "mr")}
+            await self.say("T_JOINING", relation=words)
+        else:
+            await self.say("P_JOIN_OFFICE", office=c.plan.office_name if c.plan else "")
+        ok = bool(self.join_office and oc and await self.join_office(oc))
+        if not ok:
+            c.log("Couldn't join the calls")
+            if oc and oc.hangup_leg:
+                asyncio.create_task(oc.hangup_leg())
+            return False
+        who = "family member" if purpose == "family" else (c.plan.office_name if c.plan else "office")
+        c.log(f"Joined the person and the {who} in one call; Roko stepped out")
+        if purpose == "family":
+            c.status = "closed"
+        await self.emit("bridge", {"with": who, "purpose": purpose})
+        await self.decide(f"Joined the person and the {who} in one call; Roko stepped out")
+        await self.end("joined")
+        return True
 
     async def call_back_with(self, keys: list[tuple[str, dict]]) -> None:
         texts = [L.line(k, self.lang, **{kk: (vv.get(self.lang) or vv.get("hi") if isinstance(vv, dict) else vv)

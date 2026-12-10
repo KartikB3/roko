@@ -96,6 +96,7 @@ export interface CallState {
   plan?: any;
   office: OfficeView | null;
   callback?: { text: string; lang: string } | null;
+  bridge?: { with: string; purpose: string } | null;
 }
 
 export const FIELD_ORDER: { key: string; label: string; optional?: boolean }[] = [
@@ -139,6 +140,7 @@ export function emptyState(callId = ""): CallState {
     flow: "report",
     office: null,
     callback: null,
+    bridge: null,
   };
 }
 
@@ -231,6 +233,9 @@ export function reduce(s: CallState, e: CallEvent): CallState {
     case "callback":
       n.callback = { text: e.text, lang: e.lang };
       break;
+    case "bridge":
+      n.bridge = { with: e.with, purpose: e.purpose };
+      break;
     case "office":
       n.office = reduceOffice(s.office, e);
       break;
@@ -296,7 +301,8 @@ export function bcp47(l: string): string {
 
 export const END_REASON: Record<string, string> = {
   filed: "Request filed",
-  handoff: "Handed to an officer",
+  handoff: "Handed to a person",
+  joined: "Joined to one call; Roko stepped out",
   silence: "Caller went silent: partial saved",
   caller_hung_up: "Caller hung up",
   time_limit: "Demo time limit reached",

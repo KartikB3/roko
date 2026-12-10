@@ -75,6 +75,9 @@ class OfficeCall:
         self.last_heard = time.monotonic()
         self._ring_task: Optional[asyncio.Task] = None
         self._tick_task: Optional[asyncio.Task] = None
+        # set by the help flow: true when both this call and the person's are real phone calls,
+        # so a "yes, I'm coming" or "only the account holder" ends with the two joined
+        self.can_join: Callable[[], bool] = lambda: False
         OFFICE_CALLS[self.id] = self
 
     # ---------- what pages see ----------
@@ -270,13 +273,14 @@ class OfficeCall:
             return
         if h.act == "secret":
             await self.say("O_CANT_SHARE")
-            await self.finish(Heard(answer="need_person", reference=h.reference), reason="done")
+            await self.finish(Heard(answer="need_person", reference=h.reference), reason="done", say_bye=not self.can_join())
             return
         if h.act == "pay":
             await self.say("O_CANT_AGREE", question=self._q())
             return
         if h.answer == "need_person":
-            await self.say("O_CANT_SHARE")
+            if not self.can_join():
+                await self.say("O_CANT_SHARE")
             await self.finish(h, reason="done")
             return
         if h.answer == "unclear":
@@ -306,13 +310,18 @@ class OfficeCall:
     async def finish(self, h: Heard, reason: str, say_bye: bool = True) -> None:
         if self.ended:
             return
-        if say_bye and self.state not in ("RINGING",):
+        join = (self.state != "RINGING" and reason == "done" and self.can_join()
+                and ((self.plan.purpose == "family" and h.answer == "yes") or h.answer == "need_person"))
+        if join:
+            # stay on the line: the person is about to be joined to this call
+            await self.say("O_CONNECTING" if self.plan.purpose == "family" else "O_BRING_PERSON")
+        elif say_bye and self.state not in ("RINGING",):
             await self.say("O_BYE")
         self.ended = True
         self.verdict = {"answer": h.answer, "amount_inr": h.amount_inr, "reference": h.reference,
                         "promised_date": h.promised_date, "reason": reason, "office": self.plan.office_name,
                         "number": self.plan.number_display, "qkind": self.plan.qkind, "purpose": self.plan.purpose,
-                        "heard_by": h.source, "at": self.case.now().isoformat(timespec="minutes")}
+                        "heard_by": h.source, "at": self.case.now().isoformat(timespec="minutes"), "join": join}
         self.state = "ENDED"
         rec = self.public()
         self.case.calls = [c for c in self.case.calls if c.get("id") != self.id] + [rec]
@@ -321,7 +330,7 @@ class OfficeCall:
         for t in (self._ring_task, self._tick_task):
             if t and t is not asyncio.current_task():
                 t.cancel()
-        if self.hangup_leg:
+        if self.hangup_leg and not join:
             asyncio.create_task(self._hangup_soon())
         if self.on_done:
             asyncio.create_task(self.on_done(self))

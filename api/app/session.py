@@ -20,6 +20,10 @@ from .config import settings
 from .db import DB
 from .flow import IST, CallFlow
 from .govclient import GovClient
+from .help import cases as help_cases
+from .help.flow import HelpFlow
+from .help.understand import Said
+from .help.understand import understand as help_understand
 from .models import Complaint, NLUResult, mask_msisdn
 from .nlu import rules, understand
 from .speech import stt, tts
@@ -35,6 +39,7 @@ _db: Optional[DB] = None
 def init(db: DB, gov: GovClient) -> None:
     global _db, _gov
     _db, _gov = db, gov
+    help_cases.init(db)
 
 
 def now_ist() -> datetime:
@@ -67,7 +72,8 @@ class CallSession:
                  visitor: Optional[str] = None, stt_mode: str = "server", tts_mode: str = "server",
                  audio_format: str = "mp3", silence: bool = True,
                  send: Optional[Callable[[dict], Awaitable[None]]] = None,
-                 play: Optional[Callable[[bytes, str], Awaitable[None]]] = None):
+                 play: Optional[Callable[[bytes, str], Awaitable[None]]] = None,
+                 flow_kind: str = "report"):
         assert _db is not None and _gov is not None, "session.init() first"
         self.call_id = call_id
         self.channel = channel
@@ -95,7 +101,14 @@ class CallSession:
         if msisdn:
             self.complaint.callback_number.value = msisdn
             self.complaint.callback_number.status = "confirmed"
-        self.flow = CallFlow(self.complaint, _gov, self._on_flow_event, now=now_ist)
+        self.case: Optional[help_cases.Case] = None
+        if flow_kind == "help":
+            from .outcall import dialer
+            self.case = help_cases.new_case(call_id, language, msisdn)
+            self.flow = HelpFlow(self.case, self._on_flow_event, lock=self.lock, dial=dialer.place,
+                                 on_switch=self.switch_to_report, sms=self._sms, call_back=self._call_back)
+        else:
+            self.flow = CallFlow(self.complaint, _gov, self._on_flow_event, now=now_ist)
         self._ticker_task: Optional[asyncio.Task] = None
         self.on_end: Optional[Callable[[], Awaitable[None]]] = None
 
@@ -125,12 +138,48 @@ class CallSession:
             return "gemini"
         return "rules"
 
+    @property
+    def kind(self) -> str:
+        return getattr(self.flow, "kind", "report")
+
+    async def _sms(self, msisdn: str, body: str) -> None:
+        try:
+            await _gov.send_sms(msisdn, body)
+            await self.emit("sms", {"to": self.mask(msisdn), "body": body})
+        except Exception as e:
+            log.warning("sms failed: %s", e)
+
+    async def _call_back(self, msisdn: str, text: str) -> None:
+        """Ring the person back with the answer (phone callers only; the page shows it for web)."""
+        if self.channel == "phone" and settings.has_twilio:
+            from .outcall import dialer
+            await dialer.twilio_say_call(msisdn, text, self.complaint.language)
+
+    async def switch_to_report(self, text: str) -> None:
+        """Money already left the account: the report flow takes this call from here."""
+        if self.case:
+            self.case.status = "closed"
+            self.case.log("Handed to the report flow (money already gone)")
+            help_cases.save(self.case)
+        self.complaint.language = self.case.language if self.case else self.complaint.language
+        cf = CallFlow(self.complaint, _gov, self._on_flow_event, now=now_ist)
+        cf.state = "STORY"
+        cf.answered_at = cf.now()
+        self.flow = cf
+        await self.emit("flow", {"flow": "report"})
+        nlu = await understand(text, expecting=None, now=now_ist(), context={}, on_cost=self.add_cost)
+        await cf.on_utterance(text, nlu)
+
     async def hangup(self, reason: str = "caller_hung_up") -> None:
         """The caller left. Keep what was said, for an officer."""
         if self.flow.ended:
             return
         async with self.lock:
             if self.flow.ended:
+                return
+            if self.kind == "help":
+                await self.flow.person_left()
+                await self.flow.end(reason)
                 return
             if any(self.complaint.slot(f).status != "missing" for f in ("amount_inr", "bank", "fraud_time")):
                 self.complaint.summary_en = self.flow.summary()
@@ -288,6 +337,19 @@ class CallSession:
         cap_evt = await self.emit("caption", cap)
 
         t0 = time.perf_counter()
+        if self.kind == "help":
+            if kind:
+                said = Said(sensitive=kind, language=cap["language"])
+            elif not raw:
+                said = Said(language=self.complaint.language)
+            else:
+                said = await help_understand(raw, expecting=self.flow.expecting_for_nlu())
+            if said.gloss_en and cap["language"] != "en" and not kind:
+                await self.emit("gloss", {"of": cap_evt["seq"], "text": said.gloss_en})
+            await self.emit("latency", {"stt_ms": stt_ms, "nlu_ms": int((time.perf_counter() - t0) * 1000),
+                                        "nlu": said.source, "stt": stt_provider})
+            await self.flow.on_said(shown if kind else raw, said)
+            return
         if kind:
             nlu = NLUResult(intent="answer", sensitive=kind, language=cap["language"], source="rules")
         elif not raw:
@@ -367,6 +429,7 @@ class CallSession:
         }
 
     def snapshot(self) -> dict:
-        return {"call_id": self.call_id, "channel": self.channel, "state": self.flow.state,
+        return {"call_id": self.call_id, "channel": self.channel, "state": self.flow.state, "flow": self.kind,
                 "started_at": self.started_at.isoformat(timespec="seconds"), "ended": self.flow.ended,
-                "complaint": self.complaint.public(), "events": self.events[-300:]}
+                "complaint": self.complaint.public(), "case": self.case.public() if self.case else None,
+                "events": self.events[-300:]}

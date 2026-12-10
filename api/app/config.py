@@ -68,6 +68,9 @@ class Settings:
     office_test_number: str = field(default_factory=lambda: _env("OFFICE_TEST_NUMBER"))
     # A family member's phone for the threat demo; in live mode the person gives the number on the call.
     family_test_number: str = field(default_factory=lambda: _env("FAMILY_TEST_NUMBER"))
+    # Which flow a phone caller gets: "help" (Roko checks with the office for you; money already
+    # gone hands over to the report flow) or "report" (straight to the complaint).
+    phone_flow: str = field(default_factory=lambda: _env("PHONE_FLOW", "help"))
     calls_per_number_per_day: int = field(default_factory=lambda: int(_float("CALLS_PER_NUMBER_PER_DAY", 3)))
     office_call_seconds: int = field(default_factory=lambda: int(_float("OFFICE_CALL_SECONDS", 240)))
 

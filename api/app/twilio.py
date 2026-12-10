@@ -101,7 +101,8 @@ async def media_stream(ws: WebSocket) -> None:
                     await ws.close()
                     return
                 session = CallSession(call_id=f"ph-{start.get('callSid', secrets.token_hex(6))[-10:]}", channel="phone",
-                                      msisdn=caller or params.get("from"), audio_format="ulaw8k", play=play)
+                                      msisdn=caller or params.get("from"), audio_format="ulaw8k", play=play,
+                                      flow_kind="help" if settings.phone_flow == "help" else "report")
                 session.on_end = on_end
                 await session.start()
             elif ev == "media" and session:

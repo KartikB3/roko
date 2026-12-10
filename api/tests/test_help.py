@@ -1,0 +1,244 @@
+"""The help line end to end, with the office side played in code: is this message real,
+wages owed (with a follow-up a week later), a threat (calling family), and the guard."""
+import asyncio
+
+import pytest
+
+from app.config import settings
+from app.db import DB
+from app.govclient import GovClient
+from app.help import cases as C
+from app.help import followup
+from app.help.flow import HelpFlow
+from app.help.understand import parse, understand
+from app.outcall import dialer
+from app.outcall.guard import check_line
+from app.outcall.hear import hear_rules
+from app.outcall.office import OFFICE_CALLS
+
+
+class Help:
+    def __init__(self, tmp_path, lang="hi"):
+        C.init(DB(tmp_path / "t.db"))
+        followup.init(GovClient(""))
+        self.events: list[tuple[str, dict]] = []
+        self.case = C.new_case("web-test", lang, "+919812345678")
+        self.lock = asyncio.Lock()
+        self.sms: list[str] = []
+        self.flow = HelpFlow(self.case, self.emit, lock=self.lock, dial=dialer.place, sms=self.send_sms)
+
+    async def emit(self, kind, payload):
+        self.events.append((kind, payload))
+
+    async def send_sms(self, to, body):
+        self.sms.append(body)
+
+    def says(self, since=0):
+        return [p["key"] for k, p in self.events[since:] if k == "say"]
+
+    def texts(self, since=0):
+        return [p["text"] for k, p in self.events[since:] if k == "say"]
+
+    async def turn(self, text):
+        m = len(self.events)
+        said = await understand(text, expecting=self.flow.expecting_for_nlu())
+        async with self.lock:
+            await self.flow.on_said(text, said)
+        return self.says(m)
+
+    def office(self):
+        return self.flow.office_call
+
+    async def office_says(self, text):
+        oc = self.office()
+        m = len(oc.transcript)
+        await oc.on_text(text)
+        for _ in range(20):
+            await asyncio.sleep(0.01)
+        return [t["key"] for t in oc.transcript[m:] if t["who"] == "roko"]
+
+
+@pytest.fixture(autouse=True)
+def demo_mode(monkeypatch):
+    monkeypatch.setattr(settings, "outcall_mode", "demo")
+    monkeypatch.setattr(settings, "office_test_number", "")
+    OFFICE_CALLS.clear()
+
+
+async def test_fake_electricity_message_is_checked_with_msedcl(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    assert h.says() == ["P_GREET"]
+    out = await h.turn("Bijli katne ka message aaya hai MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega")
+    assert out == ["P_ASK_FACT"] and h.case.situation == "is_this_real"
+    out = await h.turn("Consumer number 1700 1234 5678 hai")
+    assert out == ["P_ASK_NAME"] and h.case.details["fact"]["value"] == "170012345678"
+    out = await h.turn("Kartik")
+    assert out == ["P_PLAN", "P_PLAN_DEMO"]
+    plan = h.case.plan
+    assert plan.office_id == "msedcl" and plan.number_display == "1912" and "mahadiscom.in" in h.texts()[-2]
+    assert "170012345678" in plan.question_hi and h.case.status == "awaiting_approval"
+    out = await h.turn("haan kar do")
+    assert out == ["P_CALLING"] and h.case.status == "calling"
+    oc = h.office()
+    assert oc.state == "RINGING" and oc.leg == "browser"
+    await oc.answer()
+    keys = [t["key"] for t in oc.transcript]
+    assert keys == ["O_INTRO", "O_ASK"]
+    assert "AI" in oc.transcript[0]["text"] and "Kartik" in oc.transcript[0]["text"]
+    out = await h.office_says("Is consumer number par koi bakaya nahi hai, aur hum aise message nahi bhejte, ye fraud hai")
+    assert out == ["O_REF_ASK"]
+    out = await h.office_says("Complaint number 4471 2093 hai")
+    assert out == ["O_BYE"]
+    assert oc.verdict["answer"] == "no" and oc.verdict["reference"] == "44712093"
+    assert h.says()[-3:] == ["P_VERDICT_FAKE", "P_REFERENCE", "P_ANYTHING_ELSE"]
+    assert h.case.status == "answered" and h.case.calls[-1]["verdict"]["answer"] == "no"
+    office_events = [p["kind"] for k, p in h.events if k == "office"]
+    assert "office_ring" in office_events and "office_verdict" in office_events
+
+
+async def test_office_that_needs_the_account_holder_gets_nothing_secret(tmp_path):
+    h = Help(tmp_path, lang="en")
+    await h.flow.start()
+    await h.turn("I got an SMS from HDFC saying my account will be blocked today unless I update KYC")
+    await h.turn("I don't know")
+    await h.turn("Priya")
+    await h.turn("yes")
+    oc = h.office()
+    await oc.answer()
+    out = await h.office_says("Who is this? Are you a robot?")
+    assert out == ["O_WHO"]
+    out = await h.office_says("Please tell me the OTP sent to the registered mobile to verify")
+    assert out == ["O_CANT_SHARE", "O_BYE"]
+    assert oc.verdict["answer"] == "need_person"
+    assert "P_VERDICT_PERSON" in h.says()
+    spoken = " ".join(t["text"] for t in oc.transcript if t["who"] == "roko").lower()
+    assert "otp is" not in spoken and oc.blocked == 0
+
+
+async def test_known_scams_are_answered_without_a_call(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("TRAI se call aaya ki mera sim 2 ghante mein band ho jayega, number band ho jayega")
+    assert out[:2] == ["P_KNOWN_SCAM", "P_SCAM_NEXT"]
+    assert h.flow.office_call is None and h.case.verdict["known"] is True
+
+
+async def test_unlisted_organisation_is_never_called(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("Ek message aaya hai, pata nahi asli hai ya nahi")
+    assert out == ["P_ASK_SENDER"]
+    out = await h.turn("Kisi Sharma Finance wale ka hai")
+    out += await h.turn("pata nahi")
+    assert "P_NOT_LISTED" in out and h.flow.office_call is None
+
+
+async def test_wages_owed_are_chased_then_a_claim_is_drafted(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("Maine teen mahine kaam kiya, November ki salary 12,000 rupaye nahi di malik ne")
+    assert out == ["W_ASK_EMPLOYER"] and h.case.situation == "owe_me"
+    assert h.case.details["amount_inr"] == 12000 and h.case.details["month"] == "november"
+    out = await h.turn("Sharma Construction")
+    assert out == ["W_ASK_PHONE"]
+    out = await h.turn("98765 43210")
+    assert out == ["P_ASK_NAME"]
+    out = await h.turn("Ramesh")
+    assert out == ["W_PLAN"]
+    assert "98765 43210" in h.texts()[-1] and "7" in h.texts()[-1]
+    out = await h.turn("haan")
+    assert out == ["P_CALLING"]
+    oc = h.office()
+    await oc.answer()
+    assert "12,000" in oc.transcript[-1]["text"]
+    out = await h.office_says("Haan haan, agle hafte de denge")
+    assert out == ["O_BYE"] and oc.verdict["answer"] == "promised"
+    assert "W_PROMISED" in h.says() and h.case.status == "chasing" and h.case.next_action_at
+    # a week passes; the employer has not paid
+    res = await followup.advance(h.case, 9)
+    oc2 = OFFICE_CALLS[res["ran"]]
+    assert oc2.state == "RINGING"
+    await oc2.answer()
+    await oc2.on_text("Abhi paise nahi hai, nahi denge, dobara call mat karna")
+    for _ in range(20):
+        await asyncio.sleep(0.01)
+    assert oc2.verdict["answer"] == "refused"
+    assert h.case.claim_draft and "Code on Wages" in h.case.claim_draft and "Sharma Construction" in h.case.claim_draft
+    assert "samadhan" in h.case.details["callback"]["text"].lower()
+
+
+async def test_threat_brings_in_family(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega")
+    assert out == ["P_KNOWN_SCAM", "T_SAFETY"] and h.case.situation == "threatened"
+    out = await h.turn("haan abhi bhi call pe hai")
+    assert out == ["T_HANG_UP", "T_ASK_FAMILY"]
+    out = await h.turn("Meri behen ko bulao, 98123 12345")
+    assert out == ["P_ASK_NAME"]
+    out = await h.turn("Sunita")
+    assert out == ["T_PLAN"]
+    out = await h.turn("haan")
+    oc = h.office()
+    await oc.answer()
+    assert oc.transcript[0]["key"] == "O_INTRO_FAMILY"
+    assert "पुलिस" in oc.transcript[1]["text"]
+    out = await h.office_says("Haan main abhi usko call karti hoon")
+    assert oc.verdict["answer"] == "yes" and "T_COMING" in h.says()
+
+
+async def test_dialer_never_calls_emergency_or_unchecked_numbers(tmp_path, monkeypatch):
+    C.init(DB(tmp_path / "d.db"))
+    case = C.new_case(None, "hi", None)
+    p = C.Plan(purpose="family", qkind="family", office_id=None, office_name="x", number_display="112", dial="112")
+    oc, why = await dialer.place(case, p, on_event=None, on_done=None)
+    assert oc is None and why == "emergency_line"
+    monkeypatch.setattr(settings, "outcall_mode", "live")
+    best = C.Plan(purpose="verify", qkind="pending_dues", office_id="best_mumbai", office_name="BEST",
+                  number_display="1800 227 550", dial="+911800227550")
+    oc, why = await dialer.place(case, best, on_event=None, on_done=None)
+    assert oc is None and why == "not_dialable"
+    ms = C.Plan(purpose="verify", qkind="pending_dues", office_id="msedcl", office_name="MSEDCL",
+                number_display="1912", dial="1912")
+    oc, why = await dialer.place(case, ms, on_event=None, on_done=None)
+    assert oc is None and why == "needs_indian_carrier"
+
+
+@pytest.mark.parametrize("line,ok", [
+    ("Hello. I'm Roko, an AI assistant, calling on behalf of Kartik.", True),
+    ("We will pay the fine today.", False),
+    ("Kartik will transfer the money now.", False),
+    ("His OTP is 482917.", False),
+    ("Sorry, I can't share an OTP, PIN or identity details.", True),
+    ("Yes, Kartik agrees to the settlement.", False),
+    ("हम अभी भुगतान कर देंगे।", False),
+    ("Is there any unpaid bill on consumer number 170012345678?", True),
+    ("Is there any unpaid bill on consumer number 999912345678?", False),
+])
+def test_outgoing_line_check(line, ok):
+    assert check_line(line, {"170012345678"}).ok is ok
+
+
+@pytest.mark.parametrize("text,purpose,answer", [
+    ("Koi bakaya nahi hai sir", "verify", "no"),
+    ("2,340 rupaye ka bill abhi tak bhara nahi hai", "verify", "yes"),
+    ("Hum aise SMS nahi bhejte, fake hai", "verify", "no"),
+    ("Account holder ko khud call karna padega", "verify", "need_person"),
+    ("15 tarikh tak de denge", "wages", "promised"),
+    ("Paise pehle hi de diye", "wages", "paid"),
+    ("Nahi denge, kaam chhod ke gaya", "wages", "refused"),
+    ("Haan main abhi call karta hoon", "family", "yes"),
+    ("Abhi nahi kar sakta, bahar hoon", "family", "no"),
+])
+def test_office_replies_are_read_by_code(text, purpose, answer):
+    from datetime import datetime
+    from app.db import IST
+    assert hear_rules(text, purpose, datetime(2026, 12, 13, 11, 0, tzinfo=IST)).answer == answer
+
+
+def test_situations():
+    assert parse("Bijli wale ka message aaya hai", expecting=None).situation == "is_this_real"
+    assert parse("Mere SBI account se 48,000 kat gaye", expecting=None).situation == "money_gone"
+    assert parse("Seth ne do mahine ki pagar nahi di", expecting=None).situation == "owe_me"
+    assert parse("Koi police wala dhamki de raha hai", expecting=None).situation == "threatened"

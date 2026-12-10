@@ -21,7 +21,9 @@ HI_MARKERS = ["है", "हैं", "मेरे", "मेरा", "मुझ�
               "खाते", "बजे", "अभी", "था", "थी", "पता", "सही", "मिनट"]
 HINGLISH = ["mere", "mera", "kat", "gaye", "gaya", "hai", "nahi", "nahin", "haan", "paise", "paisa", "kiya", "bhai",
             "abhi", "baje", "pehle", "wala", "kya", "mujhe", "maine", "bataya", "diya", "sahi", "galat", "hua", "ji",
-            "aaya", "liya", "khate", "khata", "kar", "dijiye"]
+            "aaya", "liya", "khate", "khata", "kar", "dijiye", "meri", "ko", "se", "ka", "ki", "ke", "bulao", "karo",
+            "behen", "wale", "raha", "rahi", "tha", "thi", "aap", "hum", "usko", "unko", "kab", "kaise", "rupaye",
+            "naam", "mein", "bola", "diye", "denge", "dena", "chahiye", "malik", "seth", "pagar", "bijli"]
 
 YES = {"हां", "हा", "हाँ", "जी", "सही", "बिल्कुल", "बिलकुल", "हो", "होय", "बरोबर", "haan", "han", "ha", "ji", "sahi",
        "bilkul", "yes", "yeah", "yep", "correct", "right", "ok", "okay", "theek", "ठीक", "हम्म", "हाँजी", "जरूर", "zaroor"}

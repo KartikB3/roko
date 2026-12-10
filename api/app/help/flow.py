@@ -1,0 +1,728 @@
+"""The help line: one call, four situations, and Roko calling the real office for the person.
+
+  STORY ─┬─ is_this_real → (sender?) → (account detail?) → (name) → CONSENT → CALLING → verdict
+         ├─ owe_me       → employer → their phone → amount and month → (name) → CONSENT → CALLING → follow-up
+         ├─ threatened   → known answer → still on the call? → family member → (name) → CONSENT → CALLING
+         └─ money_gone   → hands the call to the report flow (flow.py), which files with the bank
+
+Nothing is dialled until the person has heard exactly who Roko will call, on which number and
+from which official page, what it will say and what it will not, and said yes. Every line
+here comes from help/lines.py; code decides every step.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+from datetime import date, datetime, timedelta
+from typing import Any, Awaitable, Callable, Optional
+from urllib.parse import urlparse
+
+from .. import access, directory
+from .. import templates as T
+from ..config import settings
+from ..validators import fmt_inr
+from . import cases as C
+from . import lines as L
+from .understand import Said
+
+log = logging.getLogger("roko.help")
+
+Emit = Callable[[str, dict], Awaitable[None]]
+
+QKIND_FOR_KIND = {
+    "electricity": ("pending_dues", "sender_general"),
+    "bank": ("kyc", "kyc_general"),
+    "post": ("parcel", "parcel_general"),
+    "telecom": (None, "sim_general"),
+}
+
+
+def site_of(url: Optional[str]) -> str:
+    try:
+        host = urlparse(url or "").netloc
+        return host.removeprefix("www.") or "their official site"
+    except Exception:
+        return "their official site"
+
+
+def spoken_phone(p: str) -> str:
+    return f"{p[:5]} {p[5:]}" if len(p) == 10 else p
+
+
+def masked_phone(p: str) -> str:
+    return f"{p[:2]}••• ••{p[-3:]}" if len(p) == 10 else p
+
+
+def fmt_date(d: date, lang: str) -> str:
+    months_hi = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+    if lang == "en":
+        return d.strftime("%-d %B")
+    return f"{d.day} {months_hi[d.month - 1]}"
+
+
+class HelpFlow:
+    kind = "help"
+
+    def __init__(self, case: C.Case, emit: Emit, *, lock: asyncio.Lock,
+                 dial: Callable[..., Awaitable[Any]],
+                 on_switch: Optional[Callable[[str], Awaitable[None]]] = None,
+                 sms: Optional[Callable[[str, str], Awaitable[None]]] = None,
+                 call_back: Optional[Callable[[str, str], Awaitable[None]]] = None):
+        self.case = case
+        self._emit = emit
+        self.lock = lock
+        self.dial = dial
+        self.on_switch = on_switch
+        self.sms = sms
+        self.call_back = call_back
+        self.state = "GREET"
+        self.ended = False
+        self.person_gone = False
+        self.tries: dict[str, int] = {}
+        self.last_question: Optional[tuple[str, dict]] = None
+        self.entry: Optional[dict] = None
+        self.office_call = None
+        self.slow = False
+
+    # ---------- plumbing ----------
+
+    @property
+    def lang(self) -> str:
+        return self.case.language
+
+    def expecting_for_nlu(self) -> Optional[str]:
+        return {"R_FACT": "fact", "R_NAME": "name", "W_NAME": "name", "T_NAME": "name", "W_EMPLOYER": "employer",
+                "W_PHONE": "employer_phone", "T_FAMILY": "family", "T_NUMBER": "family", "T_SAFETY": "ongoing",
+                "CONSENT": "consent"}.get(self.state)
+
+    async def emit(self, kind: str, payload: dict) -> None:
+        await self._emit(kind, payload)
+
+    async def set_state(self, state: str) -> None:
+        self.state = state
+        await self.emit("state", {"state": state})
+
+    async def decide(self, text: str) -> None:
+        await self.emit("decision", {"text": text})
+
+    async def say(self, key: str, ask: bool = False, **kw) -> None:
+        gloss_kw = {k: (v.get("en") if isinstance(v, dict) else v) for k, v in kw.items()}
+        kw_local = {k: (v.get(self.lang) or v.get("hi") if isinstance(v, dict) else v) for k, v in kw.items()}
+        text = L.line(key, self.lang, **kw_local)
+        gloss = L.line(key, "en", **gloss_kw) if self.lang != "en" else None
+        if ask:
+            self.last_question = (key, kw)
+        await self.emit("say", {"who": "roko", "key": key, "text": text, "speech": text, "gloss": gloss,
+                                "lang": self.lang, "slow": self.slow})
+
+    async def push_case(self) -> None:
+        C.save(self.case)
+        await self.emit("case", {"case": self.case.public(), "token": access.token("case", self.case.id)})
+
+    def _try(self, key: str) -> int:
+        self.tries[key] = self.tries.get(key, 0) + 1
+        return self.tries[key]
+
+    # ---------- entry points ----------
+
+    async def start(self) -> None:
+        await self.set_state("GREET")
+        await self.say("P_GREET", ask=True)
+        await self.set_state("STORY")
+        await self.push_case()
+
+    async def on_said(self, text: str, said: Said) -> None:
+        if self.ended:
+            return
+        if said.language in ("hi", "en", "mr") and len(text.split()) >= 2 and said.language != self.case.language:
+            self.case.language = said.language
+            await self.emit("language", {"language": said.language})
+        if said.sensitive:
+            await self.emit("flag", {"kind": "sensitive", "what": said.sensitive})
+            await self.decide(f"{said.sensitive.upper()} read out: stopped, removed from the transcript, never sent to a model")
+            await self.say("P_STOP_SENSITIVE")
+            await self.repeat_question()
+            return
+        handler = getattr(self, f"_in_{self.state.lower()}", None)
+        if handler:
+            await handler(text, said)
+
+    async def repeat_question(self) -> None:
+        if self.last_question:
+            key, kw = self.last_question
+            await self.say(key, ask=True, **kw)
+
+    async def on_silence(self, seconds: int) -> None:
+        if self.ended:
+            return
+        if self.state == "CALLING":
+            if seconds >= 15:
+                await self.say("P_WAITING")
+            return
+        if seconds >= 30:
+            await self._say_t("SILENCE_END")
+            await self.end("silence")
+        elif seconds >= 15:
+            await self._say_t("SILENCE_2")
+        elif seconds >= 5:
+            await self._say_t("SILENCE_1")
+
+    async def _say_t(self, key: str) -> None:
+        text = T.line(key, self.lang)
+        await self.emit("say", {"who": "roko", "key": key, "text": text, "speech": text,
+                                "gloss": T.gloss(key) if self.lang != "en" else None, "lang": self.lang, "slow": self.slow})
+
+    async def time_up(self) -> None:
+        if self.ended:
+            return
+        await self._say_t("TIME_UP")
+        await self.end("time_limit")
+
+    async def end(self, reason: str) -> None:
+        if self.ended:
+            return
+        self.ended = True
+        await self.push_case()
+        await self.emit("call_ended", {"reason": reason})
+
+    async def person_left(self) -> None:
+        """The person hung up. A call in progress still finishes; the answer comes by call-back."""
+        self.person_gone = True
+
+    def summary(self) -> str:
+        return f"{self.case.situation}: {self.case.status}"
+
+    async def handoff(self, reason: str) -> None:
+        await self.end("handoff")
+
+    # ---------- the story ----------
+
+    async def _in_story(self, text: str, said: Said) -> None:
+        self.case.details["story"] = (self.case.details.get("story", "") + " " + text).strip()[:1000]
+        sit = said.situation
+        if not sit:
+            n = self._try("story")
+            if n == 1:
+                await self.say("P_WHAT", ask=True)
+                return
+            if said.office_id or said.kind:
+                sit = "is_this_real"
+            elif n == 2:
+                await self.say("P_UNCLEAR", ask=True)
+                return
+            else:
+                await self.say("P_ANYTHING_ELSE")
+                await self.end("unclear")
+                return
+        self.case.situation = sit
+        self.case.log(f"Situation: {sit.replace('_', ' ')}")
+        await self.emit("situation", {"situation": sit})
+        await self.decide(f"Situation: {sit.replace('_', ' ')}")
+        await self.push_case()
+        if sit == "money_gone":
+            await self.say("P_MONEY_GONE")
+            if self.on_switch:
+                await self.on_switch(text)
+            return
+        if sit == "threatened":
+            await self.start_threat(text, said)
+            return
+        if sit == "owe_me":
+            await self.start_wages(text, said)
+            return
+        await self.start_verify(said)
+
+    async def _in_after(self, text: str, said: Said) -> None:
+        if said.situation:
+            self.state = "STORY"
+            self.tries.pop("story", None)
+            await self._in_story(text, said)
+            return
+        await self.say("P_GOODBYE")
+        await self.end("done")
+
+    # ---------- is this real? ----------
+
+    async def start_verify(self, said: Said) -> None:
+        if said.office_id:
+            await self.use_entry(directory.get(said.office_id))
+            return
+        self.case.details["kind"] = said.kind
+        await self.say("P_ASK_SENDER", ask=True)
+        await self.set_state("R_SENDER")
+
+    async def _in_r_sender(self, text: str, said: Said) -> None:
+        if said.office_id:
+            await self.use_entry(directory.get(said.office_id))
+            return
+        if self._try("sender") < 2 and not said.unknown:
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        await self.decide("Organisation not in the checked directory: Roko will not call anyone")
+        await self.say("P_NOT_LISTED")
+        await self.say("P_SCAM_NEXT")
+        await self.after()
+
+    async def use_entry(self, entry: Optional[dict]) -> None:
+        if not entry:
+            await self.say("P_NOT_LISTED")
+            await self.after()
+            return
+        self.entry = entry
+        self.case.details["office_id"] = entry["id"]
+        await self.decide(f"Directory: {entry['name']} ({entry['status']}, checked {entry.get('checked')}, source {site_of(entry.get('source'))})")
+        known = entry.get("known_answer")
+        if known:
+            self.case.verdict = {"answer": "no", "known": True, "office": entry["name"], "source": known.get("source")}
+            self.case.status = "answered"
+            self.case.log(f"Known answer from {site_of(known.get('source'))}: {known['en']}")
+            await self.say("P_KNOWN_SCAM", answer={"hi": known.get("hi") or known["en"], "en": known["en"],
+                                                   "mr": known.get("hi") or known["en"]})
+            await self.say("P_SCAM_NEXT")
+            await self.push_case()
+            await self.after()
+            return
+        if not directory.dialable(entry):
+            await self.decide(f"{entry['name']}: number {entry['status']}, not dialled")
+            await self.say("P_UNVERIFIED", office=entry["name"])
+            await self.say("P_SCAM_NEXT")
+            await self.after()
+            return
+        fact = entry.get("account_fact")
+        if fact:
+            await self.say("P_ASK_FACT", ask=True, office=entry["name"],
+                           label={lng: L.label(fact["key"], lng) for lng in ("hi", "en", "mr")})
+            await self.set_state("R_FACT")
+            return
+        await self.ask_name("R_NAME")
+
+    async def _in_r_fact(self, text: str, said: Said) -> None:
+        fact = (self.entry or {}).get("account_fact") or {}
+        d = said.digits or ""
+        if said.unknown or not d:
+            if not said.unknown and self._try("fact") < 2:
+                await self.say("P_UNCLEAR", ask=True)
+                return
+            self.case.details.pop("fact", None)
+        else:
+            if fact.get("key") == "account_last4":
+                d = d[-4:]
+            if len(d) < 4:
+                if self._try("fact") < 2:
+                    await self.say("P_UNCLEAR", ask=True)
+                    return
+                d = ""
+            if d:
+                self.case.details["fact"] = {"key": fact.get("key"), "value": d}
+        await self.ask_name("R_NAME")
+
+    async def ask_name(self, state: str) -> None:
+        await self.say("P_ASK_NAME", ask=True)
+        await self.set_state(state)
+
+    async def _in_r_name(self, text: str, said: Said) -> None:
+        if not said.name and self._try("name") < 2:
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        self.case.details["first_name"] = said.name or ""
+        await self.plan_verify()
+
+    async def plan_verify(self) -> None:
+        e = self.entry or {}
+        fact = self.case.details.get("fact")
+        with_fact, general = QKIND_FOR_KIND.get(e.get("kind"), (None, "sender_general"))
+        qkind = with_fact if (fact and with_fact) else general
+        name = self.case.details.get("first_name") or ""
+        num = directory.first_number(e) or {}
+        fkey = (fact or {}).get("key") or "consumer_number"
+        fval = (fact or {}).get("value") or ""
+        q = {lng: L.question(qkind, lng, office=e.get("name", ""), fact=" ".join(fval) if fkey == "account_last4" else fval,
+                             label_hi=L.label(fkey, "hi"), label_en=L.label(fkey, "en"), label_mr=L.label(fkey, "mr"))
+             for lng in ("hi", "en", "mr")}
+        plan = C.Plan(purpose="verify", qkind=qkind, office_id=e.get("id"), office_name=e.get("name", ""),
+                      number_display=num.get("display", ""), dial=num.get("dial"), source=e.get("source"),
+                      checked=e.get("checked"), first_name=name, facts={fkey: fval} if fval else {},
+                      question_en=q["en"], question_hi=q["hi"], question_local=q.get(self.lang) or q["hi"],
+                      person_lang=self.lang)
+        await self.propose(plan, "P_PLAN", office=e.get("name", ""), number=num.get("display", ""),
+                           site=site_of(e.get("source")), name=name or {"hi": "आप", "en": "you", "mr": "तुम्ही"},
+                           question={lng: q[lng][:1].upper() + q[lng][1:] for lng in q})
+
+    # ---------- shared: approve, call, answer ----------
+
+    async def propose(self, plan: C.Plan, key: str, **kw) -> None:
+        self.case.plan = plan
+        self.case.status = "awaiting_approval"
+        self.case.log(f"Plan: call {plan.office_name} on {plan.number_display} and ask: {plan.question_en}")
+        await self.emit("plan", {"plan": {**C.asdict(plan), "dial": None}})
+        await self.push_case()
+        await self.say(key, ask=True, **kw)
+        if settings.outcall_mode != "live" and plan.purpose == "verify":
+            await self.say("P_PLAN_DEMO")
+        await self.set_state("CONSENT")
+
+    async def _in_consent(self, text: str, said: Said) -> None:
+        if said.yes_no == "yes":
+            await self.call_now()
+            return
+        if said.yes_no == "no":
+            self.case.status = "closed"
+            self.case.log("Person said no: nothing dialled")
+            await self.push_case()
+            await self.say("P_NO_CALL")
+            await self.after()
+            return
+        if self._try("consent") < 3:
+            await self.say("P_CONFIRM_CALL", ask=True)
+        else:
+            await self.say("P_NO_CALL")
+            await self.after()
+
+    async def call_now(self) -> None:
+        plan = self.case.plan
+        assert plan is not None
+        plan.approved_at = self.case.now().isoformat(timespec="seconds")
+        self.case.log("Person approved the call")
+        await self.emit("consent", {"at": plan.approved_at})
+        oc, why = await self.dial(self.case, plan, on_event=self.relay, on_done=self.office_done)
+        if not oc:
+            await self.decide(f"Call not placed: {why}")
+            self.case.log(f"Call not placed ({why})")
+            await self.push_case()
+            await self.say("P_CANT_DIAL", number=plan.number_display)
+            await self.after()
+            return
+        self.office_call = oc
+        self.case.status = "calling"
+        await self.push_case()
+        await self.say("P_CALLING", office=plan.office_name)
+        await self.set_state("CALLING")
+
+    async def relay(self, kind: str, evt: dict) -> None:
+        """Office-side events, shown live on the person's screen (never spoken to them)."""
+        if self.ended and self.person_gone:
+            return
+        payload = {k: v for k, v in evt.items() if k not in ("type", "seq", "t", "audio", "audio_mime", "call_id")}
+        try:
+            await self.emit("office", {"kind": kind, **payload})
+        except Exception:
+            pass
+
+    async def office_done(self, oc) -> None:
+        async with self.lock:
+            await self.on_verdict(oc.verdict or {"answer": "unclear"})
+
+    async def on_verdict(self, v: dict) -> None:
+        c = self.case
+        c.verdict = v
+        c.status = "answered"
+        c.log(f"Answer from {v.get('office')}: {v.get('answer')}" + (f", ref {v['reference']}" if v.get("reference") else ""))
+        purpose = (c.plan.purpose if c.plan else "verify")
+        keys: list[tuple[str, dict]] = []
+        if purpose == "verify":
+            keys = self.verify_lines(v)
+        elif purpose == "wages":
+            keys = self.wage_lines(v)
+        elif purpose == "family":
+            keys = self.family_lines(v)
+        await self.push_case()
+        if self.ended or self.person_gone:
+            await self.call_back_with(keys)
+            return
+        for key, kw in keys:
+            await self.say(key, **kw)
+        if v.get("reference") and self.sms and c.msisdn:
+            await self.sms(c.msisdn, f"ROKO (demo): {v.get('office')} answered '{v.get('answer')}'. Ref {v['reference']}.")
+        if purpose == "family" and v.get("answer") != "yes" and self._try("family_round") < 2:
+            await self.set_state("T_FAMILY")
+            return
+        await self.after()
+
+    async def call_back_with(self, keys: list[tuple[str, dict]]) -> None:
+        texts = [L.line(k, self.lang, **{kk: (vv.get(self.lang) or vv.get("hi") if isinstance(vv, dict) else vv)
+                                         for kk, vv in kw.items()}) for k, kw in keys]
+        body = " ".join(texts)
+        self.case.details["callback"] = {"text": body, "lang": self.lang, "at": self.case.now().isoformat(timespec="minutes")}
+        self.case.log("Answer sent by call-back")
+        C.save(self.case)
+        await self.emit("callback", {"text": body, "lang": self.lang})
+        if self.call_back and self.case.msisdn:
+            try:
+                await self.call_back(self.case.msisdn, body)
+            except Exception as e:
+                log.warning("call-back failed: %s", e)
+
+    async def after(self) -> None:
+        await self.say("P_ANYTHING_ELSE", ask=True)
+        await self.set_state("AFTER")
+
+    def verify_lines(self, v: dict) -> list[tuple[str, dict]]:
+        p = self.case.plan
+        office = p.office_name if p else ""
+        a = v.get("answer")
+        out: list[tuple[str, dict]] = []
+        if a == "no":
+            said = L.SAID_NO.get(v.get("qkind") or "", L.SAID_NO["sender_general"])
+            out.append(("P_VERDICT_FAKE", {"office": office, "said": said}))
+        elif a == "yes":
+            amt = v.get("amount_inr")
+            due = ({"hi": f"₹{fmt_inr(amt)} का बिल बाकी है।", "en": f"a bill of ₹{fmt_inr(amt)} is unpaid.",
+                    "mr": f"₹{fmt_inr(amt)} चं बिल बाकी आहे."} if amt else
+                   {"hi": "एक बिल बाकी है।", "en": "a bill is unpaid.", "mr": "एक बिल बाकी आहे."})
+            out.append(("P_VERDICT_DUE", {"office": office, "due": due}))
+        elif a == "need_person":
+            out.append(("P_VERDICT_PERSON", {"office": office, "number": p.number_display if p else ""}))
+        elif a == "no_answer":
+            out.append(("P_NO_ANSWER", {"office": office}))
+        else:
+            out.append(("P_VERDICT_UNCLEAR", {"office": office, "number": p.number_display if p else ""}))
+        if v.get("reference"):
+            out.append(("P_REFERENCE", {"ref": " ".join(v["reference"])}))
+        return out
+
+    # ---------- money owed ----------
+
+    async def start_wages(self, text: str, said: Said) -> None:
+        if said.amount_inr:
+            self.case.details["amount_inr"] = said.amount_inr
+        if said.month:
+            self.case.details["month"] = said.month
+        if said.phone:
+            self.case.details["employer_phone"] = said.phone
+        await self.say("W_ASK_EMPLOYER", ask=True)
+        await self.set_state("W_EMPLOYER")
+
+    async def _in_w_employer(self, text: str, said: Said) -> None:
+        words = [w for w in text.replace(",", " ").split() if w.lower().strip(".") not in
+                 {"mera", "मेरा", "malik", "मालिक", "my", "boss", "employer", "is", "hai", "है", "ka", "का", "naam",
+                  "नाम", "the", "seth", "सेठ", "company", "कंपनी", "owner", "maza", "माझा", "मालक", "aahe", "आहे"}]
+        name = " ".join(words[:3]).strip(" .,।") or ""
+        if not name and self._try("employer") < 2:
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        self.case.details["employer"] = name[:40] or "the employer"
+        if said.phone:
+            self.case.details["employer_phone"] = said.phone
+        await self.next_wage_question()
+
+    async def next_wage_question(self) -> None:
+        d = self.case.details
+        emp = d.get("employer", "")
+        if not d.get("employer_phone"):
+            await self.say("W_ASK_PHONE", ask=True, employer=emp)
+            await self.set_state("W_PHONE")
+            return
+        if not d.get("amount_inr"):
+            await self.say("W_ASK_AMOUNT", ask=True)
+            await self.set_state("W_AMOUNT")
+            return
+        if not d.get("first_name"):
+            await self.ask_name("W_NAME")
+            return
+        await self.plan_wages()
+
+    async def _in_w_phone(self, text: str, said: Said) -> None:
+        if not said.phone:
+            if self._try("phone") < 2:
+                await self.say("P_UNCLEAR", ask=True)
+                return
+            await self.claim_only()
+            return
+        self.case.details["employer_phone"] = said.phone
+        await self.next_wage_question()
+
+    async def _in_w_amount(self, text: str, said: Said) -> None:
+        if said.amount_inr:
+            self.case.details["amount_inr"] = said.amount_inr
+        if said.month:
+            self.case.details["month"] = said.month
+        if not said.amount_inr and self._try("amount") < 2:
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        await self.next_wage_question()
+
+    async def _in_w_name(self, text: str, said: Said) -> None:
+        if not said.name and self._try("name") < 2:
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        self.case.details["first_name"] = said.name or ""
+        await self.plan_wages()
+
+    def period(self) -> tuple[dict, str]:
+        m = self.case.details.get("month")
+        if m and m in L.MONTHS:
+            hi, en = L.MONTHS[m]
+            return {"hi": f"{hi} ", "en": f"{hi} ", "mr": f"{hi} "}, f"for {en} "
+        if m == "last_month":
+            return {"hi": "पिछले महीने ", "en": "पिछले महीने ", "mr": "मागच्या महिन्या"}, "for last month "
+        return {"hi": "", "en": "", "mr": ""}, ""
+
+    async def plan_wages(self) -> None:
+        d = self.case.details
+        amount = int(d.get("amount_inr") or 0)
+        name = d.get("first_name") or ""
+        emp = d.get("employer") or ""
+        phone = d.get("employer_phone") or ""
+        per, per_en = self.period()
+        q = {lng: L.question("wages", lng, name=name or ("the worker" if lng == "en" else "कर्मचारी"),
+                             amount=fmt_inr(amount), period=per.get(lng, ""), period_en=per_en) for lng in ("hi", "en", "mr")}
+        plan = C.Plan(purpose="wages", qkind="wages", office_id=None, office_name=emp, number_display=masked_phone(phone),
+                      dial=phone, source=None, checked=None, first_name=name,
+                      facts={"amount_inr": amount, "month": d.get("month") or ""},
+                      question_en=q["en"], question_hi=q["hi"], question_local=q.get(self.lang) or q["hi"],
+                      person_lang=self.lang)
+        await self.propose(plan, "W_PLAN", employer=emp, phone=spoken_phone(phone), name=name or {"hi": "आप", "en": "you", "mr": "तुम्ही"},
+                           amount=fmt_inr(amount), period=per, period_en=per_en)
+
+    def wage_lines(self, v: dict) -> list[tuple[str, dict]]:
+        c = self.case
+        emp = c.plan.office_name if c.plan else ""
+        a = v.get("answer")
+        today = c.now().date()
+        if a == "promised" and v.get("promised_date"):
+            pd = date.fromisoformat(v["promised_date"])
+            nxt = pd + timedelta(days=1)
+            c.status, c.ladder_step = "chasing", 1
+            c.next_action_at = nxt.isoformat()
+            c.log(f"{emp} promised to pay by {pd.isoformat()}; next check {nxt.isoformat()}")
+            return [("W_PROMISED", {"employer": emp, "date": {l: fmt_date(pd, l) for l in ("hi", "en", "mr")},
+                                    "next": {l: fmt_date(nxt, l) for l in ("hi", "en", "mr")}})]
+        if a == "paid":
+            c.status, c.next_action_at = "closed", None
+            c.log(f"{emp} says the wages were paid")
+            return [("W_PAID", {"employer": emp})]
+        if a == "refused":
+            c.status, c.ladder_step = "chasing", 2
+            c.claim_draft = claim_text(c)
+            c.next_action_at = None
+            c.log("Employer refused: SAMADHAN claim drafted for the worker to file")
+            if self.sms and c.msisdn:
+                asyncio.create_task(self.sms(c.msisdn, "ROKO (demo): your wage claim is ready. File it free at samadhan.labour.gov.in or a Common Service Centre."))
+            return [("W_REFUSED", {"employer": emp})]
+        if a == "no_answer":
+            nxt = today + timedelta(days=1)
+            c.status, c.next_action_at = "chasing", nxt.isoformat()
+            return [("W_NO_ANSWER", {"employer": emp})]
+        nxt = today + timedelta(days=3)
+        c.status, c.next_action_at = "chasing", nxt.isoformat()
+        return [("W_UNCLEAR", {"employer": emp, "next": {l: fmt_date(nxt, l) for l in ("hi", "en", "mr")}})]
+
+    async def claim_only(self) -> None:
+        self.case.claim_draft = claim_text(self.case)
+        self.case.status = "chasing"
+        self.case.ladder_step = 2
+        await self.push_case()
+        await self.say("W_REFUSED", employer=self.case.details.get("employer") or "")
+        await self.after()
+
+    # ---------- threats ----------
+
+    async def start_threat(self, text: str, said: Said) -> None:
+        da = directory.get("digital_arrest")
+        police_words = ("cbi", "सीबीआई", "police", "पुलिस", "arrest", "अरेस्ट", "गिरफ्तार", "ed ", "customs", "कस्टम",
+                        "warrant", "वारंट", "वॉरंट")
+        self.case.details["fake_police"] = any(w in text.lower() for w in police_words)
+        if da and self.case.details["fake_police"]:
+            known = da["known_answer"]
+            await self.say("P_KNOWN_SCAM", answer={"hi": known["hi"], "en": known["en"], "mr": known["hi"]})
+        if said.relation:
+            self.case.details["relation"] = said.relation
+        if said.phone:
+            self.case.details["family_phone"] = said.phone
+        await self.say("T_SAFETY", ask=True)
+        await self.set_state("T_SAFETY")
+
+    async def _in_t_safety(self, text: str, said: Said) -> None:
+        if said.yes_no == "yes":
+            await self.emit("flag", {"kind": "ongoing_contact"})
+            await self.say("T_HANG_UP")
+        await self.next_family_question()
+
+    async def next_family_question(self) -> None:
+        d = self.case.details
+        if not d.get("relation") and not d.get("family_phone"):
+            await self.say("T_ASK_FAMILY", ask=True)
+            await self.set_state("T_FAMILY")
+            return
+        if not d.get("family_phone"):
+            await self.say("T_ASK_NUMBER", ask=True)
+            await self.set_state("T_NUMBER")
+            return
+        if not d.get("first_name"):
+            await self.ask_name("T_NAME")
+            return
+        await self.plan_family()
+
+    async def _in_t_family(self, text: str, said: Said) -> None:
+        if said.yes_no == "no" and not said.phone and not said.relation:
+            await self.say("T_ON_YOUR_OWN")
+            await self.after()
+            return
+        if said.relation:
+            self.case.details["relation"] = said.relation
+        if said.phone:
+            self.case.details["family_phone"] = said.phone
+        if not said.relation and not said.phone and self._try("family") >= 2:
+            await self.say("T_ON_YOUR_OWN")
+            await self.after()
+            return
+        if not said.relation and not said.phone:
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        await self.next_family_question()
+
+    async def _in_t_number(self, text: str, said: Said) -> None:
+        await self._in_t_family(text, said)
+
+    async def _in_t_name(self, text: str, said: Said) -> None:
+        if not said.name and self._try("name") < 2:
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        self.case.details["first_name"] = said.name or ""
+        await self.plan_family()
+
+    async def plan_family(self) -> None:
+        d = self.case.details
+        rel = d.get("relation") or "family"
+        phone = d.get("family_phone") or ""
+        name = d.get("first_name") or ""
+        police = bool(d.get("fake_police"))
+        q = {lng: L.question("family", lng, name=name or ("someone in your family" if lng == "en" else "आपके परिवार के सदस्य"),
+                             who_hi="पुलिस बनकर " if police else "", who_en="from someone pretending to be police " if police else "",
+                             who_mr="पोलीस असल्याचं भासवून " if police else "")
+             for lng in ("hi", "en", "mr")}
+        rel_words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else {"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती"}[lng])
+                     for lng in ("hi", "en", "mr")}
+        plan = C.Plan(purpose="family", qkind="family", office_id=None, office_name=rel_words["en"],
+                      number_display=masked_phone(phone), dial=phone, first_name=name, facts={},
+                      question_en=q["en"], question_hi=q["hi"], question_local=q.get(self.lang) or q["hi"],
+                      person_lang=self.lang)
+        await self.propose(plan, "T_PLAN", relation=rel_words, phone=spoken_phone(phone))
+
+    def family_lines(self, v: dict) -> list[tuple[str, dict]]:
+        rel = self.case.details.get("relation") or "family"
+        words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else {"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती"}[lng])
+                 for lng in ("hi", "en", "mr")}
+        if v.get("answer") == "yes":
+            self.case.status = "closed"
+            return [("T_COMING", {"relation": words})]
+        self.case.details.pop("family_phone", None)
+        self.case.details.pop("relation", None)
+        return [("T_NOT_REACHED", {"relation": words})]
+
+
+def claim_text(c: C.Case) -> str:
+    d = c.details
+    per = d.get("month") or "the period worked"
+    tries = [t["text"] for t in c.timeline if "Answer from" in t["text"] or "promised" in t["text"]]
+    lines = [
+        "Claim for unpaid wages (Code on Wages, 2019)",
+        f"Worker: {d.get('first_name') or '[name]'}",
+        f"Employer: {d.get('employer') or '[employer]'}, phone {d.get('employer_phone') or '[phone]'}",
+        f"Amount due: Rs {fmt_inr(int(d.get('amount_inr') or 0))} for {per}",
+        "Due date: monthly wages are due within seven days of the next month (Code on Wages, 2019; PIB factsheet 23 Nov 2025).",
+        "Attempts to resolve: " + ("; ".join(tries) if tries else "phone calls by Roko, an AI assistant, on the worker's behalf."),
+        "Request: direct the employer to pay the wages due.",
+        "File free on samadhan.labour.gov.in, the UMANG app, or at a Common Service Centre. Filing needs an OTP on the worker's own phone.",
+    ]
+    return "\n".join(lines)

@@ -15,9 +15,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from . import access, budget
+from . import access, budget, directory
 from . import session as S
 from . import twilio
+from .help import cases as help_cases
+from .help import followup
+from .outcall import legs
+from .outcall.office import OFFICE_CALLS, ringing
 from .bus import bus
 from .config import settings
 from .db import DB
@@ -45,6 +49,7 @@ async def lifespan(app: FastAPI):
     budget.attach(db)
     gov = GovClient(settings.govmock_url)
     S.init(db, gov)
+    followup.init(gov)
     if settings.has_tts:
         asyncio.create_task(tts.prewarm(("mp3", "ulaw8k") if settings.has_twilio else ("mp3",)))
     log.info("Roko API up. Keys missing: %s", ", ".join(settings.missing_keys()) or "none")
@@ -98,6 +103,8 @@ async def health(request: Request, visitor: Optional[str] = None) -> dict:
         "console_locked": access.locked(),
         "max_call_seconds": settings.max_call_seconds,
         "govmock": "remote" if settings.govmock_url else "in-process",
+        "outcall_mode": settings.outcall_mode,
+        "office_leg": "phone" if (settings.has_twilio and settings.has_tts and settings.office_test_number) else "browser",
         "live_calls": sum(1 for s in S.SESSIONS.values() if not s.flow.ended),
     }
 
@@ -107,6 +114,7 @@ class StartCall(BaseModel):
     mode: str = "voice"             # voice | text
     language: str = "hi"
     code: Optional[str] = None      # judge code: lifts the per-visitor limit
+    flow: str = "report"            # report (the 1930-style complaint) | help (Roko calls the office for you)
 
 
 @app.post("/api/calls")
@@ -122,7 +130,8 @@ async def start_call(body: StartCall, request: Request) -> JSONResponse:
     call_id = "web-" + secrets.token_hex(5)
     stt_mode = "server" if (settings.has_stt and body.mode == "voice") else ("browser" if body.mode == "voice" else "text")
     _created[call_id] = {"at": time.time(), "visitor": body.visitor_id, "mode": body.mode, "stt": stt_mode,
-                         "language": body.language if body.language in ("hi", "en", "mr") else "hi"}
+                         "language": body.language if body.language in ("hi", "en", "mr") else "hi",
+                         "flow": "help" if body.flow == "help" else "report"}
     return JSONResponse({"ok": True, "call_id": call_id, "ws_path": f"/ws/call/{call_id}", "stt": stt_mode,
                          "tts": "server" if settings.has_tts else "browser", "nlu": S.CallSession.nlu_name(),
                          "max_call_seconds": settings.max_call_seconds,
@@ -145,7 +154,8 @@ async def call_ws(ws: WebSocket, call_id: str) -> None:
             await ws.send_json(evt)
 
     sess = S.CallSession(call_id=call_id, channel="web", language=opts["language"], visitor=opts["visitor"],
-                         msisdn="+919812345678", stt_mode=opts["stt"], silence=opts["mode"] == "voice", send=send)
+                         msisdn="+919812345678", stt_mode=opts["stt"], silence=opts["mode"] == "voice", send=send,
+                         flow_kind=opts.get("flow", "report"))
     tasks: set[asyncio.Task] = set()
 
     def spawn(coro) -> None:
@@ -279,6 +289,65 @@ async def takeover(call_id: str, request: Request) -> dict:
     async with sess.lock:
         await sess.flow.handoff("officer_takeover")
     return {"ok": True}
+
+
+# ---------- v2: Roko calls the office for you ----------
+
+@app.get("/api/directory")
+async def get_directory() -> dict:
+    d = directory.load()
+    return {"checked_on": d["checked_on"], "about": d["about"], "entries": d["entries"]}
+
+
+@app.get("/api/cases")
+async def list_cases(request: Request) -> dict:
+    access.require_staff(request)
+    return {"cases": help_cases.recent()}
+
+
+def _case_or_404(case_id: str, request: Request) -> help_cases.Case:
+    access.require_staff_or_token(request, "case", case_id)
+    c = help_cases.get(case_id)
+    if not c:
+        raise HTTPException(404, "case not found")
+    return c
+
+
+@app.get("/api/cases/{case_id}")
+async def get_case(case_id: str, request: Request) -> dict:
+    c = _case_or_404(case_id, request)
+    live = [oc.public() for oc in OFFICE_CALLS.values() if oc.case.id == case_id and not oc.ended]
+    return {"case": c.public(), "live_calls": live}
+
+
+@app.post("/api/cases/{case_id}/advance")
+async def advance_case(case_id: str, request: Request, days: int = 7) -> dict:
+    """Demo only: move this case's clock forward and run any follow-up that falls due."""
+    if settings.outcall_mode == "live":
+        raise HTTPException(400, "the demo clock is off in live mode")
+    c = _case_or_404(case_id, request)
+    return await followup.advance(c, days)
+
+
+@app.get("/api/office/ringing")
+async def office_ringing(request: Request) -> dict:
+    access.require_staff(request)
+    return {"calls": ringing()}
+
+
+@app.websocket("/ws/office/{oc_id}")
+async def office_ws(ws: WebSocket, oc_id: str) -> None:
+    await legs.browser_leg(ws, oc_id)
+
+
+@app.websocket("/twilio/office-stream")
+async def twilio_office_stream(ws: WebSocket) -> None:
+    await legs.phone_stream(ws)
+
+
+@app.post("/twilio/office-status")
+async def twilio_office_status(request: Request) -> Response:
+    return await legs.status_webhook(request)
 
 
 @app.post("/twilio/voice")

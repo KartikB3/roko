@@ -130,12 +130,67 @@ def test_judge_code_lifts_the_visitor_limit_but_not_the_spend_cap(monkeypatch):
     from app.config import settings
     monkeypatch.setattr(settings, "judge_code", "finale")
     monkeypatch.setattr(settings, "calls_per_visitor_per_day", 1)
+    import uuid
+    a, b = "judge-a-" + uuid.uuid4().hex[:6], "judge-b-" + uuid.uuid4().hex[:6]
+    ip = f"10.{uuid.uuid4().int % 250}.{uuid.uuid4().int % 250}.9"
     with TestClient(app):
         g = main.guard
-        assert g.check("10.0.0.1", "judge-a", paid=True) == (True, None)
-        g.record("10.0.0.1", "judge-a")
-        assert g.check("10.0.0.1", "judge-a", paid=True)[0] is False
-        assert g.check("10.0.0.1", "judge-b", paid=True)[0] is True     # same venue IP, other browser
-        assert g.check("10.0.0.1", "judge-a", paid=True, judge=True)[0] is True
+        assert g.check(ip, a, paid=True) == (True, None)
+        g.record(ip, a)
+        assert g.check(ip, a, paid=True)[0] is False
+        assert g.check(ip, b, paid=True)[0] is True     # same venue IP, other browser
+        assert g.check(ip, a, paid=True, judge=True)[0] is True
         monkeypatch.setattr(settings, "daily_spend_cap_usd", 0.0)
-        assert g.check("10.0.0.1", "judge-a", paid=True, judge=True) == (False, "daily_spend_cap")
+        assert g.check(ip, a, paid=True, judge=True) == (False, "daily_spend_cap")
+
+
+def test_help_call_rings_the_office_page_and_brings_back_the_answer():
+    """The v2 demo through the real API: a typed help call, the plan, consent, the office
+    page joining with the signed link, and the verdict arriving back in the person's call."""
+    with TestClient(app) as c:
+        r = c.post("/api/calls", json={"mode": "text", "flow": "help"}).json()
+        with c.websocket_connect(r["ws_path"]) as ws:
+            first = collect_until(ws, "say")
+            assert first[-1]["key"] == "P_GREET"
+            ws.send_json({"type": "utterance", "text": "MSEDCL ka message aaya hai ki aaj raat bijli kat jayegi"})
+            collect_until(ws, "say")
+            ws.send_json({"type": "utterance", "text": "pata nahi"})
+            collect_until(ws, "say")
+            ws.send_json({"type": "utterance", "text": "Kartik"})
+            evs = []
+            while not any(e.get("key") == "P_PLAN_DEMO" for e in evs):
+                evs.append(ws.receive_json())
+            case_evt = [e for e in evs if e["type"] == "case"][-1]
+            case_id, case_token = case_evt["case"]["id"], case_evt["token"]
+            ws.send_json({"type": "utterance", "text": "haan"})
+            evs = []
+            while not any(e.get("key") == "P_CALLING" for e in evs):
+                evs.append(ws.receive_json())
+            ring = [e for e in evs if e["type"] == "office" and e["kind"] == "office_ring"][0]
+            oc_id, join = ring["office_call_id"], ring["join"]
+            token = join.split("token=")[1]
+            with c.websocket_connect(f"/ws/office/{oc_id}?token=wrong") as bad:
+                assert bad.receive_json()["type"] == "error"
+            with c.websocket_connect(f"/ws/office/{oc_id}?token={token}") as office:
+                assert office.receive_json()["type"] == "office_call"
+                office.send_json({"type": "answer"})
+                said = []
+                while len([e for e in said if e["type"] == "office_say"]) < 2:
+                    said.append(office.receive_json())
+                assert "AI" in said[[e["type"] for e in said].index("office_say")]["text"]
+                office.send_json({"type": "utterance", "text": "Nahi, MSEDCL personal number se aise message nahi bhejta, fake hai"})
+                while not any(e["type"] == "office_say" and e.get("key") == "O_REF_ASK" for e in said):
+                    said.append(office.receive_json())
+                office.send_json({"type": "utterance", "text": "Reference number nahi hai"})
+                while not any(e["type"] == "office_verdict" for e in said):
+                    said.append(office.receive_json())
+            evs = []
+            while not any(e.get("key") == "P_ANYTHING_ELSE" for e in evs):
+                evs.append(ws.receive_json())
+            assert "P_VERDICT_FAKE" in [e.get("key") for e in evs]
+            ws.send_json({"type": "hangup"})
+        got = c.get(f"/api/cases/{case_id}?token={case_token}").json()["case"]
+        assert got["verdict"]["answer"] == "no" and got["plan"]["dial"] is None
+        assert c.get(f"/api/cases/{case_id}").status_code in (200, 401)
+        d = c.get("/api/directory").json()
+        assert any(e["id"] == "msedcl" and e["status"] == "checked" for e in d["entries"])

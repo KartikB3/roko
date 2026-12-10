@@ -204,3 +204,12 @@ def test_replays_never_carry_signed_tokens():
     for f in pathlib.Path(__file__).resolve().parents[2].joinpath("web/public/replays").glob("*/replay.json"):
         text = f.read_text(encoding="utf-8")
         assert '"token"' not in text and "token=" not in text, f
+
+
+def test_demo_pay_puts_a_simulated_payment_in_the_ledger():
+    with TestClient(app) as c:
+        r = c.post("/api/demo-pay", json={"amount_inr": 4999, "bank": "HDFC", "to": "kyc.update@okaxis"}).json()
+        assert r["simulated"] and r["debit"]["amount_inr"] == 4999 and r["from"].endswith("5678")
+        assert c.post("/api/demo-pay", json={"amount_inr": 10, "bank": "NOPE"}).status_code == 400
+        assert c.post("/api/demo-pay", json={"amount_inr": 10, "to": "drop table"}).status_code == 400
+        assert c.post("/api/demo-pay", json={"amount_inr": 10, "phone": "112"}).status_code == 400

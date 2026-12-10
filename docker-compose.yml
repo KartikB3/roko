@@ -40,6 +40,7 @@ services:
     build: ./govmock
     environment:
       GOVMOCK_DELAY_S: "2"
+      BANK_LEDGER: ${BANK_LEDGER:-open}
 
 volumes:
   roko-data:

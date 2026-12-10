@@ -116,6 +116,11 @@ LINES: dict[str, dict[str, str]] = {
         "en": "Your complaint is filed. The number is {ack}. I've sent it by SMS too.",
         "mr": "तक्रार नोंदवली गेली. नंबर आहे {ack}. SMS पण पाठवला.",
     },
+    "ACK_NO_HOLD": {
+        "hi": "बैंक ने यह पेमेंट पक्का नहीं किया, इसलिए अभी पैसे रोकने की माँग नहीं गई। एक अधिकारी आपकी शिकायत जाँचेगा।",
+        "en": "The bank didn't confirm this payment, so no hold has been asked for yet. An officer will check your complaint.",
+        "mr": "बँकेने हे पेमेंट निश्चित केलं नाही, म्हणून अजून पैसे थांबवण्याची मागणी केलेली नाही. एक अधिकारी तुमची तक्रार तपासेल.",
+    },
     "NEXT_STEPS": {
         "hi": "अब बैंक को कॉल करके कार्ड या UPI ब्लॉक करवाइए, और 1930 पर भी शिकायत कीजिए। पैसे वापस दिलाने का वादा करने वाले कॉल पर भरोसा मत कीजिए; रोको कभी OTP या पैसे नहीं माँगता।",
         "en": "Now call your bank to block your card or UPI, and report it on 1930 too. Don't trust any call promising to recover money; Roko never asks for an OTP or money.",

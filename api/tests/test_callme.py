@@ -48,8 +48,13 @@ def phone_line(monkeypatch):
     return fake
 
 
+def fresh() -> str:
+    """A new mobile each run: the per-number daily limit lives in the server's database."""
+    return "9" + str(uuid.uuid4().int)[:9]
+
+
 def body(**kw):
-    return {"phone": "98765 43210", "code": "finale", "visitor_id": str(uuid.uuid4()), **kw}
+    return {"phone": fresh(), "code": "finale", "visitor_id": str(uuid.uuid4()), **kw}
 
 
 @pytest.mark.parametrize("raw,want", [
@@ -70,14 +75,16 @@ def test_call_me_rings_the_person_with_a_stream_to_the_help_line(phone_line):
     with TestClient(app) as c:
         assert c.post("/api/callme", json=body(code="wrong")).status_code == 401
         assert c.post("/api/callme", json=body(phone="112")).json()["error"] == "bad_number"
-        assert c.post("/api/callme", json=body(office_phone="98765 43210")).json()["error"] == "same_number"
-        r = c.post("/api/callme", json=body(phone="9000012345", office_phone="9000054321")).json()
+        same = fresh()
+        assert c.post("/api/callme", json=body(phone=same, office_phone=same)).json()["error"] == "same_number"
+        me, office = fresh(), fresh()
+        r = c.post("/api/callme", json=body(phone=me, office_phone=office)).json()
         ref = r["ref"]
         sent = phone_line.calls[-1]
-        assert sent["To"] == "+919000012345" and sent["From"] == "+15550001111"
+        assert sent["To"] == "+91" + me and sent["From"] == "+15550001111"
         assert "wss://roko.test/twilio/stream" in sent["Twiml"] and ref in sent["StatusCallback"]
         token = next(t for t, (_, who, extra) in twilio._tokens.items() if extra.get("ref") == ref)
-        assert twilio._tokens[token][2]["office_phone"] == "+919000054321"
+        assert twilio._tokens[token][2]["office_phone"] == "+91" + office
         # the status needs the token
         assert c.get(f"/api/callme/{ref}").status_code in (401, 403)
         st = c.get(f"/api/callme/{ref}", params={"token": r["token"]}).json()
@@ -86,7 +93,7 @@ def test_call_me_rings_the_person_with_a_stream_to_the_help_line(phone_line):
 
 def test_status_webhook_is_signed_and_updates_the_status(phone_line):
     with TestClient(app) as c:
-        ref = c.post("/api/callme", json=body(phone="9000099999")).json()["ref"]
+        ref = c.post("/api/callme", json=body()).json()["ref"]
         url = f"https://roko.test/twilio/callme-status?ref={ref}"
         form = {"CallStatus": "no-answer", "CallSid": "CA1"}
         assert c.post(f"/twilio/callme-status?ref={ref}", data=form).status_code == 403

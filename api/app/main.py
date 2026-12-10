@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import re
 import secrets
 import time
@@ -28,6 +29,7 @@ from .db import DB
 from .govclient import GovClient
 from .guard import Guard
 from .http import close as close_http
+from .models import mask_msisdn
 from .speech import tts
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -107,6 +109,7 @@ async def health(request: Request, visitor: Optional[str] = None) -> dict:
         "office_leg": "phone" if (settings.has_twilio and settings.has_tts and settings.office_test_number) else "browser",
         "live_calls": sum(1 for s in S.SESSIONS.values() if not s.flow.ended),
         "call_me": settings.has_twilio and settings.has_tts,
+        "bank_ledger": os.environ.get("BANK_LEDGER", "open"),
     }
 
 
@@ -432,6 +435,43 @@ async def call_me_status(ref: str, request: Request) -> dict:
     if info.get("case_id"):
         out["case_token"] = access.token("case", info["case_id"])
     return out
+
+
+# ---------- Demo Pay: put a simulated payment in the simulated bank ----------
+
+DEMO_MSISDN = "+919812345678"      # the number browser calls use
+_pays: dict[str, int] = {}
+
+
+class DemoPay(BaseModel):
+    phone: Optional[str] = None
+    bank: str = "SBI"
+    amount_inr: int
+    to: str = "refund.help@ybl"
+
+
+@app.post("/api/demo-pay")
+async def demo_pay(body: DemoPay, request: Request) -> JSONResponse:
+    """Simulated. Lets a judge make a 'payment' that the simulated bank will then find, so
+    they can try to lie to Roko about it. No real money, bank or app is involved."""
+    from .banks import BANKS
+    key = f"{time.strftime('%Y-%m-%d')}|{client_ip(request)}"
+    if _pays.get(key, 0) >= 30:
+        return JSONResponse({"error": "limit", "message": "That's enough demo payments for today."}, 429)
+    if body.bank not in BANKS or not (1 <= body.amount_inr <= 10_000_000):
+        return JSONResponse({"error": "bad_request", "message": "Pick a bank and an amount up to ₹1 crore."}, 400)
+    to = body.to.strip().lower()
+    if not re.fullmatch(r"[a-z0-9._-]{2,40}@[a-z]{2,20}", to):
+        return JSONResponse({"error": "bad_upi", "message": "Use a UPI ID like refund.help@ybl."}, 400)
+    phone = _indian_mobile(body.phone) if body.phone else DEMO_MSISDN
+    if not phone:
+        return JSONResponse({"error": "bad_number", "message": "Enter a 10-digit Indian mobile, or leave it empty."}, 400)
+    _pays[key] = _pays.get(key, 0) + 1
+    res = await gov.demo_pay(phone, body.bank, body.amount_inr, to)
+    d = res["debit"]
+    return JSONResponse({"simulated": True, "from": mask_msisdn(phone),
+                         "debit": {k: d[k] for k in ("ref", "amount_inr", "at", "beneficiary", "bank")},
+                         "ledger": os.environ.get("BANK_LEDGER", "open")})
 
 
 @app.get("/api/stats")

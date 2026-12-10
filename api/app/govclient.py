@@ -52,6 +52,9 @@ class GovClient:
                                                         "around": around.isoformat(), "beneficiary_hint": hint})
         return [TxnCandidate(**c) for c in data.get("candidates", [])]
 
+    async def demo_pay(self, msisdn: str, bank: str, amount_inr: int, to: str) -> dict:
+        return await self._call("POST", "/bank/pay", {"msisdn": msisdn, "bank": bank, "amount_inr": amount_inr, "to": to})
+
     async def file_ticket(self, complaint: Complaint) -> dict:
         return await self._call("POST", "/cfcfrms/tickets", complaint.model_dump(mode="json"))
 

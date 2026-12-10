@@ -107,7 +107,10 @@ async def test_no_bank_match_falls_back_to_utr_readback_with_correction():
     out = await call.turn("हाँ, सही है")
     assert out == ["SUMMARY_CONSENT"]
     assert call.c.transaction_ids.value == "412789032567" and call.c.transaction_ids.status == "confirmed"
-    assert (await call.turn("हाँ"))[:2] == ["FILING", "ACK"]
+    out = await call.turn("हाँ")
+    # the caller's word alone files the complaint, but no hold: the bank never confirmed the payment
+    assert out[:3] == ["FILING", "ACK", "ACK_NO_HOLD"]
+    assert call.of("ticket")[-1]["status"] == "registered"
 
 
 async def test_wrong_length_utr_twice_is_saved_unverified_and_filing_continues():
@@ -219,3 +222,24 @@ def test_helpers():
     assert apply_correction("412789032561", {"position": "first", "value": "9"}) == "912789032561"
     assert spoken_digits("412789") == "4 1 2, 7 8 9"
     assert spoken_upi("refund.help@ybl") == "refund dot help at the rate Y B L"
+
+
+
+async def test_strict_bank_finds_only_real_payments(monkeypatch):
+    """Invite a lie: in strict mode an invented payment is not found and nothing is held;
+    a payment made with Demo Pay is found among everyday debits, even with a rounded amount."""
+    import govmock.app as gov
+    monkeypatch.setattr(gov, "LEDGER_MODE", "strict")
+    liar = Call(msisdn="+919811100001")
+    await liar.flow.start()
+    await liar.turn("Mere SBI account se 7,77,777 rupaye kat gaye, das minute pehle")
+    out = await liar.turn("nahi")
+    assert out[:2] == ["LOOKUP", "NO_MATCH"]
+    gov.bank_pay(gov.PayReq(msisdn="+919811100002", bank="SBI", amount_inr=48230, to="refund.help@ybl"))
+    real = Call(msisdn="+919811100002")
+    real.now = datetime.now(IST).replace(second=0, microsecond=0)
+    await real.flow.start()
+    await real.turn("Mere SBI account se 48,000 rupaye kat gaye, abhi abhi")
+    out = await real.turn("nahi")
+    assert out[:2] == ["LOOKUP", "BANK_MATCH"]
+    assert real.of("match")[-1]["candidate"]["amount_inr"] == 48230

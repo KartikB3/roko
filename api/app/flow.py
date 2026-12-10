@@ -746,6 +746,9 @@ class CallFlow:
                 pass
         await self.set_state("ACK")
         await self.say("ACK", ack=Say(group4(self.c.ack_no), spoken_digits(self.c.ack_no, 4)))
+        if res.get("status") == "registered":
+            await self.decide("No hold asked for: the bank didn't confirm the payment (caller's word only)")
+            await self.say("ACK_NO_HOLD")
         await self.say("NEXT_STEPS")
         await self.say("GOODBYE")
         await self.end("filed")

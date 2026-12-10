@@ -36,6 +36,7 @@ Shown for about 10 seconds each, from recorded runs (`/watch`, "⏭ Result" jump
 | Office wants the person | When an office will only speak to the account holder, Roko brings her onto the office call (after warning: never tell anyone an OTP) | 🟡 tested with a fake Twilio; real phones only |
 | Talk to a person | "Officer se baat karao" or a console take-over rings `HANDOFF_NUMBER`, which hears a summary first. Without it Roko says honestly that nobody is on duty | 🟡 tested with a fake Twilio |
 | **Money already gone** | Hands over to the v1 report flow (simulated bank, labelled) | ✅ |
+| **A bank that can say no** | The simulated bank keeps a ledger of everyday debits. `/pay` (Demo Pay) puts a pretend payment in it. With `BANK_LEDGER=strict`, an invented or wrong payment isn't found. A hold is asked for only on a payment the bank confirmed; the caller's word alone registers the complaint for an officer | ✅ (default stays "open" so every scripted demo still matches) |
 | **Checked list** of 25 offices | Official number, the page it came from, the date checked, the complaint ladder. Unverified entries are shown, never dialled | ✅ 21 checked, 4 unverified (incl. BESCOM: press source only) |
 | **Every case adds to the list** | An organisation the list doesn't have is never called; its name (no digits, no filler) is queued on `/directory` to be checked. Names shown to staff only | ✅ |
 | **Safety guard** on every outgoing sentence | Blocks money words, promises, secrets and any digits the person didn't approve | ✅ |

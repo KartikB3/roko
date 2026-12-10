@@ -47,6 +47,7 @@ export interface Health {
   outcall_mode?: string;
   office_leg?: string;
   call_me?: boolean;
+  bank_ledger?: string;
 }
 
 export async function getHealth(visitor?: string): Promise<Health | null> {

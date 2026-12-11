@@ -1,5 +1,16 @@
 # Deploying
 
+## Check the keys first
+
+Before deploying, check every key with one small real request each (prints OK or FAIL, never a key):
+
+```bash
+cd api && pip install -r requirements.txt
+python scripts/check_keys.py                              # keys in ../.env
+python scripts/check_keys.py --call 98xxxxxxxx            # + a short Twilio test call to your phone (about Rs 2)
+python scripts/check_keys.py --server https://<voice-server>   # + the deployed server
+```
+
 ## Voice server on Cloud Run (Mumbai)
 
 Needs the gcloud CLI and a Google Cloud project with billing.

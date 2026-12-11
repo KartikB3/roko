@@ -87,6 +87,9 @@ class Settings:
     phone_flow: str = field(default_factory=lambda: _env("PHONE_FLOW", "help"))
     calls_per_number_per_day: int = field(default_factory=lambda: int(_float("CALLS_PER_NUMBER_PER_DAY", 3)))
     office_call_seconds: int = field(default_factory=lambda: int(_float("OFFICE_CALL_SECONDS", 240)))
+    # "Is this real?": when the office doesn't pick up and the person agrees, Roko tries once
+    # more after this long, then calls them back with the answer.
+    office_retry_after_s: float = field(default_factory=lambda: _float("OFFICE_RETRY_AFTER_S", 600))
 
     # A provider counts as available only while it is under its spending cap.
     @property

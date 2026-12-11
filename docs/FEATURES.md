@@ -46,6 +46,7 @@ Shown for about 10 seconds each, from recorded runs (`/watch`, "⏭ Result" jump
 | **Fixed Twilio quotas** | A Twilio time limit on every call; each call's worst case reserved against a $5 daily cap before dialling; 40 calls a day; no call below a $3 balance; inbound calls refused; 2 follow-ups per case at most | ✅ |
 | **Dialing rules** | Never 112, 100, 101, 102, 108, 1930, 1098, 181, 1091. At most 3 calls a number a day. Demo mode only rings test phones | ✅ |
 | **Call-back** | If she hung up, Roko rings back and reads the answer | 🟡 untested on Twilio |
+| **One retry when the office doesn't pick up** | "Is this real?" only. Roko asks first ("try once more in 10 minutes?"); on a yes it calls once more through the same dialer and limits, then tells her the answer on the call-back or her case page. No yes, no retry; never a second one; a refused retry is reported, not hidden. Delay: `OFFICE_RETRY_AFTER_S` (600) | 🟡 tested with a fake Twilio |
 | **Office side** | A phone-sized page where anyone can answer as the office, with quick replies | ✅ |
 | **Judge code and passcode** | The judge code lifts per-visitor limits (not the spend cap); the passcode locks console and case pages | ✅ |
 | **Proof page** (`/proof`) | Counts from real use: calls in and out, how many offices picked up and gave a clear answer, median reply time, lines the code check stopped, and every failure. "Count from" a date, so Friday's test calls stand alone | ✅ |

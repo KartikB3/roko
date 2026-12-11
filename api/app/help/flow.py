@@ -61,6 +61,9 @@ def fmt_date(d: date, lang: str) -> str:
     return f"{d.day} {months_hi[d.month - 1]}"
 
 
+RETRY_TASKS: set[asyncio.Task] = set()   # keeps scheduled retries alive until they run
+
+
 class HelpFlow:
     kind = "help"
 
@@ -99,7 +102,7 @@ class HelpFlow:
     def expecting_for_nlu(self) -> Optional[str]:
         return {"R_FACT": "fact", "R_NAME": "name", "W_NAME": "name", "T_NAME": "name", "W_EMPLOYER": "employer",
                 "W_PHONE": "employer_phone", "T_FAMILY": "family", "T_NUMBER": "family", "T_SAFETY": "ongoing",
-                "CONSENT": "consent"}.get(self.state)
+                "CONSENT": "consent", "RETRY_CONSENT": "consent"}.get(self.state)
 
     async def emit(self, kind: str, payload: dict) -> None:
         await self._emit(kind, payload)
@@ -505,18 +508,127 @@ class HelpFlow:
         if self.ended or self.person_gone:
             await self.call_back_with(keys)
             return
+        if purpose == "verify" and v.get("answer") == "no_answer" and self.may_retry():
+            await self.say("P_RETRY_ASK", ask=True, office=c.plan.office_name if c.plan else "",
+                           minutes=self.retry_minutes())
+            await self.set_state("RETRY_CONSENT")
+            return
         for key, kw in keys:
             await self.say(key, **kw)
-        if self.sms and c.msisdn and purpose == "verify" and v.get("answer") in ("no", "yes", "need_person"):
-            what = {"no": "no unpaid bill, notice or message from them. The message you got is fake; don't pay or call it.",
-                    "yes": "a bill is unpaid. Pay only in their own app or website, never through the message.",
-                    "need_person": "they will only speak to the account holder. Call them yourself on " + (c.plan.number_display if c.plan else "their official number") + "."}[v["answer"]]
-            ref = f" Ref {v['reference']}." if v.get("reference") else ""
-            await self.sms(c.msisdn, f"ROKO (demo): {v.get('office')} says {what}{ref}")
+        if purpose == "verify":
+            await self.sms_verdict(v)
         if purpose == "family" and v.get("answer") != "yes" and self._try("family_round") < 2:
             await self.set_state("T_FAMILY")
             return
         await self.after()
+
+    async def sms_verdict(self, v: dict) -> None:
+        c = self.case
+        if not (self.sms and c.msisdn and v.get("answer") in ("no", "yes", "need_person")):
+            return
+        what = {"no": "no unpaid bill, notice or message from them. The message you got is fake; don't pay or call it.",
+                "yes": "a bill is unpaid. Pay only in their own app or website, never through the message.",
+                "need_person": "they will only speak to the account holder. Call them yourself on " + (c.plan.number_display if c.plan else "their official number") + "."}[v["answer"]]
+        ref = f" Ref {v['reference']}." if v.get("reference") else ""
+        await self.sms(c.msisdn, f"ROKO (demo): {v.get('office')} says {what}{ref}")
+
+    # ---------- one retry when the office didn't pick up ("Is this real?") ----------
+    #
+    # Asked, never assumed: Roko offers one more try and calls only on a yes. The retry goes
+    # through the same dialer (never-dial list, calls per number per day, the Twilio budget),
+    # happens at most once per case, and the answer comes back by call-back (phone) or on the
+    # case page (browser), plus the usual SMS summary.
+
+    def may_retry(self) -> bool:
+        c = self.case
+        return bool(c.plan and c.plan.purpose == "verify" and not c.details.get("retry"))
+
+    def retry_minutes(self) -> int:
+        return max(1, round(settings.office_retry_after_s / 60))
+
+    async def _in_retry_consent(self, text: str, said: Said) -> None:
+        p = self.case.plan
+        office = p.office_name if p else ""
+        if said.yes_no == "yes":
+            self.schedule_retry()
+            await self.push_case()
+            await self.say("P_RETRY_SET", office=office, minutes=self.retry_minutes())
+            await self.after()
+            return
+        if said.yes_no == "no" or self._try("retry_consent") >= 2:
+            self.case.details["retry"] = {"state": "declined"}
+            self.case.log("Person didn't want another try")
+            await self.push_case()
+            await self.say("P_NO_ANSWER", office=office, number=p.number_display if p else "")
+            await self.after()
+            return
+        await self.repeat_question()
+
+    def schedule_retry(self) -> None:
+        c = self.case
+        at = c.now() + timedelta(seconds=settings.office_retry_after_s)
+        c.details["retry"] = {"state": "scheduled", "at": at.isoformat(timespec="minutes")}
+        c.status = "chasing"
+        c.log(f"Person agreed: Roko will try {c.plan.office_name if c.plan else 'the office'} once more at {at.strftime('%H:%M')}")
+        task = asyncio.create_task(self._retry_later(settings.office_retry_after_s, c.plan))
+        RETRY_TASKS.add(task)
+        task.add_done_callback(RETRY_TASKS.discard)
+
+    async def _retry_later(self, delay: float, plan: Optional[C.Plan]) -> None:
+        try:
+            await asyncio.sleep(max(0.0, delay))
+            await self.retry_office(plan)
+        except asyncio.CancelledError:
+            pass
+        except Exception as e:      # a failed retry must never take the server down
+            log.warning("office retry failed: %s", repr(e)[:200])
+
+    async def retry_office(self, plan: Optional[C.Plan]) -> None:
+        c, p = self.case, self.case.plan
+        r = c.details.get("retry") or {}
+        if r.get("state") != "scheduled" or not p:
+            return
+        if p is not plan:
+            # She moved on to something else on this call: the yes was for the old plan only.
+            r["state"] = "cancelled"
+            c.log("Retry cancelled: the case moved on to a new plan")
+            C.save(c)
+            return
+        r["state"] = "calling"
+        c.log(f"Retry: calling {p.office_name} once more")
+        C.save(c)
+
+        async def quiet(kind: str, evt: dict) -> None:
+            return None
+
+        oc, why = await self.dial(c, p, on_event=quiet, on_done=self._retry_done)
+        if not oc:
+            r.update(state="failed", why=why)
+            c.status = "answered"
+            c.log(f"Retry not placed ({why})")
+            await self.deliver([("P_RETRY_FAILED", {"office": p.office_name, "number": p.number_display})])
+
+    async def _retry_done(self, oc) -> None:
+        async with self.lock:
+            c = self.case
+            v = oc.verdict or {"answer": "unclear"}
+            c.verdict = v
+            c.status = "answered"
+            (c.details.get("retry") or {}).update(state="done", answer=v.get("answer"))
+            c.log(f"Retry answer from {v.get('office')}: {v.get('answer')}"
+                  + (f", ref {v['reference']}" if v.get("reference") else ""))
+            await self.deliver([("P_RETRY_INTRO", {"office": c.plan.office_name if c.plan else ""})]
+                               + self.verify_lines(v))
+            await self.sms_verdict(v)
+
+    async def deliver(self, keys: list[tuple[str, dict]]) -> None:
+        """Say it if the person is still on this call; otherwise ring them back with it."""
+        if self.ended or self.person_gone:
+            await self.call_back_with(keys)
+        else:
+            for key, kw in keys:
+                await self.say(key, **kw)
+        await self.push_case()
 
     async def join_now(self, purpose: str) -> bool:
         """The family member said yes, or the office will only talk to the person: put the two

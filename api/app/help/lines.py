@@ -106,6 +106,26 @@ LINES: dict[str, dict[str, str]] = {
         "en": "{office} didn't pick up. Until you've checked yourself on {number}, don't call or pay through that message.",
         "mr": "{office} ने फोन उचलला नाही. तुम्ही स्वतः {number} वर खात्री करेपर्यंत त्या मेसेजवरून फोन किंवा पेमेंट करू नका.",
     },
+    "P_RETRY_ASK": {
+        "hi": "{office} ने फ़ोन नहीं उठाया। क्या मैं {minutes} मिनट बाद एक बार फिर कोशिश करूँ, और जवाब आपको बताऊँ? हाँ या ना कहिए।",
+        "en": "{office} didn't pick up. Shall I try once more in {minutes} minutes and let you know the answer? Please say yes or no.",
+        "mr": "{office} ने फोन उचलला नाही. मी {minutes} मिनिटांनी पुन्हा एकदा प्रयत्न करू का, आणि उत्तर तुम्हाला सांगू का? हो किंवा नाही सांगा.",
+    },
+    "P_RETRY_SET": {
+        "hi": "ठीक है। {minutes} मिनट बाद मैं {office} को एक बार फिर कॉल करूँगा और जवाब आपको बताऊँगा। तब तक उस मैसेज के नंबर पर कॉल या पेमेंट मत कीजिए।",
+        "en": "All right. In {minutes} minutes I'll call {office} once more and tell you the answer. Until then, don't call or pay through that message.",
+        "mr": "ठीक आहे. {minutes} मिनिटांनी मी {office} ला पुन्हा एकदा फोन करेन आणि उत्तर तुम्हाला सांगेन. तोपर्यंत त्या मेसेजवरून फोन किंवा पेमेंट करू नका.",
+    },
+    "P_RETRY_INTRO": {
+        "hi": "नमस्ते, मैं रोको हूँ। आपने जो मैसेज जाँचने को कहा था, उसके लिए मैंने {office} को फिर से कॉल किया।",
+        "en": "Hello, this is Roko. About the message you asked me to check, I called {office} again.",
+        "mr": "नमस्कार, मी रोको. तुम्ही जो मेसेज तपासायला सांगितला होता, त्यासाठी मी {office} ला पुन्हा फोन केला.",
+    },
+    "P_RETRY_FAILED": {
+        "hi": "नमस्ते, मैं रोको हूँ। मैं {office} को दोबारा कॉल नहीं कर पाया। ख़ुद {number} पर पता कीजिए; तब तक उस मैसेज के नंबर पर कॉल या पेमेंट मत कीजिए।",
+        "en": "Hello, this is Roko. I couldn't call {office} again. Please check yourself on {number}; until then, don't call or pay through that message.",
+        "mr": "नमस्कार, मी रोको. मी {office} ला पुन्हा फोन करू शकलो नाही. स्वतः {number} वर खात्री करा; तोपर्यंत त्या मेसेजवरून फोन किंवा पेमेंट करू नका.",
+    },
     "P_REFERENCE": {
         "hi": "उनका रेफ़रेंस नंबर {ref} है; SMS में भेज दिया है।",
         "en": "Their reference number is {ref}; I've sent it to you by SMS.",

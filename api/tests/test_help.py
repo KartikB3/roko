@@ -97,10 +97,8 @@ async def test_fake_electricity_message_is_checked_with_msedcl(tmp_path):
     assert "office_ring" in office_events and "office_verdict" in office_events
 
 
-@pytest.mark.parametrize("lang", ["hi", "en", "mr"])
-async def test_office_that_never_picks_up_gets_no_promise_of_a_retry(tmp_path, lang):
-    # Nothing retries a "Is this real?" call, so the line must not say Roko will try again;
-    # it points to the official number instead.
+async def _to_no_answer(tmp_path, lang="hi", monkeypatch=None):
+    """An "Is this real?" call where the office doesn't pick up."""
     from app.outcall.hear import Heard
     h = Help(tmp_path, lang)
     await h.flow.start()
@@ -108,16 +106,115 @@ async def test_office_that_never_picks_up_gets_no_promise_of_a_retry(tmp_path, l
     await h.turn("Consumer number 1700 1234 5678 hai")
     await h.turn("Kartik")
     await h.turn("haan kar do")
-    oc = h.office()
     m = len(h.events)
-    await oc.finish(Heard(answer="no_answer"), reason="no_answer", say_bye=False)
-    for _ in range(20):
+    await h.office().finish(Heard(answer="no_answer"), reason="no_answer", say_bye=False)
+    await _settle()
+    return h, m
+
+
+async def _settle(n=30):
+    for _ in range(n):
         await asyncio.sleep(0.01)
-    assert "P_NO_ANSWER" in h.says(m)
-    line = h.texts(m)[h.says(m).index("P_NO_ANSWER")]
+
+
+def _newest_office_call(exclude):
+    return [oc for oc in OFFICE_CALLS.values() if oc is not exclude][-1]
+
+
+@pytest.mark.parametrize("lang", ["hi", "en", "mr"])
+async def test_office_that_never_picks_up_offers_one_retry_and_no_means_no(tmp_path, lang):
+    h, m = await _to_no_answer(tmp_path, lang)
+    assert h.says(m) == ["P_RETRY_ASK"] and h.flow.state == "RETRY_CONSENT"
+    n = len(h.events)
+    calls = len(OFFICE_CALLS)
+    assert await h.turn("nahi rehne do") == ["P_NO_ANSWER", "P_ANYTHING_ELSE"]
+    line = h.texts(n)[0]
     assert "1912" in line and "{" not in line
     for promise in ("try again", "फिर कोशिश", "पुन्हा प्रयत्न"):
         assert promise not in line
+    await _settle()
+    assert len(OFFICE_CALLS) == calls and h.case.details["retry"]["state"] == "declined"
+
+
+async def test_retry_calls_the_office_once_more_and_tells_the_answer(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "office_retry_after_s", 0)
+    h, _ = await _to_no_answer(tmp_path)
+    first = h.office()
+    assert await h.turn("haan") == ["P_RETRY_SET", "P_ANYTHING_ELSE"]
+    assert h.case.details["retry"]["state"] in ("scheduled", "calling")
+    await _settle()
+    oc = _newest_office_call(first)
+    assert oc.state == "RINGING" and h.case.details["retry"]["state"] == "calling"
+    m = len(h.events)
+    await oc.answer()
+    await oc.on_text("Is consumer number par koi bakaya nahi hai")
+    await _settle()
+    await oc.on_text("Reference nahi hai")
+    await _settle()
+    assert h.says(m)[:2] == ["P_RETRY_INTRO", "P_VERDICT_FAKE"]
+    assert h.case.details["retry"] == {**h.case.details["retry"], "state": "done", "answer": "no"}
+    assert any("says no unpaid bill" in s for s in h.sms)
+
+
+async def test_retry_happens_once_even_if_the_office_still_doesnt_answer(tmp_path, monkeypatch):
+    from app.outcall.hear import Heard
+    monkeypatch.setattr(settings, "office_retry_after_s", 0)
+    h, _ = await _to_no_answer(tmp_path)
+    first = h.office()
+    await h.turn("haan")
+    await _settle()
+    oc = _newest_office_call(first)
+    m = len(h.events)
+    await oc.finish(Heard(answer="no_answer"), reason="no_answer", say_bye=False)
+    await _settle()
+    assert h.says(m) == ["P_RETRY_INTRO", "P_NO_ANSWER"]
+    assert h.flow.state != "RETRY_CONSENT" and len(OFFICE_CALLS) == 2
+
+
+async def test_a_person_who_hung_up_gets_no_retry_they_never_agreed_to(tmp_path):
+    from app.outcall.hear import Heard
+    h = Help(tmp_path)
+    called_back: list[str] = []
+
+    async def call_back(to, text):
+        called_back.append(text)
+
+    h.flow.call_back = call_back
+    await h.flow.start()
+    await h.turn("Bijli katne ka message aaya hai MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega")
+    await h.turn("Consumer number 1700 1234 5678 hai")
+    await h.turn("Kartik")
+    await h.turn("haan kar do")
+    await h.flow.person_left()
+    await h.office().finish(Heard(answer="no_answer"), reason="no_answer", say_bye=False)
+    await _settle()
+    assert "retry" not in h.case.details and len(OFFICE_CALLS) == 1
+    assert len(called_back) == 1 and "1912" in called_back[0]
+
+
+async def test_a_retry_is_only_for_the_plan_she_agreed_to(tmp_path, monkeypatch):
+    from app.help import cases as Cases
+    h, _ = await _to_no_answer(tmp_path)
+    await h.turn("haan")
+    agreed = h.case.plan
+    h.case.plan = Cases.Plan(**{**Cases.asdict(agreed), "office_name": "Someone else"})
+    await h.flow.retry_office(agreed)
+    assert h.case.details["retry"]["state"] == "cancelled" and len(OFFICE_CALLS) == 1
+
+
+async def test_a_retry_the_dialer_refuses_is_reported_not_hidden(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "office_retry_after_s", 0)
+    h, _ = await _to_no_answer(tmp_path)
+    m = len(h.events)
+
+    async def refuse(*a, **kw):
+        return None, "daily_limit"
+
+    h.flow.dial = refuse
+    await h.turn("haan")
+    await _settle()
+    assert h.says(m)[-1] == "P_RETRY_FAILED" and "1912" in h.texts(m)[-1]
+    assert h.case.details["retry"]["state"] == "failed" and h.case.details["retry"]["why"] == "daily_limit"
 
 
 async def test_office_that_needs_the_account_holder_gets_nothing_secret(tmp_path):

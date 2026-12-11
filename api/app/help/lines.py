@@ -102,9 +102,9 @@ LINES: dict[str, dict[str, str]] = {
         "mr": "{office} कडून स्पष्ट उत्तर मिळालं नाही. तरीही त्या मेसेजवरून फोन किंवा पेमेंट करू नका; फक्त {number} किंवा अधिकृत ॲपवर विश्वास ठेवा.",
     },
     "P_NO_ANSWER": {
-        "hi": "{office} ने फ़ोन नहीं उठाया। तब तक उस मैसेज पर कुछ मत कीजिए; मैं थोड़ी देर में फिर कोशिश करूँगा।",
-        "en": "{office} didn't pick up. Don't act on that message meanwhile; I'll try again shortly.",
-        "mr": "{office} ने फोन उचलला नाही. तोपर्यंत त्या मेसेजवर काहीही करू नका; मी थोड्या वेळाने पुन्हा प्रयत्न करेन.",
+        "hi": "{office} ने फ़ोन नहीं उठाया। जब तक आप ख़ुद {number} पर पता न कर लें, उस मैसेज के नंबर पर कॉल या पेमेंट मत कीजिए।",
+        "en": "{office} didn't pick up. Until you've checked yourself on {number}, don't call or pay through that message.",
+        "mr": "{office} ने फोन उचलला नाही. तुम्ही स्वतः {number} वर खात्री करेपर्यंत त्या मेसेजवरून फोन किंवा पेमेंट करू नका.",
     },
     "P_REFERENCE": {
         "hi": "उनका रेफ़रेंस नंबर {ref} है; SMS में भेज दिया है।",

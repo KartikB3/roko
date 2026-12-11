@@ -579,7 +579,7 @@ class HelpFlow:
         elif a == "need_person":
             out.append(("P_VERDICT_PERSON", {"office": office, "number": p.number_display if p else ""}))
         elif a == "no_answer":
-            out.append(("P_NO_ANSWER", {"office": office}))
+            out.append(("P_NO_ANSWER", {"office": office, "number": p.number_display if p else ""}))
         else:
             out.append(("P_VERDICT_UNCLEAR", {"office": office, "number": p.number_display if p else ""}))
         if v.get("reference"):

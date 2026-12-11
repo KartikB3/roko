@@ -97,6 +97,29 @@ async def test_fake_electricity_message_is_checked_with_msedcl(tmp_path):
     assert "office_ring" in office_events and "office_verdict" in office_events
 
 
+@pytest.mark.parametrize("lang", ["hi", "en", "mr"])
+async def test_office_that_never_picks_up_gets_no_promise_of_a_retry(tmp_path, lang):
+    # Nothing retries a "Is this real?" call, so the line must not say Roko will try again;
+    # it points to the official number instead.
+    from app.outcall.hear import Heard
+    h = Help(tmp_path, lang)
+    await h.flow.start()
+    await h.turn("Bijli katne ka message aaya hai MSEDCL ke naam se, aaj raat 9:30 baje connection kat jayega")
+    await h.turn("Consumer number 1700 1234 5678 hai")
+    await h.turn("Kartik")
+    await h.turn("haan kar do")
+    oc = h.office()
+    m = len(h.events)
+    await oc.finish(Heard(answer="no_answer"), reason="no_answer", say_bye=False)
+    for _ in range(20):
+        await asyncio.sleep(0.01)
+    assert "P_NO_ANSWER" in h.says(m)
+    line = h.texts(m)[h.says(m).index("P_NO_ANSWER")]
+    assert "1912" in line and "{" not in line
+    for promise in ("try again", "फिर कोशिश", "पुन्हा प्रयत्न"):
+        assert promise not in line
+
+
 async def test_office_that_needs_the_account_holder_gets_nothing_secret(tmp_path):
     h = Help(tmp_path, lang="en")
     await h.flow.start()

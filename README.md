@@ -103,8 +103,8 @@ The phone channel needs a public HTTPS address for Twilio, so it runs on the dep
         └─ browser (mic, WAV turns over WS) ────┤
                                                 ▼
                                   ┌──────────── API (FastAPI) ────────────┐
- every turn:  1 speech-to-text    │ Google Speech → Gemini 3.5 Flash-Lite → │
-                                  │ Cloud Speech                           │
+ every turn:  1 speech-to-text    │ Google Speech → Gemini 3.5 Flash-Lite  │
+                                  │ → Gemini 3.8 Flash                     │
               2 OTP check         │ rules: an OTP never reaches a model    │
               3 understanding     │ Claude Haiku 5.5 → Gemini → rules      │
               4 validation        │ code checks every number and name      │

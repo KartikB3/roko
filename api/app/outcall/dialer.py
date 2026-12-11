@@ -16,10 +16,11 @@ from __future__ import annotations
 
 import logging
 import re
+import secrets
 from typing import Awaitable, Callable, Optional
 from xml.sax.saxutils import escape
 
-from .. import directory
+from .. import directory, phonebudget
 from ..config import settings
 from ..help import cases as C
 from ..http import client
@@ -83,9 +84,15 @@ async def place(case: C.Case, plan: C.Plan, *, on_event, on_done) -> tuple[Optio
     oc = OfficeCall(case, plan, on_event=on_event, on_done=on_done)
     if target:
         try:
+            await phonebudget.reserve("office", oc.id)
+        except phonebudget.OverBudget as e:
+            oc.ended = True
+            return None, e.reason
+        try:
             await twilio_call(oc, target)
         except Exception as e:
             log.warning("could not place the call: %s", repr(e)[:200])
+            phonebudget.release(oc.id)
             oc.ended = True
             return None, "dial_failed"
         C.add_outcall(key, day)
@@ -108,7 +115,7 @@ async def twilio_call(oc: OfficeCall, to: str) -> None:
              f'</Stream></Connect></Response>')
     data = {"To": to, "From": settings.twilio_number, "Twiml": twiml,
             "StatusCallback": f"{base}/twilio/office-status?oc={oc.id}&token={oc.token()}",
-            "StatusCallbackEvent": "completed", "Timeout": "30"}
+            "StatusCallbackEvent": "completed", "Timeout": "30", "TimeLimit": str(phonebudget.limit_s("office"))}
     if oc.plan.purpose in AMD_PURPOSES:
         # Employer and family numbers are mobiles, where a voicemail may pick up. Detection
         # runs alongside the call (async), so a person who answers hears Roko at once.
@@ -128,8 +135,15 @@ async def twilio_say_call(to: str, text: str, lang: str) -> None:
     voice = {"hi": "Google.hi-IN-Standard-A", "en": "Google.en-IN-Standard-A", "mr": "Google.mr-IN-Standard-A"}.get(lang, "Google.hi-IN-Standard-A")
     code = {"hi": "hi-IN", "en": "en-IN", "mr": "mr-IN"}.get(lang, "hi-IN")
     twiml = f'<Response><Pause length="1"/><Say voice="{voice}" language="{code}">{escape(text)}</Say></Response>'
+    ref = "cb-" + secrets.token_hex(5)
+    try:
+        await phonebudget.reserve("callback", ref)
+    except phonebudget.OverBudget as e:
+        log.warning("call-back not placed: %s", e.reason)
+        return
     await client().post(f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Calls.json",
-                        data={"To": to, "From": settings.twilio_number, "Twiml": twiml},
+                        data={"To": to, "From": settings.twilio_number, "Twiml": twiml,
+                              "TimeLimit": str(phonebudget.limit_s("callback"))},
                         auth=(settings.twilio_account_sid, settings.twilio_auth_token), timeout=10)
 
 

@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from . import access, budget, directory, stats, verify
+from . import access, budget, directory, phonebudget, stats, verify
 from . import session as S
 from . import twilio
 from .help import cases as help_cases
@@ -51,6 +51,7 @@ async def lifespan(app: FastAPI):
     budget.attach(db)
     gov = GovClient(settings.govmock_url)
     S.init(db, gov)
+    phonebudget.init(db)
     followup.init(gov)
     if settings.has_tts:
         asyncio.create_task(tts.prewarm(("mp3", "ulaw8k") if settings.has_twilio else ("mp3",)))
@@ -109,6 +110,7 @@ async def health(request: Request, visitor: Optional[str] = None) -> dict:
         "office_leg": "phone" if (settings.has_twilio and settings.has_tts and settings.office_test_number) else "browser",
         "live_calls": sum(1 for s in S.SESSIONS.values() if not s.flow.ended),
         "call_me": settings.has_twilio and settings.has_tts,
+        "phone_budget": phonebudget.today() if settings.has_twilio else None,
         "bank_ledger": os.environ.get("BANK_LEDGER", "open"),
     }
 
@@ -408,6 +410,8 @@ async def call_me_code(body: SendCode, request: Request) -> JSONResponse:
         return JSONResponse({"error": "spend_cap", "message": "Today's call budget is used up."}, 429)
     try:
         channel = await verify.send(phone, body.channel)
+    except phonebudget.OverBudget as e:
+        return JSONResponse({"error": e.reason, "message": e.message}, 429)
     except Exception as e:
         log.warning("verify send failed: %r", e)
         return JSONResponse({"error": "send_failed", "message": "Couldn't send the code. Try the other way (call or SMS)."}, 502)
@@ -463,6 +467,8 @@ async def call_me(body: CallMe, request: Request) -> JSONResponse:
     try:
         ref = await twilio.call_me(phone, language=body.language if body.language in ("hi", "en", "mr") else "hi",
                                    office_phone=office)
+    except phonebudget.OverBudget as e:
+        return JSONResponse({"error": e.reason, "message": e.message}, 429)
     except Exception as e:
         log.warning("call me failed: %r", e)
         return JSONResponse({"error": "dial_failed", "message": "Couldn't place the call. Check the Twilio setup."}, 502)

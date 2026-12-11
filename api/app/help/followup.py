@@ -61,10 +61,17 @@ async def advance(c: C.Case, days: int = 0) -> dict:
     return {"ran": ran, "case": c.public()}
 
 
+MAX_FOLLOWUPS = 2     # calls to the employer after the first one, per case, ever
+
+
 async def run_next(c: C.Case) -> Optional[str]:
     if not c.plan or c.plan.purpose != "wages":
         return None
     from ..outcall import dialer
+    if c.ladder_step >= MAX_FOLLOWUPS + 1:
+        c.log("Follow-ups used up: Roko won't call the employer again; the claim is the next step")
+        C.save(c)
+        return None
     c.log("Follow-up: the promised date has passed; asking the employer again")
     c.ladder_step += 1
     C.save(c)

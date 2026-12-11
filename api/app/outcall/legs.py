@@ -167,6 +167,9 @@ async def status_webhook(request: Request) -> Response:
     if oc and access.has_token(request, "office", oc_id):
         form = dict((await request.form()).items())
         status = str(form.get("CallStatus", ""))
+        if status in ("completed", "no-answer", "busy", "failed", "canceled"):
+            from .. import phonebudget
+            phonebudget.settle(oc_id, form.get("CallDuration") or 0)
         if status in ("no-answer", "busy", "failed", "canceled") or (status == "completed" and oc.state == "RINGING"):
             await oc.hung_up()
     return Response(status_code=204)

@@ -62,8 +62,9 @@ async def main() -> int:
     print(f"\n.env: {len(found)} settings found in {args.env}")
     for name in ("ACCESS_SECRET", "CONSOLE_PASSCODE", "JUDGE_CODE"):
         report(name, bool(os.environ.get(name)), "set" if os.environ.get(name) else "missing")
-    cap = settings.daily_spend_cap_usd
-    report("DAILY_SPEND_CAP_USD", cap >= 10, f"{cap:g} USD" + ("" if cap >= 10 else " (set 15 for the weekend)"), needed=False)
+    print(f"  info  Twilio quotas: {settings.twilio_daily_cap_usd:g} USD a day (worst case reserved before each call), "
+          f"{settings.twilio_calls_per_day} calls a day, stop below a {settings.twilio_balance_floor_usd:g} USD balance; "
+          f"inbound calls {'on' if settings.inbound_calls else 'refused'}")
 
     print("\nVoice (Google Text-to-Speech)")
     wav = b""
@@ -171,7 +172,8 @@ async def main() -> int:
                      'नमस्ते। यह रोको की टेस्ट कॉल है। अगर आप यह सुन पा रहे हैं, तो फ़ोन लाइन ठीक है।</Say></Response>')
             try:
                 r = await http.client().post(f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Calls.json",
-                                             data={"To": to, "From": settings.twilio_number, "Twiml": twiml},
+                                             data={"To": to, "From": settings.twilio_number, "Twiml": twiml,
+                                                   "TimeLimit": "60"},
                                              auth=(settings.twilio_account_sid, settings.twilio_auth_token), timeout=10)
                 if r.status_code >= 400:
                     j = r.json()

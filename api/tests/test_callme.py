@@ -27,7 +27,11 @@ class FakeTwilio:
             return Resp({"status": "pending", "channel": data.get("Channel")})
         return Resp({"sid": "CA" + "0" * 32})
 
+    balance = "20.00"
+
     async def get(self, url, params=None, auth=None, timeout=None):
+        if url.endswith("/Balance.json"):
+            return Resp({"balance": self.balance, "currency": "USD"})
         return Resp({"services": []})
 
 
@@ -54,6 +58,8 @@ def phone_line(monkeypatch):
     monkeypatch.setattr(settings, "google_tts_api_key", "x")
     monkeypatch.setattr(settings, "judge_code", "finale")
     monkeypatch.setattr(settings, "console_passcode", "staff-only")
+    from app import phonebudget
+    monkeypatch.setattr(phonebudget, "_balance", (0.0, None))       # read the fake balance afresh
     monkeypatch.setattr(http, "client", lambda: fake)
 
     async def no_prewarm(*a, **k):   # startup would fetch voice clips with the fake key
@@ -220,3 +226,69 @@ def test_without_the_judge_code_the_phone_owner_proves_it_first(phone_line):
         assert c.post("/api/callme/code", json={"phone": me}).status_code == 200
         assert c.post("/api/callme/code", json={"phone": me}).status_code == 429
         assert c.post("/api/callme/code", json={"phone": "112"}).json()["error"] == "bad_number"
+
+
+
+# ---------- fixed quotas: nothing can run up the Twilio bill ----------
+
+def signed(url, form):
+    data = url + "".join(k + form[k] for k in sorted(form))
+    return base64.b64encode(hmac.new(b"secret", data.encode(), hashlib.sha1).digest()).decode()
+
+
+def test_every_call_has_a_twilio_time_limit_and_its_worst_case_is_reserved(phone_line):
+    from app import phonebudget
+    with TestClient(app) as c:
+        before = phonebudget.today()
+        c.post("/api/callme", json=body())
+        sent = phone_line.calls[-1]
+        assert int(sent["TimeLimit"]) == settings.max_call_seconds + 60      # Twilio ends it, whatever happens here
+        after = phonebudget.today()
+        assert after["calls"] == before["calls"] + 1
+        assert round(after["reserved"] - before["reserved"], 4) == phonebudget.worst_case("callme") == 0.42
+
+
+def test_the_daily_cap_refuses_a_call_that_could_go_over(phone_line, monkeypatch):
+    from app import phonebudget
+    with TestClient(app) as c:
+        t = phonebudget.today()
+        monkeypatch.setattr(settings, "twilio_daily_cap_usd", t["spent"] + t["reserved"] + 0.6)
+        r1 = c.post("/api/callme", json=body()).json()
+        assert r1.get("ref")
+        r2 = c.post("/api/callme", json=body())
+        assert r2.status_code == 429 and r2.json()["error"] == "daily_cap"     # 0.42 + 0.42 > 0.6: never dialled
+        n = len(phone_line.calls)
+        # the first call ends after 65 s: it costs 2 started minutes (0.12), and the rest is freed
+        url = f"https://roko.test/twilio/callme-status?ref={r1['ref']}"
+        form = {"CallStatus": "completed", "CallDuration": "65", "CallSid": "CA1"}
+        c.post(f"/twilio/callme-status?ref={r1['ref']}", data=form, headers={"X-Twilio-Signature": signed(url, form)})
+        assert c.post("/api/callme", json=body()).status_code == 200 and len(phone_line.calls) == n + 1
+
+
+def test_a_low_balance_or_too_many_calls_stops_dialling(phone_line, monkeypatch):
+    from app import phonebudget
+    with TestClient(app) as c:
+        phone_line.balance = "3.20"                          # floor is 3: a 0.42 call would go under it
+        r = c.post("/api/callme", json=body())
+        assert r.status_code == 429 and r.json()["error"] == "balance_floor"
+        phone_line.balance = "20.00"
+        monkeypatch.setattr(phonebudget, "_balance", (0.0, None))
+        monkeypatch.setattr(settings, "twilio_calls_per_day", phonebudget.today()["calls"])
+        r = c.post("/api/callme", json=body())
+        assert r.status_code == 429 and r.json()["error"] == "call_count"
+        r = c.post("/api/callme/code", json={"phone": fresh()})
+        assert r.status_code == 429 and r.json()["error"] == "call_count"   # one-time codes count too
+
+
+async def test_office_and_call_back_calls_are_limited_too(phone_line, monkeypatch):
+    from app import phonebudget
+    from app.outcall import dialer
+    monkeypatch.setattr(dialer, "client", lambda: phone_line)
+    with TestClient(app):
+        await dialer.twilio_say_call("+919000000009", "test", "hi")
+        assert phone_line.calls[-1]["TimeLimit"] == "90"
+        monkeypatch.setattr(settings, "twilio_daily_cap_usd", 0)
+        n = len(phone_line.calls)
+        await dialer.twilio_say_call("+919000000009", "test", "hi")          # over the cap: silently not placed
+        assert len(phone_line.calls) == n
+        assert phonebudget.limit_s("office") == settings.office_call_seconds + 30

@@ -43,7 +43,8 @@ Roko only calls out on Sunday: "Call me" rings the judge, then Roko rings the of
    | `JUDGE_CODE` | a word you tell the judges; "Call me" needs it |
    | `CONSOLE_PASSCODE` | locks the console, case pages and the office switchboard |
    | `ACCESS_SECRET` | a long random string (`openssl rand -hex 24`). Signs case, call and office links; without it every restart or second instance breaks open links |
-   | `DAILY_SPEND_CAP_USD` | **15** for Sunday (default 5 stops calls after about a dozen demos) |
+   | `DAILY_SPEND_CAP_USD` | Speech, understanding and voice providers (not Twilio): **15** for the weekend |
+   | `TWILIO_DAILY_CAP_USD` | Twilio, per day: default **5** is enough (a full demo costs about $0.30) |
    | `HANDOFF_NUMBER` | optional: the phone that rings when a caller asks for a person, or on a console take-over. It hears a short summary first. Without it Roko says nobody is on duty, and never "connecting you" |
    | `OFFICE_TEST_NUMBER`, `FAMILY_TEST_NUMBER` | optional: a phone that always plays the office or the family. The "Call me" form's second phone overrides it per call |
 
@@ -52,6 +53,17 @@ Roko only calls out on Sunday: "Call me" rings the judge, then Roko rings the of
 7. **Voicemail.** Calls to an employer or a family member use Twilio's answering-machine detection. If a voicemail picks up, Roko leaves no message, hangs up and tells the person nobody answered. Calls to offices don't use it, because their phone menus would be mistaken for machines.
 8. **Joined calls.** When both calls are on real phones, a family member who says yes, or an office that will only speak to the person, is joined to the person's call in a Twilio conference, and Roko steps out. Browser calls are never joined; Roko gives the usual answer instead.
 9. **First real call.** Open `/help`, enter the judge code in the demo drawer, type your mobile in "Call me on my phone", leave the second phone empty, and answer the office on `/office` from a laptop. Then try with a second phone as the office.
+
+**Fixed quotas.** Nothing can run up the Twilio bill. Four locks, each enough on its own:
+
+| Lock | Default | What it stops |
+| --- | --- | --- |
+| Twilio time limit on every call | Call me 7 min, office/family 4.5 min, call-back 1.5 min | A call that never ends, even if the server crashes or two joined people keep talking. Twilio itself hangs up |
+| Daily money cap, worst case reserved before dialling | `TWILIO_DAILY_CAP_USD=5` | A call that could take the day past the cap is never placed. Real cost replaces the reservation when Twilio reports the call's length |
+| Calls per day | `TWILIO_CALLS_PER_DAY=40` | Loops and floods; one-time codes count too |
+| Balance floor | `TWILIO_BALANCE_FLOOR_USD=3` | Read from Twilio before each call, so it holds even after a server restart clears the server's own counts |
+
+Also: inbound calls to the Twilio number are refused unless `INBOUND_CALLS=1` (a refused call isn't billed); follow-up calls to an employer stop after 2 per case; one-time codes are limited to 3 per number and 6 per network a day; auto-recharge stays off, so the Twilio balance is the last cap. With $20 in the account and the defaults, at least $5 is left after three full days at the cap.
 
 What it costs: about ₹4.5 a minute per leg to an Indian mobile ($0.0496 + $0.004 for the audio stream). One "Is this real?" demo is two legs of about 2 minutes: roughly ₹18–20.
 

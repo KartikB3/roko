@@ -423,3 +423,17 @@ async def test_offices_get_no_machine_detection_and_answers_are_kept(tmp_path, m
     await h2.office_says("Haan main abhi usko call karti hoon")
     await oc2.machine_answered()
     assert oc2.verdict["answer"] == "yes"
+
+
+
+async def test_follow_ups_to_an_employer_stop_after_two(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    c = h.case
+    from app.help.cases import Plan
+    c.plan = Plan(purpose="wages", qkind="wages", office_id=None, office_name="Sharma Construction", number_display="98••• ••210",
+                  dial="+919876543210", source="caller", checked=None, first_name="Ramesh", facts={}, question_en="",
+                  question_hi="", question_local="", person_lang="hi")
+    c.ladder_step = followup.MAX_FOLLOWUPS + 1
+    assert await followup.run_next(c) is None
+    assert "Follow-ups used up" in c.timeline[-1]["text"]

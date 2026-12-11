@@ -70,6 +70,13 @@ class Settings:
     office_test_number: str = field(default_factory=lambda: _env("OFFICE_TEST_NUMBER"))
     # A family member's phone for the threat demo; in live mode the person gives the number on the call.
     family_test_number: str = field(default_factory=lambda: _env("FAMILY_TEST_NUMBER"))
+    # Twilio quotas (app/phonebudget.py): money per day (worst case reserved before each call),
+    # calls per day, and a floor under the Twilio balance. Inbound calls are refused unless on.
+    twilio_daily_cap_usd: float = field(default_factory=lambda: _float("TWILIO_DAILY_CAP_USD", 5))
+    twilio_calls_per_day: int = field(default_factory=lambda: int(_float("TWILIO_CALLS_PER_DAY", 40)))
+    twilio_balance_floor_usd: float = field(default_factory=lambda: _float("TWILIO_BALANCE_FLOOR_USD", 3))
+    twilio_balance_required: bool = field(default_factory=lambda: _env("TWILIO_BALANCE_REQUIRED") == "1")
+    inbound_calls: bool = field(default_factory=lambda: _env("INBOUND_CALLS") == "1")
     # A person's phone for hand-overs ("officer se baat karao", console take-over). Phone calls only.
     handoff_number: str = field(default_factory=lambda: _env("HANDOFF_NUMBER"))
     # Which flow a phone caller gets: "help" (Roko checks with the office for you; money already

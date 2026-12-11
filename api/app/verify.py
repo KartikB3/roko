@@ -50,7 +50,9 @@ async def service_sid() -> str:
 
 async def send(phone: str, channel: str = "call") -> str:
     """Send a code to the phone. Returns the channel used."""
+    from . import phonebudget
     channel = channel if channel in ("call", "sms") else "call"
+    await phonebudget.reserve("otp", "otp-" + str(int(time.time() * 1000)))   # raises OverBudget
     sid = await service_sid()
     r = await http.client().post(f"{BASE}/Services/{sid}/Verifications",
                                  data={"To": phone, "Channel": channel, "Locale": "en"}, auth=_auth(), timeout=10)

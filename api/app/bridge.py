@@ -82,6 +82,11 @@ async def transfer(sid: str, summary: str, lang: str) -> bool:
     digits = "".join(ch for ch in (to or "") if ch.isdigit())
     if not (ready() and sid and to) or digits in NEVER or len(digits) < 10:
         return False
+    from . import phonebudget
+    try:
+        await phonebudget.reserve("callme", "ho-" + secrets.token_hex(5))   # the person on duty's leg
+    except phonebudget.OverBudget:
+        return False
     wid = secrets.token_urlsafe(12)
     WHISPERS[wid] = (time.time() + 600, summary, "en")
     try:

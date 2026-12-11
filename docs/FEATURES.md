@@ -43,6 +43,7 @@ Shown for about 10 seconds each, from recorded runs (`/watch`, "⏭ Result" jump
 | **Safety guard** on every outgoing sentence | Blocks money words, promises, secrets and any digits the person didn't approve | ✅ |
 | **One-time code before Call me** | Without the judge code, a visitor gets a code on that phone (Twilio Verify, by call or SMS) before Roko rings it, so nobody can make Roko call a stranger. Judges skip it | 🟡 tested with a fake Twilio |
 | **Voicemail detection** | Employer and family calls use Twilio's answering-machine detection: a voicemail gets no message, and the person hears nobody answered. Offices are left out (their menus look like machines) | 🟡 tested with a fake Twilio |
+| **Fixed Twilio quotas** | A Twilio time limit on every call; each call's worst case reserved against a $5 daily cap before dialling; 40 calls a day; no call below a $3 balance; inbound calls refused; 2 follow-ups per case at most | ✅ |
 | **Dialing rules** | Never 112, 100, 101, 102, 108, 1930, 1098, 181, 1091. At most 3 calls a number a day. Demo mode only rings test phones | ✅ |
 | **Call-back** | If she hung up, Roko rings back and reads the answer | 🟡 untested on Twilio |
 | **Office side** | A phone-sized page where anyone can answer as the office, with quick replies | ✅ |

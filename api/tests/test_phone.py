@@ -6,6 +6,7 @@ from array import array
 
 from fastapi.testclient import TestClient
 
+from app.config import settings
 from app.main import app
 from app.speech.audio import VAD, pcm16_to_ulaw, ulaw_to_pcm16
 
@@ -36,7 +37,14 @@ def test_vad_detects_a_turn():
     assert len(vad.take()) == 0 or True
 
 
-def test_twiml_and_stream_handshake():
+def test_inbound_calls_are_refused_unless_switched_on():
+    with TestClient(app) as c:
+        r = c.post("/twilio/voice", data={"From": "+919812345678", "CallSid": "CA999"})
+        assert "<Reject" in r.text and "<Connect" not in r.text      # refused calls aren't answered or billed
+
+
+def test_twiml_and_stream_handshake(monkeypatch):
+    monkeypatch.setattr(settings, "inbound_calls", True)
     with TestClient(app) as c:
         r = c.post("/twilio/voice", data={"From": "+919812345678", "CallSid": "CA123"})
         assert r.status_code == 200 and "<Connect><Stream" in r.text

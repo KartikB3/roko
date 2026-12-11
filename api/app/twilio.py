@@ -47,8 +47,16 @@ async def voice_webhook(request: Request, db: DB) -> Response:
         if not _valid_signature(url, {k: str(v) for k, v in form.items()}, request.headers.get("X-Twilio-Signature", "")):
             log.warning("rejected Twilio webhook with a bad signature")
             return Response(status_code=403)
+    if not settings.inbound_calls:
+        # Roko only calls out. A refused call isn't answered, so it costs nothing.
+        return _twiml('<Reject reason="busy"/>')
     if db.spend_today() >= settings.daily_spend_cap_usd or budget.phone_blocked():
         return _twiml("<Say>Sorry, the Roko demo line has reached today's limit. Please try again tomorrow.</Say><Hangup/>")
+    from . import phonebudget
+    try:
+        await phonebudget.reserve("inbound", "in-" + str(form.get("CallSid", secrets.token_hex(6))))
+    except phonebudget.OverBudget:
+        return _twiml('<Reject reason="busy"/>')
     token = secrets.token_urlsafe(18)
     caller = str(form.get("From", ""))
     _tokens[token] = (time.time() + 120, caller, {})
@@ -169,7 +177,9 @@ def _stream_twiml(token: str, caller: str) -> str:
 async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Optional[str] = None) -> str:
     """Ring the person's phone; when they answer, the help line starts. Returns a reference."""
     from .http import client
+    from . import phonebudget
     ref = "cm-" + secrets.token_hex(5)
+    await phonebudget.reserve("callme", ref)       # raises OverBudget: nothing is dialled
     token = secrets.token_urlsafe(18)
     # Twilio may take up to a minute to connect the stream after the person answers.
     _tokens[token] = (time.time() + 180, phone_e164,
@@ -177,10 +187,16 @@ async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Option
     CALLME[ref] = {"status": "queued", "call_id": None, "case_id": None, "created": time.time()}
     data = {"To": phone_e164, "From": settings.twilio_number, "Twiml": _stream_twiml(token, phone_e164),
             "StatusCallback": f"{settings.public_base_url}/twilio/callme-status?ref={ref}",
-            "StatusCallbackEvent": ["initiated", "ringing", "answered", "completed"], "Timeout": "30"}
-    r = await client().post(f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Calls.json",
-                            data=data, auth=(settings.twilio_account_sid, settings.twilio_auth_token), timeout=10)
-    r.raise_for_status()
+            "StatusCallbackEvent": ["initiated", "ringing", "answered", "completed"], "Timeout": "30",
+            "TimeLimit": str(phonebudget.limit_s("callme"))}
+    try:
+        r = await client().post(f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Calls.json",
+                                data=data, auth=(settings.twilio_account_sid, settings.twilio_auth_token), timeout=10)
+        r.raise_for_status()
+    except Exception:
+        phonebudget.release(ref)
+        CALLME.pop(ref, None)
+        raise
     CALLME[ref]["status"] = "ringing"
     CALLME[ref]["sid"] = r.json().get("sid")
     return ref
@@ -193,6 +209,9 @@ async def callme_status(request: Request) -> Response:
         if not _valid_signature(url, {k: str(v) for k, v in form.items()}, request.headers.get("X-Twilio-Signature", "")):
             return Response(status_code=403)
     ref = request.query_params.get("ref", "")
+    if str(form.get("CallStatus", "")) in ("completed", "busy", "no-answer", "failed", "canceled"):
+        from . import phonebudget
+        phonebudget.settle(ref, form.get("CallDuration") or 0)
     if ref in CALLME:
         status = str(form.get("CallStatus", ""))
         if status and not (CALLME[ref].get("call_id") and status in ("ringing", "initiated")):

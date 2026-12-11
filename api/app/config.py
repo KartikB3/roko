@@ -41,6 +41,8 @@ class Settings:
     tts_voice: str = field(default_factory=lambda: _env("TTS_VOICE", "Chirp3-HD-Charon"))
     tts_fallback_voice: str = field(default_factory=lambda: _env("TTS_FALLBACK_VOICE", "Wavenet-B"))
 
+    # Speech-to-text order, first to last: any of wispr, gemini, cloud (Google Speech-to-Text).
+    stt_order: str = field(default_factory=lambda: _env("STT_ORDER", "wispr,gemini,cloud"))
     stt_timeout_s: float = field(default_factory=lambda: _float("STT_TIMEOUT_S", 4.0))
     nlu_timeout_s: float = field(default_factory=lambda: _float("NLU_TIMEOUT_S", 3.0))
     tts_timeout_s: float = field(default_factory=lambda: _float("TTS_TIMEOUT_S", 4.0))

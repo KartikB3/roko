@@ -95,12 +95,19 @@ async def main() -> int:
         else:
             report("WISPR_API_KEY", False, "not set", needed=False)
         if settings.gemini_api_key:
-            try:
-                tr = await stt._gemini(settings.stt_model, wav, "audio/wav")
-                report("GEMINI_API_KEY (speech)", bool(tr.text), f'"{tr.text[:50]}" in {tr.latency_ms} ms', needed=False)
-                ok_any |= bool(tr.text)
-            except Exception as e:
-                report("GEMINI_API_KEY (speech)", False, f"refused: {repr(e)[:90]}", needed=False)
+            for model in (settings.stt_model, settings.stt_fallback_model):
+                t0 = time.perf_counter()
+                try:
+                    tr = await asyncio.wait_for(stt._gemini(model, wav, "audio/wav"), timeout=20)
+                    ms = int((time.perf_counter() - t0) * 1000)
+                    slow = ms > settings.stt_timeout_s * 1000
+                    report(f"Gemini speech ({model})", bool(tr.text) and not slow,
+                           f'"{tr.text[:50]}" in {ms} ms' + (f" (over the {settings.stt_timeout_s:g} s limit a call allows)" if slow else ""),
+                           needed=False)
+                    ok_any |= bool(tr.text) and not slow
+                except Exception as e:
+                    report(f"Gemini speech ({model})", False, f"{type(e).__name__} after {int((time.perf_counter() - t0) * 1000)} ms: "
+                           f"{str(e)[:80]}", needed=False)
         else:
             report("GEMINI_API_KEY", False, "not set", needed=False)
         try:
@@ -112,6 +119,22 @@ async def main() -> int:
         report("speech-to-text overall", ok_any, "at least one provider works" if ok_any else "no provider works: phone calls can't hear callers")
 
     print("\nUnderstanding")
+    if settings.gemini_api_key:
+        from app.nlu import gemini
+        for _ in range(2):        # the second try shows the warm speed
+            t0 = time.perf_counter()
+            try:
+                res = await asyncio.wait_for(gemini.parse(
+                    "MSEDCL ka message aaya, aaj raat bijli kat jayegi, officer ko 98765 12345 pe call karo",
+                    expecting=None, now=datetime.now(), context={}), timeout=20)
+                ms = int((time.perf_counter() - t0) * 1000)
+                slow = ms > settings.nlu_timeout_s * 1000
+                report(f"Gemini understanding ({settings.nlu_fallback_model})", not slow,
+                       f"intent {res.intent} in {ms} ms" + (f" (over the {settings.nlu_timeout_s:g} s limit: rules would answer)" if slow else ""),
+                       needed=False)
+            except Exception as e:
+                report(f"Gemini understanding ({settings.nlu_fallback_model})", False,
+                       f"{type(e).__name__} after {int((time.perf_counter() - t0) * 1000)} ms: {str(e)[:80]}", needed=False)
     sample = "MSEDCL ka message aaya, aaj raat bijli kat jayegi, officer ko 98765 12345 pe call karo"
     if settings.anthropic_api_key:
         try:
@@ -124,6 +147,9 @@ async def main() -> int:
             report("ANTHROPIC_API_KEY", False, f"refused: {repr(e)[:90]}", needed=False)
     else:
         report("ANTHROPIC_API_KEY", False, "not set: Gemini or the rules understand instead", needed=False)
+    who = "Haiku" if settings.anthropic_api_key else ("Gemini" if settings.gemini_api_key else "the built-in rules")
+    print(f"  info  understanding on calls: {who}, then the built-in rules if it's slow or fails; "
+          f"speech-to-text order: {settings.stt_order}")
 
     print("\nPhone line (Twilio)")
     if not (settings.twilio_account_sid and settings.twilio_auth_token):

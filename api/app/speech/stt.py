@@ -101,7 +101,7 @@ async def _cloud_speech(audio: bytes, mime: str, rate: int, lang_hint: str) -> T
 
 
 async def transcribe(audio: bytes, mime: str = "audio/wav", rate: int = 16000, lang_hint: str = "hi") -> Optional[Transcript]:
-    chain = []
+    links: dict[str, list] = {"wispr": [], "gemini": [], "cloud": []}
     wispr_audio = audio
     if settings.wispr_api_key and mime == "audio/wav" and rate == 8000:
         try:   # phone audio: Wispr takes 16 kHz WAV only
@@ -110,11 +110,14 @@ async def transcribe(audio: bytes, mime: str = "audio/wav", rate: int = 16000, l
         except Exception:
             wispr_audio = b""
     if settings.wispr_api_key and mime == "audio/wav" and rate in (8000, 16000) and wispr_audio:
-        chain.append(("wispr", ""))
+        links["wispr"].append(("wispr", ""))
     if settings.gemini_api_key:
-        chain += [("gemini", settings.stt_model), ("gemini", settings.stt_fallback_model)]
+        links["gemini"] += [("gemini", settings.stt_model), ("gemini", settings.stt_fallback_model)]
     if settings.google_tts_api_key and mime == "audio/wav":
-        chain.append(("cloud", ""))
+        links["cloud"].append(("cloud", ""))
+    order = [k.strip() for k in settings.stt_order.split(",") if k.strip() in links]
+    order += [k for k in ("wispr", "gemini", "cloud") if k not in order]
+    chain = [link for k in order for link in links[k]]
     for kind, model in chain:
         provider = {"gemini": "gemini", "wispr": "wispr"}.get(kind, "google")
         if provider != "wispr" and not budget.ok(provider):   # Wispr publishes no price to count

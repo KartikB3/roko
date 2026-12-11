@@ -21,7 +21,7 @@ const VERDICT: Record<string, string> = {
   no: "No such bill or message (fake)", yes: "Yes, it's real", need_person: "Will only speak to the person",
   promised: "Promised a date", refused: "Refused", paid: "Says it's paid", unclear: "No clear answer", no_answer: "No answer",
 };
-const SITUATION: Record<string, string> = { is_this_real: "Is this real?", owe_me: "Money owed", threatened: "Threatened", money_gone: "Money gone" };
+const SITUATION: Record<string, string> = { is_this_real: "Is this real?", owe_me: "Money owed", threatened: "Threatened", money_gone: "Money gone", unknown: "Situation not identified" };
 
 function sec(ms: number | null) {
   return ms == null ? "–" : `${(ms / 1000).toFixed(1)} s`;
@@ -44,7 +44,7 @@ export default function ProofPage() {
     <main className="landing">
       <h1>What happened on real calls</h1>
       <p className="lede">Counted by the server from every call it has handled{s?.since ? ` since ${s.since}` : ""}, failures included. No names, numbers or stories are shown.</p>
-      <label className="small">Count from&nbsp;<input type="date" value={since} onChange={(e) => setSince(e.target.value)} /></label>
+      <label className="since">Count from <input type="date" value={since} onChange={(e) => setSince(e.target.value)} /></label>
       {err ? <div className="note warn">The voice server isn&apos;t reachable.</div> : null}
       {s && o ? (
         <>

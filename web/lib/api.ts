@@ -29,6 +29,18 @@ export function setConsoleCode(code: string) {
   }
 }
 
+// Staff requests carry the passcode in a header, so it never lands in an address or a log.
+export function codeHeaders(): Record<string, string> {
+  const c = consoleCode();
+  return c ? { "x-roko-code": c } : {};
+}
+
+export function staffFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(url, { ...init, headers: { ...(init.headers as Record<string, string> | undefined), ...codeHeaders() } });
+}
+
+// Only where a header can't be sent: a WebSocket and a download link. The server masks
+// this parameter in its access log.
 export function withCode(url: string): string {
   const c = consoleCode();
   return c ? `${url}${url.includes("?") ? "&" : "?"}code=${encodeURIComponent(c)}` : url;

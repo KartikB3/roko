@@ -213,3 +213,12 @@ def test_demo_pay_puts_a_simulated_payment_in_the_ledger():
         assert c.post("/api/demo-pay", json={"amount_inr": 10, "bank": "NOPE"}).status_code == 400
         assert c.post("/api/demo-pay", json={"amount_inr": 10, "to": "drop table"}).status_code == 400
         assert c.post("/api/demo-pay", json={"amount_inr": 10, "phone": "112"}).status_code == 400
+
+
+def test_the_console_passcode_is_masked_in_the_access_log():
+    import logging
+    from app.main import _MaskPasscode
+    rec = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d',
+                            ("1.2.3.4:5", "GET", "/api/office/ringing?code=secret1&x=1", "1.1", 200), None)
+    _MaskPasscode().filter(rec)
+    assert "secret1" not in rec.getMessage() and "code=***&x=1" in rec.getMessage()

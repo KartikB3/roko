@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { apiBase, setConsoleCode, withCode, wsUrl } from "@/lib/api";
+import { apiBase, setConsoleCode, staffFetch, wsUrl } from "@/lib/api";
 import { browserRecognizer } from "@/lib/mic";
 import { Speaker } from "@/lib/voice";
 
@@ -43,7 +43,7 @@ function Switchboard() {
     let stop = false;
     const tick = async () => {
       try {
-        const r = await fetch(withCode(`${apiBase()}/api/office/ringing`), { cache: "no-store" });
+        const r = await staffFetch(`${apiBase()}/api/office/ringing`, { cache: "no-store" });
         if (r.status === 401) { setLocked(true); return; }
         setLocked(false);
         if (!stop) setCalls((await r.json()).calls || []);
@@ -58,16 +58,17 @@ function Switchboard() {
       <h1>Office side</h1>
       <p className="muted">When Roko places a call in the demo, it rings here. Answer it and play the office, the employer or the family member. You can also open the join link shown on the person&apos;s screen, on any phone.</p>
       {locked ? (
-        <form className="note warn" onSubmit={(e) => { e.preventDefault(); setConsoleCode(code.trim()); setAttempt((a) => a + 1); }}>
-          This server has a console passcode. Enter it to see ringing calls, or use a join link.{" "}
-          <input value={code} onChange={(e) => setCode(e.target.value)} type="password" placeholder="Passcode" /> <button className="btn primary">Unlock</button>
+        <form className="note warn unlock" onSubmit={(e) => { e.preventDefault(); setConsoleCode(code.trim()); setAttempt((a) => a + 1); }}>
+          <p>Enter the console passcode to see ringing calls here, or open the join link shown on the person&apos;s screen.</p>
+          <input value={code} onChange={(e) => setCode(e.target.value)} type="password" placeholder="Console passcode" aria-label="Console passcode" />
+          <button className="btn primary">Unlock</button>
         </form>
       ) : null}
       <div className="ring-list">
         {calls.length === 0 && !locked ? <div className="note">Nothing ringing. Start a call on <Link href="/help">Roko calls for you</Link>.</div> : null}
         {calls.map((c) => (
           <Link key={c.id} className="ring-card" href={`/office?id=${c.id}&token=${c.token}`}>
-            <span className="ring-dot" /> <b>{c.office}</b> is being called by Roko for {c.first_name || "a caller"} · {c.purpose}
+            <span className="ring-dot" /> <span><b>{c.office}</b> is being called by Roko for {c.first_name || "a caller"}. Answer</span>
           </Link>
         ))}
       </div>

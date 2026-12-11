@@ -16,12 +16,13 @@ const LABEL: Record<CallMeStatus, string> = {
   failed: "",
 };
 
-export default function CallMe({ status, message, onCall, onSendCode, ready, code }: {
+export default function CallMe({ status, message, onCall, onSendCode, onCodeChange, ready, code }: {
   status: CallMeStatus;
   message: string | null;
   onCall: (phone: string, officePhone: string, otp: string) => void;
   onSendCode: (phone: string, channel: "call" | "sms") => Promise<string | null>;
-  ready: boolean;
+  onCodeChange: (code: string) => void;
+  ready: boolean | null;   // null while the server is still being asked
   code: string;
 }) {
   const [phone, setPhone] = useState("");
@@ -42,10 +43,16 @@ export default function CallMe({ status, message, onCall, onSendCode, ready, cod
   const canCall = ok && !busy && (judge || otp.replace(/\D/g, "").length >= 4);
   return (
     <form className="callme" onSubmit={(e) => { e.preventDefault(); if (canCall) onCall(phone, judge ? office : "", judge ? "" : otp); }}>
-      <div className="callme-title">📞 Call me on my phone</div>
+      <div className="callme-head">
+        <h2 className="callme-title">Call me on my phone</h2>
+        <p className="small muted">Roko rings you. Tell it what happened, and watch the case fill in here.</p>
+      </div>
       <label>Your mobile
         <input inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setSent(null); setOtp(""); }}
                placeholder="98765 43210" disabled={busy} />
+      </label>
+      <label className="judge"><span>Judge code <span className="muted">(optional, skips the one-time code)</span></span>
+        <input value={code} onChange={(e) => onCodeChange(e.target.value)} autoComplete="off" disabled={busy} />
       </label>
       {judge ? (
         <label>Second phone, plays the office <span className="muted">(optional)</span>
@@ -70,7 +77,7 @@ export default function CallMe({ status, message, onCall, onSendCode, ready, cod
         </div>
       )}
       <button className="btn primary" disabled={!ready || !canCall}>{busy ? "Calling…" : "Call me"}</button>
-      {!ready ? <div className="small muted">The phone line isn&apos;t set up on this server yet.</div> : null}
+      {ready === false ? <div className="small muted">The phone line isn&apos;t set up on this server yet.</div> : null}
       {LABEL[status] ? <div className="small">{LABEL[status]}</div> : null}
       {message ? <div className="small warn-text">{message}</div> : null}
       <div className="small muted">Calls come from a US number and show as an international call. Indian numbers only; never emergency lines.</div>

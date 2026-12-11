@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ConsolePanel from "@/components/ConsolePanel";
-import { apiBase, consoleCode, getReplayIndex, ReplayIndexItem, setConsoleCode, withCode, wsUrl } from "@/lib/api";
+import { apiBase, consoleCode, getReplayIndex, ReplayIndexItem, setConsoleCode, staffFetch, withCode, wsUrl } from "@/lib/api";
 import { CallEvent, CallState, emptyState, END_REASON, fmtClock, reduce } from "@/lib/reducer";
 
 interface Row { id: string; channel: string; live: boolean; state: CallState; started?: string }
@@ -62,7 +62,7 @@ export default function ConsolePage() {
       };
     };
     connect();
-    fetch(withCode(`${apiBase()}/api/calls?limit=20`)).then((r) => (r.ok ? r.json() : { calls: [] })).then((d) => setPast(d.calls || [])).catch(() => {});
+    staffFetch(`${apiBase()}/api/calls?limit=20`).then((r) => (r.ok ? r.json() : { calls: [] })).then((d) => setPast(d.calls || [])).catch(() => {});
     getReplayIndex().then(setReplays);
     const t = setInterval(() => setTick((x) => x + 1), 1000);
     return () => { stop = true; ws?.close(); clearInterval(t); };
@@ -70,7 +70,7 @@ export default function ConsolePage() {
 
   const openPast = async (id: string) => {
     if (callsRef.current[id]) { setSelected(id); return; }
-    const r = await fetch(withCode(`${apiBase()}/api/calls/${id}`));
+    const r = await staffFetch(`${apiBase()}/api/calls/${id}`);
     if (!r.ok) return;
     const d = await r.json();
     let st = emptyState(id);
@@ -126,7 +126,7 @@ export default function ConsolePage() {
         ) : null}
         {row ? (
           <ConsolePanel s={row.state} now={new Date()}
-                        onTakeover={row.live ? () => fetch(withCode(`${apiBase()}/api/calls/${row.id}/takeover`), { method: "POST" }) : undefined}
+                        onTakeover={row.live ? () => staffFetch(`${apiBase()}/api/calls/${row.id}/takeover`, { method: "POST" }) : undefined}
                         exportHref={withCode(`${apiBase()}/api/calls/${row.id}/export`)} />
         ) : (
           <div className="empty-console">

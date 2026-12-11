@@ -181,7 +181,7 @@ export default function HelpPage() {
       {keyless ? <div className="note">No keys on this server: the browser&apos;s own speech and the rule-based reader are used.</div> : null}
       {call.message ? <div className="note warn">{call.message}</div> : null}
 
-      <div className="split">
+      <div className={`split ${call.status === "idle" ? "idle" : ""}`}>
         <div className="phone-col">
           {watching ? (
             <Phone s={s} elapsed={watch.elapsed} active={watch.status === "in-progress" && !s.ended}
@@ -191,11 +191,6 @@ export default function HelpPage() {
                    onHangup={call.hangup} onDtmf={call.dtmf} interim={call.interim} listening={call.listening}
                    callLabel="Call Roko (mic)" />
           )}
-          {call.status === "idle" ? (
-            <CallMe status={watch.status} message={watch.message} ready={!!health?.call_me} code={judgeCode}
-                    onSendCode={watch.sendCode}
-                    onCall={(phone, officePhone, otp) => watch.callMe(phone, { officePhone, code: judgeCode, otp, language: lang })} />
-          ) : null}
           {watch.status === "ended" ? <button className="btn primary" onClick={() => location.reload()}>New call</button> : null}
           {!live && call.status !== "ended" ? (
             <div className="live-start">
@@ -224,13 +219,19 @@ export default function HelpPage() {
               {SCENARIOS.map((sc) => <button key={sc.name} className="btn ghost" disabled={live || health === null} onClick={() => begin("text", sc)}>{sc.name}</button>)}
             </div>
             <label className="toggle"><input type="checkbox" checked={autoOffice} onChange={(e) => setAutoOffice(e.target.checked)} /> Play the office from this page (untick to answer on /office)</label>
-            <label className="small">Judge code&nbsp;<input value={judgeCode} onChange={(e) => setJudgeCode(e.target.value)} placeholder="optional" /></label>
           </details>
         </div>
+        <div className="side-col">
+          {call.status === "idle" ? (
+            <CallMe status={watch.status} message={watch.message} ready={health === undefined ? null : !!health?.call_me} code={judgeCode}
+                    onCodeChange={setJudgeCode} onSendCode={watch.sendCode}
+                    onCall={(phone, officePhone, otp) => watch.callMe(phone, { officePhone, code: judgeCode, otp, language: lang })} />
+          ) : null}
         <CasePanel s={s} caseData={polled?.case} liveCalls={polled?.live_calls}
                    onApprove={live && !watching ? yes : undefined} onDecline={live && !watching ? no : undefined}
                    onAdvance={advance} advancing={advancing}
                    officeHint={scenario && autoOffice ? "This page will answer it in a moment." : watching ? "Answer it on the second phone, or on /office." : null} />
+        </div>
       </div>
     </main>
   );

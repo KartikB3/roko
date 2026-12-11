@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiBase, withCode } from "@/lib/api";
+import { apiBase, staffFetch } from "@/lib/api";
 
 // The checked directory: every number Roko may call, where it was read and when.
 
@@ -12,7 +12,7 @@ export default function DirectoryPage() {
   useEffect(() => {
     fetch(`${apiBase()}/api/directory`).then((r) => r.json()).then(setD).catch(() => setErr(true));
     // names come from what callers said, so only staff see them; everyone sees the count
-    fetch(withCode(`${apiBase()}/api/directory/wanted`)).then((r) => (r.ok ? r.json() : null)).then((j) => setWanted(j?.wanted ?? null)).catch(() => {});
+    staffFetch(`${apiBase()}/api/directory/wanted`).then((r) => (r.ok ? r.json() : null)).then((j) => setWanted(j?.wanted ?? null)).catch(() => {});
   }, []);
   return (
     <main className="landing">

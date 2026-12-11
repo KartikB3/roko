@@ -34,6 +34,19 @@ from .speech import tts
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("roko")
+
+
+class _MaskPasscode(logging.Filter):
+    """The console's WebSocket and export link still carry ?code=: keep it out of the access log."""
+    _re = re.compile(r"([?&]code=)[^&\s\"]*")
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(self._re.sub(r"\1***", a) if isinstance(a, str) else a for a in record.args)
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_MaskPasscode())
 VERSION = "1.0.0"
 
 db: DB

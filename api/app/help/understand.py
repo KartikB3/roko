@@ -190,10 +190,10 @@ SCHEMA = {"type": "object", "properties": {
     "required": ["situation", "yes_no", "gloss_en"]}
 
 
-def check_model(data: dict, text: str, base: Said) -> Said:
+def check_model(data: dict, text: str, base: Said, source: str = "haiku") -> Said:
     """Code keeps the last word: digits must have been said; rules win on safety calls."""
     out = Said(**{k: getattr(base, k) for k in Said.__dataclass_fields__})
-    out.source = "haiku"
+    out.source = source
     spoken = re.sub(r"\D", "", norm(text)) + " " + digit_string(text)
     if not base.situation and data.get("situation") in SITUATIONS:
         out.situation = data["situation"]
@@ -244,14 +244,31 @@ async def _haiku(text: str, expecting: Optional[str]) -> dict:
     raise ValueError("no tool_use")
 
 
+async def _gemini(text: str, expecting: Optional[str]) -> dict:
+    from ..nlu.gemini import generate_json
+    data = await generate_json(settings.nlu_fallback_model,
+                               [{"text": json.dumps({"listening_for": expecting, "utterance": text}, ensure_ascii=False)}],
+                               SCHEMA, settings.nlu_timeout_s, system=SYSTEM)
+    u = data.pop("_usage", {})
+    budget.add("gemini", u.get("promptTokenCount", 0) * 0.10 / 1e6 + u.get("candidatesTokenCount", 0) * 0.40 / 1e6)
+    return data
+
+
 async def understand(text: str, *, expecting: Optional[str], now: Optional[datetime] = None) -> Said:
+    """Rules first; then Haiku, or Gemini when there's no Anthropic key. Code checks what the
+    model says against the words actually spoken; slow or down, the rules' reading stands."""
     base = parse(text, expecting=expecting)
     if base.sensitive or not text.strip():
         return base       # an OTP never leaves this server
     if settings.anthropic_api_key and budget.ok("anthropic"):
-        try:
-            data = await asyncio.wait_for(_haiku(text, expecting), timeout=settings.nlu_timeout_s)
-            return check_model(data, text, base)
-        except Exception as e:
-            log.warning("help nlu model failed: %s", repr(e)[:200])
+        model, name = _haiku, "haiku"
+    elif settings.gemini_api_key and budget.ok("gemini"):
+        model, name = _gemini, "gemini"
+    else:
+        return base
+    try:
+        data = await asyncio.wait_for(model(text, expecting), timeout=settings.nlu_timeout_s)
+        return check_model(data, text, base, name)
+    except Exception as e:
+        log.warning("help nlu %s failed: %s", name, repr(e)[:200])
     return base

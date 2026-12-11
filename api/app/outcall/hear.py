@@ -303,12 +303,30 @@ async def _haiku(text: str, purpose: str, question_en: str, now: datetime) -> di
     raise ValueError("no tool_use")
 
 
+async def _gemini(text: str, purpose: str, question_en: str, now: datetime) -> dict:
+    from ..nlu.gemini import generate_json
+    payload = json.dumps({"purpose": purpose, "roko_asked": question_en, "today": now.date().isoformat(), "reply": text},
+                         ensure_ascii=False)
+    data = await generate_json(settings.nlu_fallback_model, [{"text": payload}], SCHEMA, settings.nlu_timeout_s, system=SYSTEM)
+    u = data.pop("_usage", {})
+    budget.add("gemini", u.get("promptTokenCount", 0) * 0.10 / 1e6 + u.get("candidatesTokenCount", 0) * 0.40 / 1e6)
+    return data
+
+
 async def hear(text: str, purpose: str, question_en: str, now: datetime) -> Heard:
+    """Rules first; then Haiku, or Gemini when there's no Anthropic key, checked by code."""
     base = hear_rules(text, purpose, now)
-    if settings.anthropic_api_key and budget.ok("anthropic") and text.strip():
-        try:
-            data = await asyncio.wait_for(_haiku(text, purpose, question_en, now), timeout=settings.nlu_timeout_s)
-            return check_model(data, text, purpose, now, base, "haiku")
-        except Exception as e:   # slow or down: the rules answer stands
-            log.warning("office reply model failed: %s", repr(e)[:200])
+    if not text.strip():
+        return base
+    if settings.anthropic_api_key and budget.ok("anthropic"):
+        model, name = _haiku, "haiku"
+    elif settings.gemini_api_key and budget.ok("gemini"):
+        model, name = _gemini, "gemini"
+    else:
+        return base
+    try:
+        data = await asyncio.wait_for(model(text, purpose, question_en, now), timeout=settings.nlu_timeout_s)
+        return check_model(data, text, purpose, now, base, name)
+    except Exception as e:   # slow or down: the rules answer stands
+        log.warning("office reply %s failed: %s", name, repr(e)[:200])
     return base

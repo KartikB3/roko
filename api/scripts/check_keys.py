@@ -120,22 +120,25 @@ async def main() -> int:
 
     print("\nUnderstanding")
     if settings.gemini_api_key:
-        from app.nlu import gemini
-        for _ in range(2):        # the second try shows the warm speed
+        from app.help import understand as U
+        from app.outcall import hear as H
+        tests = [("the caller", lambda: U._gemini("MSEDCL ka message aaya, aaj raat bijli kat jayegi, officer ko call karo", None)),
+                 ("the caller, warm", lambda: U._gemini("Haan, call kar do", "yes_no")),
+                 ("an office", lambda: H._gemini("Is consumer number par koi bakaya nahi hai", "verify",
+                                                 "Is any bill unpaid on this consumer number?", datetime.now()))]
+        for label, run in tests:
             t0 = time.perf_counter()
             try:
-                res = await asyncio.wait_for(gemini.parse(
-                    "MSEDCL ka message aaya, aaj raat bijli kat jayegi, officer ko 98765 12345 pe call karo",
-                    expecting=None, now=datetime.now(), context={}), timeout=20)
+                data = await asyncio.wait_for(run(), timeout=20)
                 ms = int((time.perf_counter() - t0) * 1000)
                 slow = ms > settings.nlu_timeout_s * 1000
-                report(f"Gemini understanding ({settings.nlu_fallback_model})", not slow,
-                       f"intent {res.intent} in {ms} ms" + (f" (over the {settings.nlu_timeout_s:g} s limit: rules would answer)" if slow else ""),
+                what = data.get("situation") or data.get("yes_no") or data.get("answer")
+                report(f"Gemini reading {label} ({settings.nlu_fallback_model})", not slow,
+                       f"'{what}' in {ms} ms" + (f" (over the {settings.nlu_timeout_s:g} s limit: rules would answer)" if slow else ""),
                        needed=False)
             except Exception as e:
-                report(f"Gemini understanding ({settings.nlu_fallback_model})", False,
+                report(f"Gemini reading {label} ({settings.nlu_fallback_model})", False,
                        f"{type(e).__name__} after {int((time.perf_counter() - t0) * 1000)} ms: {str(e)[:80]}", needed=False)
-    sample = "MSEDCL ka message aaya, aaj raat bijli kat jayegi, officer ko 98765 12345 pe call karo"
     if settings.anthropic_api_key:
         try:
             from app.nlu import haiku

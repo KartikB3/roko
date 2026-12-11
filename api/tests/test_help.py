@@ -437,3 +437,28 @@ async def test_follow_ups_to_an_employer_stop_after_two(tmp_path):
     c.ladder_step = followup.MAX_FOLLOWUPS + 1
     assert await followup.run_next(c) is None
     assert "Follow-ups used up" in c.timeline[-1]["text"]
+
+
+async def test_without_an_anthropic_key_gemini_reads_people_and_offices(monkeypatch):
+    from datetime import datetime
+    from app.help import understand as U
+    from app.nlu import gemini
+    from app.outcall import hear as H
+    seen = []
+
+    async def fake_generate(model, parts, schema, timeout, system=None):
+        seen.append((model, "situation" in schema["properties"]))
+        if "situation" in schema["properties"]:
+            return {"situation": "is_this_real", "organisation": "MSEDCL", "yes_no": "none", "gloss_en": "power cut SMS",
+                    "_usage": {}}
+        return {"answer": "no", "act": "none", "language": "hi", "gloss_en": "no dues", "_usage": {}}
+    monkeypatch.setattr(settings, "anthropic_api_key", "")
+    monkeypatch.setattr(settings, "gemini_api_key", "x")
+    monkeypatch.setattr(gemini, "generate_json", fake_generate)
+    said = await U.understand("bijli wale ka message aaya, kat jayegi", expecting=None)
+    assert said.source == "gemini" and said.situation == "is_this_real"
+    heard = await H.hear("koi bakaya nahi hai", "verify", "Is any bill unpaid?", datetime.now())
+    assert heard.answer == "no" and seen == [(settings.nlu_fallback_model, True), (settings.nlu_fallback_model, False)]
+    # an OTP never leaves the server, whichever model is set
+    otp = await U.understand("mera OTP 482913 hai", expecting=None)
+    assert otp.source != "gemini" and len(seen) == 2

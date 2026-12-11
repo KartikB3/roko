@@ -1,4 +1,4 @@
-"""Speech-to-text: Wispr Flow → Gemini 3.1 Flash-Lite → Gemini 2.5 Flash → Cloud Speech-to-Text.
+"""Speech-to-text, in STT_ORDER (default Wispr Flow → Cloud Speech-to-Text → Gemini 3.5 Flash-Lite → Gemini 3.8 Flash).
 
 Each provider is used only when its key is set.
 

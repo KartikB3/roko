@@ -34,15 +34,16 @@ class Settings:
     data_dir: Path = field(default_factory=lambda: Path(_env("DATA_DIR", "./data")))
     allowed_origins: str = field(default_factory=lambda: _env("ALLOWED_ORIGINS", "*"))
 
-    stt_model: str = field(default_factory=lambda: _env("STT_MODEL", "gemini-3.1-flash-lite"))
-    stt_fallback_model: str = field(default_factory=lambda: _env("STT_FALLBACK_MODEL", "gemini-2.5-flash"))
+    # Gemini 2.5 models answer 404 for new projects; 3.5 Flash-Lite and 3.8 Flash are the current ones.
+    stt_model: str = field(default_factory=lambda: _env("STT_MODEL", "gemini-3.5-flash-lite"))
+    stt_fallback_model: str = field(default_factory=lambda: _env("STT_FALLBACK_MODEL", "gemini-3.8-flash"))
     nlu_model: str = field(default_factory=lambda: _env("NLU_MODEL", "claude-haiku-5-5"))
-    nlu_fallback_model: str = field(default_factory=lambda: _env("NLU_FALLBACK_MODEL", "gemini-3.1-flash-lite"))
+    nlu_fallback_model: str = field(default_factory=lambda: _env("NLU_FALLBACK_MODEL", "gemini-3.5-flash-lite"))
     tts_voice: str = field(default_factory=lambda: _env("TTS_VOICE", "Chirp3-HD-Charon"))
     tts_fallback_voice: str = field(default_factory=lambda: _env("TTS_FALLBACK_VOICE", "Wavenet-B"))
 
     # Speech-to-text order, first to last: any of wispr, gemini, cloud (Google Speech-to-Text).
-    stt_order: str = field(default_factory=lambda: _env("STT_ORDER", "wispr,gemini,cloud"))
+    stt_order: str = field(default_factory=lambda: _env("STT_ORDER", "wispr,cloud,gemini"))
     stt_timeout_s: float = field(default_factory=lambda: _float("STT_TIMEOUT_S", 4.0))
     nlu_timeout_s: float = field(default_factory=lambda: _float("NLU_TIMEOUT_S", 3.0))
     tts_timeout_s: float = field(default_factory=lambda: _float("TTS_TIMEOUT_S", 4.0))

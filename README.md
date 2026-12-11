@@ -103,7 +103,7 @@ The phone channel needs a public HTTPS address for Twilio, so it runs on the dep
         └─ browser (mic, WAV turns over WS) ────┤
                                                 ▼
                                   ┌──────────── API (FastAPI) ────────────┐
- every turn:  1 speech-to-text    │ Gemini 3.1 Flash-Lite → 2.5 Flash →    │
+ every turn:  1 speech-to-text    │ Google Speech → Gemini 3.5 Flash-Lite → │
                                   │ Cloud Speech                           │
               2 OTP check         │ rules: an OTP never reaches a model    │
               3 understanding     │ Claude Haiku 5.5 → Gemini → rules      │
@@ -132,7 +132,7 @@ More in [docs/DESIGN.md](docs/DESIGN.md).
 
 | Service | Used for | Price (30 Nov 2026) | If it fails |
 |---|---|---|---|
-| Gemini 3.1 Flash-Lite / 2.5 Flash | speech-to-text, backup understanding | $0.50 per million audio tokens in (about ₹5.5 an hour of audio) | next model, then Cloud Speech-to-Text |
+| Gemini 3.5 Flash-Lite / 3.8 Flash | speech-to-text fallback, backup understanding | $0.50 per million audio tokens in (about ₹5.5 an hour of audio) | next model, then Cloud Speech-to-Text |
 | Claude Haiku 5.5 | understanding, strict JSON | $0.10 in, $0.50 out per million tokens | Gemini, then the rule-based parser |
 | Google Chirp 3 HD | Roko's voice | $30 per million characters; fixed lines are cached | WaveNet, then the browser's voice |
 | Twilio | phone number and audio stream | $1.15 a month + $0.0125 a minute | browser calls and replays |

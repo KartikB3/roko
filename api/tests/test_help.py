@@ -349,3 +349,77 @@ async def test_asking_for_a_person_is_honest_about_who_answers(tmp_path):
     await h2.turn("Bijli katne ka message aaya hai MSEDCL ke naam se")
     out = await h2.turn("Officer se baat karao")
     assert out == ["P_HANDOFF"] and "MSEDCL" in sent[0]
+
+
+class FakePost:
+    def __init__(self):
+        self.sent = []
+
+    async def post(self, url, data=None, auth=None, timeout=None):
+        self.sent.append(data)
+
+        class R:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"sid": "CA" + "2" * 32}
+        return R()
+
+
+async def threat_until_family_call(h):
+    await h.flow.start()
+    await h.turn("CBI officer video call pe hai, bol raha hai digital arrest hai, jail bhejega")
+    await h.turn("haan abhi bhi call pe hai")
+    await h.turn("Meri behen ko bulao, 98123 12345")
+    await h.turn("Sunita")
+    await h.turn("haan")
+    return h.office()
+
+
+async def test_voicemail_on_a_family_call_ends_it_with_no_message(tmp_path, monkeypatch):
+    from app.config import settings
+    from app.outcall import dialer
+    fake = FakePost()
+    monkeypatch.setattr(dialer, "client", lambda: fake)
+    monkeypatch.setattr(settings, "public_base_url", "https://roko.test")
+    h = Help(tmp_path)
+    oc = await threat_until_family_call(h)
+    await dialer.twilio_call(oc, "+919000000002")
+    assert fake.sent[-1]["MachineDetection"] == "Enable" and fake.sent[-1]["AsyncAmd"] == "true"
+    assert "/twilio/office-amd?oc=" + oc.id in fake.sent[-1]["AsyncAmdStatusCallback"]
+    hung = []
+
+    async def hangup():
+        hung.append(True)
+    oc.hangup_leg = hangup
+    await oc.answer()
+    await oc.machine_answered()
+    await asyncio.sleep(0.05)          # the help flow hears the verdict in its own task
+    assert oc.verdict["answer"] == "no_answer" and oc.verdict["reason"] == "voicemail" and hung
+    assert any("Voicemail picked up" in t["text"] for t in h.case.timeline)
+    assert "T_NOT_REACHED" in h.says()
+
+
+async def test_offices_get_no_machine_detection_and_answers_are_kept(tmp_path, monkeypatch):
+    from app.config import settings
+    from app.outcall import dialer
+    fake = FakePost()
+    monkeypatch.setattr(dialer, "client", lambda: fake)
+    monkeypatch.setattr(settings, "public_base_url", "https://roko.test")
+    h = Help(tmp_path)
+    await h.flow.start()
+    await h.turn("MSEDCL ka message aaya, aaj raat bijli kat jayegi")
+    await h.turn("Consumer number 1700 1234 5678")
+    await h.turn("Kamala")
+    await h.turn("haan")
+    oc = h.office()
+    await dialer.twilio_call(oc, "+919000000003")
+    assert "MachineDetection" not in fake.sent[-1]             # office IVRs would read as machines
+    # a person who already answered keeps the answer even if detection says "machine" late
+    h2 = Help(tmp_path)
+    oc2 = await threat_until_family_call(h2)
+    await oc2.answer()
+    await h2.office_says("Haan main abhi usko call karti hoon")
+    await oc2.machine_answered()
+    assert oc2.verdict["answer"] == "yes"

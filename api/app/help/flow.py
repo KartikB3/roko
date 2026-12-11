@@ -486,7 +486,10 @@ class HelpFlow:
         c = self.case
         c.verdict = v
         c.status = "answered"
-        c.log(f"Answer from {v.get('office')}: {v.get('answer')}" + (f", ref {v['reference']}" if v.get("reference") else ""))
+        if v.get("reason") == "voicemail":
+            c.log(f"Voicemail picked up at {v.get('office')}; Roko left no message and hung up")
+        else:
+            c.log(f"Answer from {v.get('office')}: {v.get('answer')}" + (f", ref {v['reference']}" if v.get("reference") else ""))
         purpose = (c.plan.purpose if c.plan else "verify")
         keys: list[tuple[str, dict]] = []
         if purpose == "verify":

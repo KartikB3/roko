@@ -149,6 +149,17 @@ async def phone_stream(ws: WebSocket) -> None:
             await oc.hung_up()
 
 
+async def amd_webhook(request: Request) -> Response:
+    """Twilio's answering-machine detection result for an employer or family call."""
+    oc_id = request.query_params.get("oc", "")
+    oc = OFFICE_CALLS.get(oc_id)
+    if oc and access.has_token(request, "office", oc_id):
+        form = dict((await request.form()).items())
+        if str(form.get("AnsweredBy", "")) in ("machine_start", "fax"):
+            await oc.machine_answered()
+    return Response(status_code=204)
+
+
 async def status_webhook(request: Request) -> Response:
     """Twilio reports how a placed call ended: no answer, busy, failed or completed."""
     oc_id = request.query_params.get("oc", "")

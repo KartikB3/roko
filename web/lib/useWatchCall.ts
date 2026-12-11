@@ -47,7 +47,7 @@ export function useWatchCall() {
     sock.onclose = () => { ws.current = null; };
   }, []);
 
-  const callMe = useCallback(async (phone: string, opts: { officePhone?: string; code?: string; language?: string }) => {
+  const callMe = useCallback(async (phone: string, opts: { officePhone?: string; code?: string; otp?: string; language?: string }) => {
     setMessage(null);
     setStatus("placing");
     stateRef.current = emptyState();
@@ -56,7 +56,7 @@ export function useWatchCall() {
       const r = await fetch(`${apiBase()}/api/callme`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ phone, office_phone: opts.officePhone || null, code: opts.code || null,
+        body: JSON.stringify({ phone, office_phone: opts.officePhone || null, code: opts.code || null, otp: opts.otp || null,
                                language: opts.language || "hi", visitor_id: visitorId() }),
       });
       const j = await r.json();
@@ -89,5 +89,19 @@ export function useWatchCall() {
     }
   }, [watch]);
 
-  return { status, message, state, caseToken, elapsed, callMe };
+  // Anyone without the judge code first gets a one-time code on that phone (Twilio Verify).
+  const sendCode = useCallback(async (phone: string, channel: "call" | "sms"): Promise<string | null> => {
+    try {
+      const r = await fetch(`${apiBase()}/api/callme/code`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ phone, channel, visitor_id: visitorId() }),
+      });
+      const j = await r.json();
+      return r.ok ? null : (j.message || "Couldn't send the code.");
+    } catch {
+      return "The voice server isn't reachable.";
+    }
+  }, []);
+
+  return { status, message, state, caseToken, elapsed, callMe, sendCode };
 }

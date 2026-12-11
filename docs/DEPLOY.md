@@ -48,8 +48,10 @@ Roko only calls out on Sunday: "Call me" rings the judge, then Roko rings the of
    | `OFFICE_TEST_NUMBER`, `FAMILY_TEST_NUMBER` | optional: a phone that always plays the office or the family. The "Call me" form's second phone overrides it per call |
 
    With the auth token set, webhooks with a bad signature are rejected, and an audio stream only starts with the one-time token Roko issued for that call.
-6. **Joined calls.** When both calls are on real phones, a family member who says yes, or an office that will only speak to the person, is joined to the person's call in a Twilio conference, and Roko steps out. Browser calls are never joined; Roko gives the usual answer instead.
-7. **First real call.** Open `/help`, enter the judge code in the demo drawer, type your mobile in "Call me on my phone", leave the second phone empty, and answer the office on `/office` from a laptop. Then try with a second phone as the office.
+6. **Who can get a call.** With the judge code, Call me rings straight away and allows a second phone. Without it, the visitor first gets a one-time code on that phone from Twilio Verify (a voice call by default, SMS as the other choice), and gets no second phone. Codes are limited to 3 per number and 6 per network a day. Roko finds or makes a Verify service named "Roko"; set `TWILIO_VERIFY_SID` to use another.
+7. **Voicemail.** Calls to an employer or a family member use Twilio's answering-machine detection. If a voicemail picks up, Roko leaves no message, hangs up and tells the person nobody answered. Calls to offices don't use it, because their phone menus would be mistaken for machines.
+8. **Joined calls.** When both calls are on real phones, a family member who says yes, or an office that will only speak to the person, is joined to the person's call in a Twilio conference, and Roko steps out. Browser calls are never joined; Roko gives the usual answer instead.
+9. **First real call.** Open `/help`, enter the judge code in the demo drawer, type your mobile in "Call me on my phone", leave the second phone empty, and answer the office on `/office` from a laptop. Then try with a second phone as the office.
 
 What it costs: about ₹4.5 a minute per leg to an Indian mobile ($0.0496 + $0.004 for the audio stream). One "Is this real?" demo is two legs of about 2 minutes: roughly ₹18–20.
 

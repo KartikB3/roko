@@ -193,7 +193,8 @@ export default function HelpPage() {
           )}
           {call.status === "idle" ? (
             <CallMe status={watch.status} message={watch.message} ready={!!health?.call_me} code={judgeCode}
-                    onCall={(phone, officePhone) => watch.callMe(phone, { officePhone, code: judgeCode, language: lang })} />
+                    onSendCode={watch.sendCode}
+                    onCall={(phone, officePhone, otp) => watch.callMe(phone, { officePhone, code: judgeCode, otp, language: lang })} />
           ) : null}
           {watch.status === "ended" ? <button className="btn primary" onClick={() => location.reload()}>New call</button> : null}
           {!live && call.status !== "ended" ? (

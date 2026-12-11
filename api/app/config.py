@@ -27,6 +27,8 @@ class Settings:
     twilio_account_sid: str = field(default_factory=lambda: _env("TWILIO_ACCOUNT_SID"))
     twilio_auth_token: str = field(default_factory=lambda: _env("TWILIO_AUTH_TOKEN"))
     twilio_number: str = field(default_factory=lambda: _env("TWILIO_NUMBER"))
+    # Optional: a Verify service for "Call me" codes. Unset, Roko finds or makes one named "Roko".
+    twilio_verify_sid: str = field(default_factory=lambda: _env("TWILIO_VERIFY_SID"))
     public_base_url: str = field(default_factory=lambda: _env("PUBLIC_BASE_URL").rstrip("/"))
     govmock_url: str = field(default_factory=lambda: _env("GOVMOCK_URL"))
     data_dir: Path = field(default_factory=lambda: Path(_env("DATA_DIR", "./data")))

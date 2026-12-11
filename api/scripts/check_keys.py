@@ -145,6 +145,13 @@ async def main() -> int:
             voice = bool(nums and nums[0].get("capabilities", {}).get("voice"))
             report("TWILIO_NUMBER", voice, f"{settings.twilio_number[:3]}…{settings.twilio_number[-4:]} on this account, voice on"
                    if voice else "not found on this account (write it as +1…, exactly as bought)")
+            try:
+                from app import verify
+                await verify.service_sid()
+                report("Twilio Verify (one-time codes)", True, "service ready", needed=False)
+            except Exception as e:
+                report("Twilio Verify (one-time codes)", False, f"{repr(e)[:80]}: public Call me needs it; judges don't",
+                       needed=False)
             r = await http.client().get(f"{base}/Balance.json", auth=auth, timeout=10)
             if r.status_code == 200:
                 b = r.json()

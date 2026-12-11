@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from . import access, budget, directory, stats
+from . import access, budget, directory, stats, verify
 from . import session as S
 from . import twilio
 from .help import cases as help_cases
@@ -365,6 +365,11 @@ async def twilio_office_stream(ws: WebSocket) -> None:
     await legs.phone_stream(ws)
 
 
+@app.post("/twilio/office-amd")
+async def twilio_office_amd(request: Request) -> Response:
+    return await legs.amd_webhook(request)
+
+
 @app.post("/twilio/office-status")
 async def twilio_office_status(request: Request) -> Response:
     return await legs.status_webhook(request)
@@ -374,10 +379,41 @@ async def twilio_office_status(request: Request) -> Response:
 
 class CallMe(BaseModel):
     phone: str
-    office_phone: Optional[str] = None   # demo: a second phone that plays the office
+    office_phone: Optional[str] = None   # demo: a second phone that plays the office (judges only)
     language: str = "hi"
-    code: Optional[str] = None
+    code: Optional[str] = None           # the judge code
+    otp: Optional[str] = None            # everyone else: the one-time code sent to that phone
     visitor_id: Optional[str] = None
+
+
+class SendCode(BaseModel):
+    phone: str
+    channel: str = "call"
+    visitor_id: Optional[str] = None
+
+
+@app.post("/api/callme/code")
+async def call_me_code(body: SendCode, request: Request) -> JSONResponse:
+    """Send a one-time code, so Roko only rings a phone whose owner asked for the call."""
+    if not verify.ready():
+        return JSONResponse({"error": "no_phone_line", "message": "The phone line isn't set up on this server yet."}, 400)
+    phone = _indian_mobile(body.phone)
+    if not phone:
+        return JSONResponse({"error": "bad_number", "message": "Enter a 10-digit Indian mobile number."}, 400)
+    day = time.strftime("%Y-%m-%d")
+    ip = client_ip(request)
+    if help_cases.count_outcall("otp:" + phone, day) >= 3 or help_cases.count_outcall("otp-ip:" + ip, day) >= 6:
+        return JSONResponse({"error": "code_limit", "message": "Too many codes today. Try again tomorrow."}, 429)
+    if db.spend_today() >= settings.daily_spend_cap_usd:
+        return JSONResponse({"error": "spend_cap", "message": "Today's call budget is used up."}, 429)
+    try:
+        channel = await verify.send(phone, body.channel)
+    except Exception as e:
+        log.warning("verify send failed: %r", e)
+        return JSONResponse({"error": "send_failed", "message": "Couldn't send the code. Try the other way (call or SMS)."}, 502)
+    help_cases.add_outcall("otp:" + phone, day)
+    help_cases.add_outcall("otp-ip:" + ip, day)
+    return JSONResponse({"sent": True, "channel": channel})
 
 
 def _indian_mobile(raw: Optional[str]) -> Optional[str]:
@@ -394,11 +430,24 @@ async def call_me(body: CallMe, request: Request) -> JSONResponse:
     if not (settings.has_twilio and settings.has_tts):
         return JSONResponse({"error": "no_phone_line", "message": "The phone line isn't set up on this server yet."}, 400)
     judge = access.is_judge_code(body.code)
-    if (settings.judge_code or settings.console_passcode) and not judge:
-        return JSONResponse({"error": "code_needed", "message": "Enter the judge code to get a call."}, 401)
     phone = _indian_mobile(body.phone)
     if not phone:
         return JSONResponse({"error": "bad_number", "message": "Enter a 10-digit Indian mobile number."}, 400)
+    if body.code and not judge:
+        return JSONResponse({"error": "code_wrong", "message": "That judge code isn't right."}, 401)
+    if not judge:
+        # Everyone without the judge code proves the phone is theirs first, and gets no second phone.
+        if body.office_phone:
+            return JSONResponse({"error": "judges_only", "message": "The second phone is for the judges' demo."}, 400)
+        if not body.otp:
+            return JSONResponse({"error": "otp_needed", "message": "Get a code on that phone first."}, 401)
+        try:
+            ok = await verify.check(phone, body.otp)
+        except Exception as e:
+            log.warning("verify check failed: %r", e)
+            ok = False
+        if not ok:
+            return JSONResponse({"error": "otp_wrong", "message": "That code isn't right, or it has expired."}, 401)
     office = _indian_mobile(body.office_phone) if body.office_phone else None
     if body.office_phone and not office:
         return JSONResponse({"error": "bad_office_number", "message": "The office phone must be a 10-digit Indian mobile."}, 400)

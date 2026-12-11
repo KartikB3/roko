@@ -5,6 +5,7 @@ import { CallMeStatus } from "@/lib/useWatchCall";
 
 // The judge types their own number; Roko rings that phone. An optional second phone
 // plays the office (or the family member), so two judges can each take a part.
+// Without the judge code, a one-time code on that phone comes first (Twilio Verify).
 
 const LABEL: Record<CallMeStatus, string> = {
   idle: "",
@@ -15,29 +16,61 @@ const LABEL: Record<CallMeStatus, string> = {
   failed: "",
 };
 
-export default function CallMe({ status, message, onCall, ready, code }: {
+export default function CallMe({ status, message, onCall, onSendCode, ready, code }: {
   status: CallMeStatus;
   message: string | null;
-  onCall: (phone: string, officePhone: string) => void;
+  onCall: (phone: string, officePhone: string, otp: string) => void;
+  onSendCode: (phone: string, channel: "call" | "sms") => Promise<string | null>;
   ready: boolean;
   code: string;
 }) {
   const [phone, setPhone] = useState("");
   const [office, setOffice] = useState("");
+  const [otp, setOtp] = useState("");
+  const [sent, setSent] = useState<"call" | "sms" | null>(null);
+  const [sending, setSending] = useState(false);
+  const [codeErr, setCodeErr] = useState<string | null>(null);
   const busy = status === "placing" || status === "ringing" || status === "in-progress";
   const ok = phone.replace(/\D/g, "").length >= 10;
+  const judge = !!code;
+  const send = async (channel: "call" | "sms") => {
+    setSending(true); setCodeErr(null);
+    const err = await onSendCode(phone, channel);
+    setSending(false);
+    if (err) setCodeErr(err); else setSent(channel);
+  };
+  const canCall = ok && !busy && (judge || otp.replace(/\D/g, "").length >= 4);
   return (
-    <form className="callme" onSubmit={(e) => { e.preventDefault(); if (ok && !busy) onCall(phone, office); }}>
+    <form className="callme" onSubmit={(e) => { e.preventDefault(); if (canCall) onCall(phone, judge ? office : "", judge ? "" : otp); }}>
       <div className="callme-title">📞 Call me on my phone</div>
       <label>Your mobile
-        <input inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98765 43210" disabled={busy} />
+        <input inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setSent(null); setOtp(""); }}
+               placeholder="98765 43210" disabled={busy} />
       </label>
-      <label>Second phone, plays the office <span className="muted">(optional)</span>
-        <input inputMode="tel" value={office} onChange={(e) => setOffice(e.target.value)} placeholder="leave empty to answer on /office" disabled={busy} />
-      </label>
-      <button className="btn primary" disabled={!ready || !ok || busy}>{busy ? "Calling…" : "Call me"}</button>
+      {judge ? (
+        <label>Second phone, plays the office <span className="muted">(optional)</span>
+          <input inputMode="tel" value={office} onChange={(e) => setOffice(e.target.value)} placeholder="leave empty to answer on /office" disabled={busy} />
+        </label>
+      ) : (
+        <div className="otp-step">
+          <div className="small muted">First, a one-time code on that phone, so Roko only calls people who asked.</div>
+          <div className="row">
+            <button type="button" className="btn ghost" disabled={!ready || !ok || sending || busy} onClick={() => send("call")}>
+              {sent === "call" ? "Call again" : "Get code by call"}</button>
+            <button type="button" className="btn ghost" disabled={!ready || !ok || sending || busy} onClick={() => send("sms")}>
+              {sent === "sms" ? "SMS again" : "by SMS"}</button>
+          </div>
+          {sent ? <div className="small">{sent === "call" ? "Your phone will ring and read out a code." : "Code sent by SMS."}</div> : null}
+          {sent ? (
+            <label>Code
+              <input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="6 digits" disabled={busy} />
+            </label>
+          ) : null}
+          {codeErr ? <div className="small warn-text">{codeErr}</div> : null}
+        </div>
+      )}
+      <button className="btn primary" disabled={!ready || !canCall}>{busy ? "Calling…" : "Call me"}</button>
       {!ready ? <div className="small muted">The phone line isn&apos;t set up on this server yet.</div> : null}
-      {ready && !code ? <div className="small muted">Needs the judge code (in the demo drawer below).</div> : null}
       {LABEL[status] ? <div className="small">{LABEL[status]}</div> : null}
       {message ? <div className="small warn-text">{message}</div> : null}
       <div className="small muted">Calls come from a US number and show as an international call. Indian numbers only; never emergency lines.</div>

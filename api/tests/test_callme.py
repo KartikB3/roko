@@ -19,14 +19,29 @@ class FakeTwilio:
     async def post(self, url, data=None, auth=None, timeout=None):
         self.calls.append(data)
         self.urls = getattr(self, "urls", []) + [url]
+        if url.endswith("/VerificationCheck"):
+            return Resp({"status": "approved" if data.get("Code") == "123456" else "pending"})
+        if url.endswith("/Services"):
+            return Resp({"sid": "VA" + "0" * 32})
+        if url.endswith("/Verifications"):
+            return Resp({"status": "pending", "channel": data.get("Channel")})
+        return Resp({"sid": "CA" + "0" * 32})
 
-        class R:
-            def raise_for_status(self):
-                pass
+    async def get(self, url, params=None, auth=None, timeout=None):
+        return Resp({"services": []})
 
-            def json(self):
-                return {"sid": "CA" + "0" * 32}
-        return R()
+
+class Resp:
+    status_code = 200
+
+    def __init__(self, j):
+        self.j = j
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self.j
 
 
 @pytest.fixture
@@ -73,7 +88,7 @@ def test_no_phone_line_without_twilio():
 
 def test_call_me_rings_the_person_with_a_stream_to_the_help_line(phone_line):
     with TestClient(app) as c:
-        assert c.post("/api/callme", json=body(code="wrong")).status_code == 401
+        assert c.post("/api/callme", json=body(code="wrong")).json()["error"] == "code_wrong"
         assert c.post("/api/callme", json=body(phone="112")).json()["error"] == "bad_number"
         same = fresh()
         assert c.post("/api/callme", json=body(phone=same, office_phone=same)).json()["error"] == "same_number"
@@ -183,3 +198,25 @@ async def test_a_phone_session_joins_and_hands_over_through_twilio(phone_line, m
         web = S.CallSession(call_id="web-join-test", channel="web", msisdn="+919812345678", flow_kind="help")
         web.call_sid = "CAweb"
         assert not web.flow.can_join() and not web.flow.can_transfer()
+
+
+
+def test_without_the_judge_code_the_phone_owner_proves_it_first(phone_line):
+    from app import verify
+    with TestClient(app) as c:
+        me = fresh()
+        b = {"phone": me, "visitor_id": str(uuid.uuid4())}
+        assert c.post("/api/callme", json=b).json()["error"] == "otp_needed"
+        assert c.post("/api/callme", json={**b, "office_phone": fresh(), "otp": "123456"}).json()["error"] == "judges_only"
+        sent = c.post("/api/callme/code", json={"phone": me}).json()
+        assert sent == {"sent": True, "channel": "call"}                 # a voice call by default
+        assert phone_line.calls[-1]["To"] == "+91" + me and phone_line.calls[-1]["Channel"] == "call"
+        assert c.post("/api/callme/code", json={"phone": me, "channel": "sms"}).json()["channel"] == "sms"
+        assert c.post("/api/callme", json={**b, "otp": "000000"}).json()["error"] == "otp_wrong"
+        r = c.post("/api/callme", json={**b, "otp": "123456"}).json()
+        assert r["ref"].startswith("cm-") and phone_line.calls[-1]["To"] == "+91" + me
+        assert verify.APPROVED["+91" + me] > 0                          # a second call needs no new code
+        # codes are limited per number per day
+        assert c.post("/api/callme/code", json={"phone": me}).status_code == 200
+        assert c.post("/api/callme/code", json={"phone": me}).status_code == 429
+        assert c.post("/api/callme/code", json={"phone": "112"}).json()["error"] == "bad_number"

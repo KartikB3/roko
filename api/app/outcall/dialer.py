@@ -97,6 +97,9 @@ async def place(case: C.Case, plan: C.Plan, *, on_event, on_done) -> tuple[Optio
     return oc, None
 
 
+AMD_PURPOSES = {"wages", "family"}
+
+
 async def twilio_call(oc: OfficeCall, to: str) -> None:
     base = settings.public_base_url
     stream = base.replace("https://", "wss://").replace("http://", "ws://") + "/twilio/office-stream"
@@ -106,6 +109,14 @@ async def twilio_call(oc: OfficeCall, to: str) -> None:
     data = {"To": to, "From": settings.twilio_number, "Twiml": twiml,
             "StatusCallback": f"{base}/twilio/office-status?oc={oc.id}&token={oc.token()}",
             "StatusCallbackEvent": "completed", "Timeout": "30"}
+    if oc.plan.purpose in AMD_PURPOSES:
+        # Employer and family numbers are mobiles, where a voicemail may pick up. Detection
+        # runs alongside the call (async), so a person who answers hears Roko at once.
+        # Offices are left out: their IVR menus would read as machines.
+        data.update({"MachineDetection": "Enable", "AsyncAmd": "true", "MachineDetectionTimeout": "10",
+                     "MachineDetectionSpeechThreshold": "3000",
+                     "AsyncAmdStatusCallback": f"{base}/twilio/office-amd?oc={oc.id}&token={oc.token()}",
+                     "AsyncAmdStatusCallbackMethod": "POST"})
     r = await client().post(f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Calls.json",
                             data=data, auth=(settings.twilio_account_sid, settings.twilio_auth_token), timeout=10)
     r.raise_for_status()

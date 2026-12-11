@@ -353,6 +353,16 @@ class OfficeCall:
     async def on_phone_audio(self, ulaw: bytes) -> None:
         await self.on_audio(wav_bytes(ulaw_to_pcm16(ulaw), 8000), "audio/wav", 8000)
 
+    async def machine_answered(self) -> None:
+        """A voicemail or fax picked up. Roko leaves no message: it hangs up and says nobody answered.
+        A person who already gave an answer keeps it (a long greeting can look like a machine)."""
+        async with self.lock:
+            if self.ended or self.pending:
+                return
+            await self.finish(Heard(answer="no_answer"), reason="voicemail", say_bye=False)
+        if self.hangup_leg:
+            await self.hangup_leg()
+
     async def hung_up(self) -> None:
         """The other side left."""
         async with self.lock:

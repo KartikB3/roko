@@ -44,6 +44,28 @@ export interface CallEvent {
   [k: string]: any;
 }
 
+// v2: the person's case and the call Roko places for them (to an office, employer or family).
+export interface OfficeLine {
+  who: "roko" | "office";
+  text: string;
+  gloss?: string | null;
+  key?: string;
+  answer?: string;
+  act?: string | null;
+}
+
+export interface OfficeView {
+  id: string;
+  office?: string;
+  number?: string;
+  purpose?: string;
+  state: string;
+  join?: string;
+  lines: OfficeLine[];
+  verdict?: any;
+  blocked: number;
+}
+
 export interface CallState {
   callId: string;
   channel: string;
@@ -66,6 +88,29 @@ export interface CallState {
   speaking: boolean;
   t: number;
   msisdn?: string;
+  flow: "report" | "help" | "shield";
+  switched?: boolean;     // a help call handed over to the report flow (money already gone)
+  situation?: string;
+  caseInfo?: any;
+  caseToken?: string;
+  plan?: any;
+  office: OfficeView | null;
+  callback?: { text: string; lang: string } | null;
+  bridge?: { with: string; purpose: string } | null;
+  // Shield: Roko listening in on a live call
+  shield?: { listening: boolean; cues: ShieldCue[]; end: ShieldEnd | null } | null;
+}
+
+export interface ShieldCue { cue: string; red: boolean; detail: string; said?: string; t: number }
+export interface ShieldEnd {
+  verdict: "scam" | "suspicious" | "nothing_found";
+  red: { cue: string; detail: string; said?: string; at: string }[];
+  amber: { cue: string; detail: string; said?: string; at: string }[];
+  sentences_heard: number;
+  minutes: number;
+  complaint_text: string | null;
+  where_to_report: string[];
+  family_alert?: { relation: string; status: string } | null;
 }
 
 export const FIELD_ORDER: { key: string; label: string; optional?: boolean }[] = [
@@ -106,12 +151,27 @@ export function emptyState(callId = ""): CallState {
     ended: null,
     speaking: false,
     t: 0,
+    flow: "report",
+    office: null,
+    callback: null,
+    bridge: null,
   };
 }
 
 export function reduce(s: CallState, e: CallEvent): CallState {
   const n: CallState = { ...s, t: Math.max(s.t, e.t || 0) };
   switch (e.type) {
+    case "shield":
+      n.flow = "shield";
+      n.shield = { listening: true, cues: [], end: null };
+      break;
+    case "shield_cue":
+      n.shield = { ...(n.shield || { listening: true, cues: [], end: null }),
+                   cues: [...(n.shield?.cues || []), { cue: e.cue, red: !!e.red, detail: e.detail, said: e.said, t: e.t }] };
+      break;
+    case "shield_end":
+      n.shield = { ...(n.shield || { listening: false, cues: [], end: null }), listening: false, end: e as unknown as ShieldEnd };
+      break;
     case "call_started":
       n.callId = e.call_id || s.callId;
       n.channel = e.channel || s.channel;
@@ -178,10 +238,74 @@ export function reduce(s: CallState, e: CallEvent): CallState {
     case "handoff":
       n.flags = [...s.flags, { kind: "handoff", reason: e.reason, t: e.t }];
       break;
+    case "flow":
+      n.flow = e.flow;
+      n.switched = true;
+      break;
+    case "situation":
+      n.situation = e.situation;
+      n.flow = "help";
+      break;
+    case "case":
+      n.caseInfo = e.case;
+      n.caseToken = e.token ?? s.caseToken;
+      if (!s.switched) n.flow = "help";
+      if (e.case?.plan) n.plan = e.case.plan;
+      break;
+    case "plan":
+      n.plan = e.plan;
+      break;
+    case "callback":
+      n.callback = { text: e.text, lang: e.lang };
+      break;
+    case "bridge":
+      n.bridge = { with: e.with, purpose: e.purpose };
+      break;
+    case "office":
+      n.office = reduceOffice(s.office, e);
+      break;
     case "call_ended":
       n.ended = { reason: e.reason };
       n.state = "END";
       n.speaking = false;
+      break;
+  }
+  return n;
+}
+
+export function reduceOffice(o: OfficeView | null, e: CallEvent): OfficeView {
+  const id = e.office_call_id as string;
+  const cur: OfficeView = o && o.id === id ? o : { id, state: "RINGING", lines: [], blocked: 0 };
+  const n: OfficeView = { ...cur };
+  switch (e.kind) {
+    case "office_ring":
+      n.office = e.call?.office;
+      n.number = e.call?.number;
+      n.purpose = e.call?.purpose;
+      n.join = e.join;
+      n.state = "RINGING";
+      break;
+    case "office_state":
+      n.state = e.state;
+      break;
+    case "office_say":
+      n.lines = [...cur.lines, { who: "roko", text: e.text, gloss: e.gloss, key: e.key }];
+      break;
+    case "office_heard":
+      n.lines = [...cur.lines, { who: "office", text: e.text, gloss: e.gloss, answer: e.answer, act: e.act }];
+      break;
+    case "office_dtmf":
+      n.lines = [...cur.lines, { who: "roko", text: `Pressed ${e.key} on the phone menu`, gloss: e.why, key: "O_DTMF" }];
+      break;
+    case "office_menu":
+      n.lines = [...cur.lines, { who: "office", text: e.detail, act: `menu:${e.state}` }];
+      break;
+    case "office_blocked":
+      n.blocked = cur.blocked + 1;
+      break;
+    case "office_verdict":
+      n.verdict = e.verdict;
+      n.state = "ENDED";
       break;
   }
   return n;
@@ -199,17 +323,20 @@ export function fmtClock(sec: number): string {
 }
 
 export function langLabel(l: string): string {
-  return ({ hi: "हिन्दी · Hinglish", mr: "मराठी", en: "English" } as Record<string, string>)[l] || l;
+  return ({ hi: "हिन्दी · Hinglish", mr: "मराठी", en: "English", kn: "ಕನ್ನಡ", te: "తెలుగు" } as Record<string, string>)[l] || l;
 }
 
 export function bcp47(l: string): string {
-  return ({ hi: "hi-IN", mr: "mr-IN", en: "en-IN" } as Record<string, string>)[l] || "hi-IN";
+  return ({ hi: "hi-IN", mr: "mr-IN", en: "en-IN", kn: "kn-IN", te: "te-IN" } as Record<string, string>)[l] || "hi-IN";
 }
 
 export const END_REASON: Record<string, string> = {
   filed: "Request filed",
-  handoff: "Handed to an officer",
+  handoff: "Handed to a person",
+  joined: "Joined to one call; Roko stepped out",
   silence: "Caller went silent: partial saved",
   caller_hung_up: "Caller hung up",
   time_limit: "Demo time limit reached",
+  done: "Done",
+  unclear: "Ended: not understood",
 };

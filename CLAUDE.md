@@ -1,29 +1,31 @@
-# CLAUDE.md: working on Roko
+# Roko: notes for Claude Code
 
-Roko is a voice AI first responder for financial fraud in India, built for the Scaler × Wispr Flow "Build for Bharat" hackathon. Round 2 was submitted on 30 Nov 2026 and **shortlisted**. The finale is **13 Dec 2026, on campus**: build and demo in person.
+Roko is a voice AI for India that calls the real office for you ("Is this real?", unpaid wages, threats). Finale: Sunday 13 December 2026, Bengaluru. Owner: Kartik.
 
-**Read `docs/HANDOFF.md` first.** It has the current state (what is live, what was deleted), how to redeploy, the finals plan and the open decisions.
+**Start here:** `docs/HANDOFF.md` (state as of Sat 12 Dec 15:10, Kartik's to-do, open decisions, API contracts), then `docs/RUNBOOK.md` (stages, commands, pass criteria, current status). Also `docs/FEATURES.md` (what's built and the demo script), `docs/DEPLOY.md`, `docs/SAFETY.md`.
 
-## Rules (from the owner; do not break them)
+## Work rules
 
-- Never commit `.env` or any key. This repo is **public**. Keys live only in `.env` (gitignored) and in Cloud Run env vars.
-- Ask before anything that spends money or changes an account: Twilio upgrade, new Google keys, deploys, deleting resources.
-- Never put the Twilio phone number anywhere public.
-- Keep "Simulated" labels on the simulated systems (govmock) and "scripted simulation" on scripted replays. No false claims: Wispr is a real, key-gated integration, and we say it is off until we have a key.
-- **AI understands, code decides.** Models only turn speech into text and text into strict JSON. The state machine (`api/app/flow.py`) picks every step, and every spoken line comes from reviewed templates (`api/app/templates.py`). Never let a model choose a step or write a line.
-- Keep the tests passing (`cd api && python -m pytest -q`; 84 tests) and keep `npm run typecheck && npm run build` green in `web/`.
-- The owner is cost-sensitive. Prefer free tiers and hard caps, and avoid prepaid commitments unless they agree.
+- Branch `v2-calls-the-real-office`. Don't push to `main` or open a PR unless Kartik says so.
+- Never commit `.env`, never print, log or paste a key or token. `api/scripts/check_keys.py` masks everything; use it to check keys.
+- Before any commit: `cd api && .venv/bin/python -m pytest -q` (335 pass) and `.venv/bin/python scripts/offscript.py` (23/23) and `cd web && npm run typecheck && npm run build`.
+- `web/AGENTS.md`: this Next.js version differs from older ones; read `web/node_modules/next/dist/docs/` before changing web code.
 
-## How the owner likes to work
+## Don't loosen these without Kartik asking
 
-- Short, plain answers. Give a recommendation, not a survey of options.
-- Do the work, verify it (tests, a screenshot, a curl to health) and then report. Say plainly when something failed or was skipped.
+- Roko never dials 112, 100, 101, 102, 108, 1930, 1098, 181, 1091 (`api/app/outcall/dialer.py` `NEVER`).
+- No call without the person's yes to the plan; only checked directory numbers in live mode.
+- The code check on every sentence Roko says on a call (`api/app/outcall/guard.py`).
+- An OTP never leaves the server (rules handle it before any model).
+- Twilio quotas in `api/app/phonebudget.py`: TimeLimit on every call, worst case reserved against the daily cap, call count, balance floor, inbound refused. Real calls cost money: iterate in the browser (`/help` demo drawer, `/office`), and place real calls only for a stage test.
+- One-time code before Call me for anyone without the judge code (`api/app/verify.py`).
+- Simulated parts stay labelled as simulated.
 
-## Gotchas
+## Facts that bite
 
-- Claude Haiku 5.5 (`claude-haiku-5-5`) rejects a non-default `temperature`, and a forced `tool_choice` needs `"thinking": {"type": "disabled"}`. Both are already handled in `api/app/nlu/haiku.py`.
-- Gemini bills thinking tokens, and `thoughtsTokenCount` is counted in the cost.
-- The per-provider spend caps (`api/app/budget.py`) are stored in SQLite under `DATA_DIR=/tmp/roko` on Cloud Run, so they **reset on every cold start or redeploy**. Real backstops: Anthropic prepaid with auto-reload off, and Google API quotas.
-- Vercel: the root directory is `web`, and `NEXT_PUBLIC_API_URL` is baked in at **build** time, so redeploy the web app after the API URL changes.
-- Twilio trial accounts block `<Stream>`. The phone channel needs an upgraded account.
-- Leftovers from the original Windows machine: write files with LF endings and use UTF-8 explicitly (`encoding="utf-8"`).
+- Cloud Run keeps data in `/tmp`: any redeploy or env change clears cases and `/proof` counts.
+- The Gemini API key is on the free tier (Google's $300 credit doesn't cover it). Gemini 2.5 models answer 404 for new projects; the defaults are `gemini-3.5-flash-lite` and `gemini-3.8-flash`.
+- The Wispr Flow API is for approved organisations only; `WISPR_API_KEY` stays empty. The hackathon expects building *with* the Wispr Flow app, by voice.
+- The Twilio number is US (+1 984 333 5620): calls show as international; it can't dial Indian short codes or toll-free numbers. Company landlines it can (SBI, HDFC, ICICI abroad lines, Flipkart are in the directory); `directory.first_number()` picks the dialable one.
+- Kannada, Telugu and Marathi lines are machine-written: a native speaker should listen before the stage.
+- The message checker never says "safe"; shared scam memory can only add an amber, never a red.

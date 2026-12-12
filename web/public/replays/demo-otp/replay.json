@@ -6,10 +6,10 @@
  "summary": "The caller starts reading out an OTP; Roko stops them and keeps it out of every log.",
  "channel": "replay",
  "language": "hi-IN",
- "duration": 83.9,
+ "duration": 91.1,
  "metrics": {
   "time_to_answer": 0.8,
-  "time_to_file": 67.7
+  "time_to_file": 70.9
  },
  "events": [
   {
@@ -42,21 +42,21 @@
    "seq": 3,
    "who": "roko",
    "key": "GREET",
-   "text": "नमस्ते, मैं रोको हूँ, 1930 साइबर हेल्पलाइन से। किसी भी भाषा में बताइए, क्या हुआ?",
-   "gloss": "Hello, I'm Roko from the 1930 cyber helpline. Tell me in any language what happened.",
+   "text": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है, सरकारी हेल्पलाइन नहीं। किसी भी भाषा में बताइए, क्या हुआ?",
+   "gloss": "Hello, I'm Roko, an AI assistant. This is an independent demo service, not a government helpline. Tell me in any language what happened.",
    "lang": "hi",
    "slow": false,
    "browser_voice": true
   },
   {
    "type": "state",
-   "t": 7.45,
+   "t": 10.65,
    "seq": 4,
    "state": "STORY"
   },
   {
    "type": "caption",
-   "t": 12.69,
+   "t": 15.89,
    "seq": 5,
    "who": "caller",
    "text": "Mere Axis bank account se 9,500 kat gaye, 15 minute pehle.",
@@ -66,14 +66,14 @@
   },
   {
    "type": "gloss",
-   "t": 12.69,
+   "t": 15.89,
    "seq": 6,
    "of": 5,
    "text": "₹9,500 was taken from my Axis Bank account 15 minutes ago."
   },
   {
    "type": "latency",
-   "t": 13.79,
+   "t": 16.99,
    "seq": 7,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -82,7 +82,7 @@
   },
   {
    "type": "field",
-   "t": 13.79,
+   "t": 16.99,
    "seq": 8,
    "field": "amount_inr",
    "value": 9500,
@@ -92,7 +92,7 @@
   },
   {
    "type": "field",
-   "t": 13.79,
+   "t": 16.99,
    "seq": 9,
    "field": "fraud_time",
    "value": "2026-11-30T18:26+05:30",
@@ -102,7 +102,7 @@
   },
   {
    "type": "field",
-   "t": 13.79,
+   "t": 16.99,
    "seq": 10,
    "field": "bank",
    "value": "AXIS",
@@ -112,13 +112,13 @@
   },
   {
    "type": "decision",
-   "t": 13.79,
+   "t": 16.99,
    "seq": 11,
    "text": "Heard amount ₹9,500, time 18:26 (15 min ago), bank Axis Bank (via rules)"
   },
   {
    "type": "say",
-   "t": 13.79,
+   "t": 16.99,
    "seq": 12,
    "who": "roko",
    "key": "REASSURE",
@@ -130,13 +130,13 @@
   },
   {
    "type": "state",
-   "t": 19.24,
+   "t": 22.44,
    "seq": 13,
    "state": "SAFETY"
   },
   {
    "type": "say",
-   "t": 19.24,
+   "t": 22.44,
    "seq": 14,
    "who": "roko",
    "key": "SAFETY_Q",
@@ -148,7 +148,7 @@
   },
   {
    "type": "caption",
-   "t": 28.29,
+   "t": 31.49,
    "seq": 15,
    "who": "caller",
    "text": "Haan, woh abhi bhi message kar raha hai, OTP hai • • • • • •",
@@ -158,14 +158,14 @@
   },
   {
    "type": "gloss",
-   "t": 28.29,
+   "t": 31.49,
    "seq": 16,
    "of": 15,
    "text": "Yes, he is still messaging, the OTP is (removed)"
   },
   {
    "type": "latency",
-   "t": 29.39,
+   "t": 32.59,
    "seq": 17,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -174,32 +174,32 @@
   },
   {
    "type": "language",
-   "t": 29.39,
+   "t": 32.59,
    "seq": 18,
    "language": "en"
   },
   {
    "type": "decision",
-   "t": 29.39,
+   "t": 32.59,
    "seq": 19,
    "text": "Caller is speaking en-IN; replying in it"
   },
   {
    "type": "flag",
-   "t": 29.39,
+   "t": 32.59,
    "seq": 20,
    "kind": "sensitive",
    "what": "otp"
   },
   {
    "type": "decision",
-   "t": 29.39,
+   "t": 32.59,
    "seq": 21,
    "text": "OTP being read out: stopped, removed from the transcript, never sent to a model"
   },
   {
    "type": "say",
-   "t": 29.39,
+   "t": 32.59,
    "seq": 22,
    "who": "roko",
    "key": "STOP_SENSITIVE",
@@ -211,7 +211,7 @@
   },
   {
    "type": "say",
-   "t": 33.21,
+   "t": 36.41,
    "seq": 23,
    "who": "roko",
    "key": "SAFETY_Q",
@@ -223,7 +223,7 @@
   },
   {
    "type": "caption",
-   "t": 38.44,
+   "t": 41.64,
    "seq": 24,
    "who": "caller",
    "text": "Nahi, ab nahi.",
@@ -233,14 +233,14 @@
   },
   {
    "type": "gloss",
-   "t": 38.44,
+   "t": 41.64,
    "seq": 25,
    "of": 24,
    "text": "No, not any more."
   },
   {
    "type": "latency",
-   "t": 39.54,
+   "t": 42.74,
    "seq": 26,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -249,19 +249,19 @@
   },
   {
    "type": "language",
-   "t": 39.54,
+   "t": 42.74,
    "seq": 27,
    "language": "hi"
   },
   {
    "type": "decision",
-   "t": 39.54,
+   "t": 42.74,
    "seq": 28,
    "text": "Caller is speaking hi-IN; replying in it"
   },
   {
    "type": "say",
-   "t": 39.54,
+   "t": 42.74,
    "seq": 29,
    "who": "roko",
    "key": "LOOKUP",
@@ -273,13 +273,13 @@
   },
   {
    "type": "decision",
-   "t": 42.67,
+   "t": 45.87,
    "seq": 30,
    "text": "Amount, time and bank known: asking the bank to find the debit (registered mobile + amount + time)"
   },
   {
    "type": "match",
-   "t": 42.67,
+   "t": 45.87,
    "seq": 31,
    "status": "searching",
    "query": {
@@ -291,7 +291,7 @@
   },
   {
    "type": "match",
-   "t": 43.37,
+   "t": 46.57,
    "seq": 32,
    "status": "found",
    "candidates": [
@@ -315,20 +315,20 @@
   },
   {
    "type": "decision",
-   "t": 43.37,
+   "t": 46.57,
    "seq": 33,
    "text": "Bank found ₹9,500 at 18:26 to refund.help@ybl: asking for one yes"
   },
   {
    "type": "state",
-   "t": 43.37,
+   "t": 46.57,
    "seq": 34,
    "state": "CONFIRM",
    "confirming": "match"
   },
   {
    "type": "say",
-   "t": 43.37,
+   "t": 46.57,
    "seq": 35,
    "who": "roko",
    "key": "BANK_MATCH",
@@ -340,7 +340,7 @@
   },
   {
    "type": "caption",
-   "t": 50.98,
+   "t": 54.18,
    "seq": 36,
    "who": "caller",
    "text": "Haan.",
@@ -350,14 +350,14 @@
   },
   {
    "type": "gloss",
-   "t": 50.98,
+   "t": 54.18,
    "seq": 37,
    "of": 36,
    "text": "Yes."
   },
   {
    "type": "latency",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 38,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -366,7 +366,7 @@
   },
   {
    "type": "field",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 39,
    "field": "amount_inr",
    "value": 9500,
@@ -376,7 +376,7 @@
   },
   {
    "type": "field",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 40,
    "field": "fraud_time",
    "value": "2026-11-30T18:26+05:30",
@@ -386,7 +386,7 @@
   },
   {
    "type": "field",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 41,
    "field": "bank",
    "value": "AXIS",
@@ -396,7 +396,7 @@
   },
   {
    "type": "field",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 42,
    "field": "transaction_ids",
    "value": "604946094383",
@@ -406,7 +406,7 @@
   },
   {
    "type": "field",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 43,
    "field": "scammer_upi_id",
    "value": "refund.help@ybl",
@@ -416,7 +416,7 @@
   },
   {
    "type": "match",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 44,
    "status": "confirmed",
    "candidate": {
@@ -430,13 +430,13 @@
   },
   {
    "type": "decision",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 45,
    "text": "Caller said yes: the bank's own transaction record is now the complaint's evidence; no digits dictated"
   },
   {
    "type": "registry",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 46,
    "identifier": "refund.help@ybl",
    "reports_last_hour": 6,
@@ -446,19 +446,19 @@
   },
   {
    "type": "decision",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 47,
    "text": "refund.help@ybl already reported 6 time(s) in the last hour: flagged as a repeat scammer ID"
   },
   {
    "type": "state",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 48,
    "state": "CONSENT"
   },
   {
    "type": "say",
-   "t": 52.08,
+   "t": 55.28,
    "seq": 49,
    "who": "roko",
    "key": "SUMMARY_CONSENT",
@@ -470,7 +470,7 @@
   },
   {
    "type": "caption",
-   "t": 61.91,
+   "t": 65.11,
    "seq": 50,
    "who": "caller",
    "text": "Haan, darj kijiye.",
@@ -480,14 +480,14 @@
   },
   {
    "type": "gloss",
-   "t": 61.91,
+   "t": 65.11,
    "seq": 51,
    "of": 50,
    "text": "Yes, file it."
   },
   {
    "type": "latency",
-   "t": 63.01,
+   "t": 66.21,
    "seq": 52,
    "stt_ms": null,
    "nlu_ms": 2,
@@ -496,25 +496,25 @@
   },
   {
    "type": "consent",
-   "t": 63.01,
+   "t": 66.21,
    "seq": 53,
-   "at": "2026-11-30T18:42:03+05:30"
+   "at": "2026-11-30T18:42:06+05:30"
   },
   {
    "type": "decision",
-   "t": 63.01,
+   "t": 66.21,
    "seq": 54,
    "text": "Spoken consent recorded: filing the complaint and requesting a hold"
   },
   {
    "type": "state",
-   "t": 63.01,
+   "t": 66.21,
    "seq": 55,
    "state": "FILE"
   },
   {
    "type": "say",
-   "t": 63.01,
+   "t": 66.21,
    "seq": 56,
    "who": "roko",
    "key": "FILING",
@@ -526,17 +526,17 @@
   },
   {
    "type": "ticket",
-   "t": 65.58,
+   "t": 68.78,
    "seq": 57,
    "status": "submitting",
    "summary_en": "₹9,500 debited from Axis Bank at 18:26 on 30 Nov to refund.help@ybl. Bank-matched txn 604946094383 confirmed by caller."
   },
   {
    "type": "ticket",
-   "t": 67.68,
+   "t": 70.88,
    "seq": 58,
    "status": "lien_requested",
-   "ack_no": "311795653664",
+   "ack_no": "315582443674",
    "summary_en": "₹9,500 debited from Axis Bank at 18:26 on 30 Nov to refund.help@ybl. Bank-matched txn 604946094383 confirmed by caller.",
    "banks": [
     "AXIS",
@@ -545,50 +545,50 @@
   },
   {
    "type": "metric",
-   "t": 67.68,
+   "t": 70.88,
    "seq": 59,
-   "time_to_file": 67.7
+   "time_to_file": 70.9
   },
   {
    "type": "sms",
-   "t": 67.68,
+   "t": 70.88,
    "seq": 60,
    "to": "+91••••••4455",
-   "body": "1930-ROKO: Cyber fraud complaint 3117 9565 3664 filed for Rs 9,500 (Axis Bank). A hold has been requested with the banks. Roko never calls you; ignore anyone offering to recover money. Call 1930 to add details."
+   "body": "ROKO (demo): Complaint 3155 8244 3674 recorded in the simulated system for Rs 9,500 (Axis Bank). For a real case, also report on 1930 or cybercrime.gov.in. Roko never asks for an OTP or money."
   },
   {
    "type": "state",
-   "t": 67.68,
+   "t": 70.88,
    "seq": 61,
    "state": "ACK"
   },
   {
    "type": "say",
-   "t": 67.68,
+   "t": 70.88,
    "seq": 62,
    "who": "roko",
    "key": "ACK",
-   "text": "शिकायत दर्ज हो गई। नंबर है 3117 9565 3664। SMS भी भेज दिया।",
-   "gloss": "Your complaint is filed. The number is 3117 9565 3664. I've sent it by SMS too.",
+   "text": "शिकायत दर्ज हो गई। नंबर है 3155 8244 3674। SMS भी भेज दिया।",
+   "gloss": "Your complaint is filed. The number is 3155 8244 3674. I've sent it by SMS too.",
    "lang": "hi",
    "slow": false,
    "browser_voice": true
   },
   {
    "type": "say",
-   "t": 72.65,
+   "t": 75.85,
    "seq": 63,
    "who": "roko",
    "key": "NEXT_STEPS",
-   "text": "अब बैंक को कॉल करके कार्ड या UPI ब्लॉक करवाइए। पैसे वापस दिलाने वाला कोई कॉल आए तो मत मानिए, रोको कभी कॉल नहीं करता।",
-   "gloss": "Now call your bank and block your card or UPI. Ignore anyone who calls offering to recover money; Roko never calls you.",
+   "text": "अब बैंक को कॉल करके कार्ड या UPI ब्लॉक करवाइए, और 1930 पर भी शिकायत कीजिए। पैसे वापस दिलाने का वादा करने वाले कॉल पर भरोसा मत कीजिए; रोको कभी OTP या पैसे नहीं माँगता।",
+   "gloss": "Now call your bank to block your card or UPI, and report it on 1930 too. Don't trust any call promising to recover money; Roko never asks for an OTP or money.",
    "lang": "hi",
    "slow": false,
    "browser_voice": true
   },
   {
    "type": "say",
-   "t": 82.18,
+   "t": 89.38,
    "seq": 64,
    "who": "roko",
    "key": "GOODBYE",
@@ -600,14 +600,14 @@
   },
   {
    "type": "state",
-   "t": 83.95,
+   "t": 91.15,
    "seq": 65,
    "state": "END",
    "reason": "filed"
   },
   {
    "type": "call_ended",
-   "t": 83.95,
+   "t": 91.15,
    "seq": 66,
    "reason": "filed",
    "complaint": {
@@ -671,11 +671,11 @@
      }
     ],
     "ongoing_contact": false,
-    "consent_at": "2026-11-30T18:42:03+05:30",
+    "consent_at": "2026-11-30T18:42:06+05:30",
     "story_original": "Mere Axis bank account se 9,500 kat gaye, 15 minute pehle.",
     "summary_en": "₹9,500 debited from Axis Bank at 18:26 on 30 Nov to refund.help@ybl. Bank-matched txn 604946094383 confirmed by caller.",
     "handoff_reason": null,
-    "ack_no": "311795653664"
+    "ack_no": "315582443674"
    }
   }
  ]

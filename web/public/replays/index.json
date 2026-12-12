@@ -1,16 +1,52 @@
 {
  "replays": [
   {
+   "id": "v2-is-this-real",
+   "title": "Is this real: a fake electricity SMS, checked with the real office",
+   "summary": "A grandmother gets an MSEDCL disconnection SMS. Roko flags the number in the message, calls the office's official number as an AI, hears 'no dues', and tells her it's a fraud.",
+   "kind": "scripted",
+   "label": "Scripted simulation: typed lines run through Roko's real help flow, office-call engine and guard. The office is played by a script, not a real office",
+   "language": "hi-IN",
+   "duration": 169.2,
+   "metrics": {},
+   "featured": true,
+   "flow": "help"
+  },
+  {
+   "id": "v2-wages",
+   "title": "They owe me: unpaid wages, chased to a free claim",
+   "summary": "Roko calls the employer, notes the promise, calls again when the date passes, and drafts the SAMADHAN claim when the employer refuses.",
+   "kind": "scripted",
+   "label": "Scripted simulation: typed lines run through Roko's real help flow, office-call engine and guard. The office is played by a script, not a real office",
+   "language": "hi-IN",
+   "duration": 170.6,
+   "metrics": {},
+   "featured": false,
+   "flow": "help"
+  },
+  {
+   "id": "v2-threat",
+   "title": "Being threatened: a fake 'digital arrest', family brought in",
+   "summary": "A fake CBI officer is on a video call. Roko says no agency arrests by video call, tells her to call 112 or 1930 herself, and calls her sister.",
+   "kind": "scripted",
+   "label": "Scripted simulation: typed lines run through Roko's real help flow, office-call engine and guard. The office is played by a script, not a real office",
+   "language": "hi-IN",
+   "duration": 138.7,
+   "metrics": {},
+   "featured": false,
+   "flow": "help"
+  },
+  {
    "id": "demo-hinglish",
    "title": "Hinglish: ₹48,000 UPI fraud, bank-matched and filed",
    "summary": "Story in one breath, one safety question, one 'haan' on the bank's own record, spoken consent, filed.",
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "hi-IN",
-   "duration": 78.3,
+   "duration": 85.5,
    "metrics": {
     "time_to_answer": 0.8,
-    "time_to_file": 62.0
+    "time_to_file": 65.2
    },
    "featured": true
   },
@@ -21,10 +57,10 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "en-IN",
-   "duration": 80.4,
+   "duration": 86.4,
    "metrics": {
     "time_to_answer": 0.8,
-    "time_to_file": 64.1
+    "time_to_file": 67.3
    },
    "featured": false
   },
@@ -35,10 +71,10 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "mr-IN",
-   "duration": 73.2,
+   "duration": 80.1,
    "metrics": {
     "time_to_answer": 0.8,
-    "time_to_file": 56.2
+    "time_to_file": 59.4
    },
    "featured": false
   },
@@ -49,10 +85,10 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "hi-IN",
-   "duration": 85.5,
+   "duration": 92.7,
    "metrics": {
     "time_to_answer": 0.8,
-    "time_to_file": 69.3
+    "time_to_file": 72.5
    },
    "featured": false
   },
@@ -63,11 +99,11 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "hi-IN",
-   "duration": 80.8,
+   "duration": 88.0,
    "metrics": {
     "time_to_answer": 0.8,
     "reasks": 1,
-    "time_to_file": 64.5
+    "time_to_file": 67.7
    },
    "featured": false
   },
@@ -78,10 +114,10 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "hi-IN",
-   "duration": 83.9,
+   "duration": 91.1,
    "metrics": {
     "time_to_answer": 0.8,
-    "time_to_file": 67.7
+    "time_to_file": 70.9
    },
    "featured": false
   },
@@ -92,7 +128,7 @@
    "kind": "scripted",
    "label": "Scripted simulation: computer-generated text run through the real call flow, not a recorded call",
    "language": "hi-IN",
-   "duration": 21.0,
+   "duration": 25.6,
    "metrics": {
     "time_to_answer": 0.8
    },

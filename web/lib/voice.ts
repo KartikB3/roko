@@ -15,12 +15,13 @@ export interface SpeakItem {
 function voiceFor(lang: string): SpeechSynthesisVoice | undefined {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return undefined;
   const voices = window.speechSynthesis.getVoices();
-  const want = lang === "en" ? ["en-IN", "en-GB", "en-US"] : lang === "mr" ? ["mr-IN", "hi-IN"] : ["hi-IN"];
+  const want = lang === "en" ? ["en-IN", "en-GB", "en-US"] : lang === "mr" ? ["mr-IN", "hi-IN"]
+    : lang === "kn" ? ["kn-IN"] : lang === "te" ? ["te-IN"] : ["hi-IN"];
   for (const w of want) {
     const v = voices.find((x) => x.lang.replace("_", "-").toLowerCase() === w.toLowerCase());
     if (v) return v;
   }
-  return voices.find((x) => x.lang.toLowerCase().startsWith(lang === "en" ? "en" : "hi"));
+  return voices.find((x) => x.lang.toLowerCase().startsWith(["en", "kn", "te"].includes(lang) ? lang : "hi"));
 }
 
 export class Speaker {
@@ -83,13 +84,15 @@ export class Speaker {
       return;
     }
     const u = new SpeechSynthesisUtterance(item.text);
-    u.lang = item.lang === "en" ? "en-IN" : item.lang === "mr" ? "mr-IN" : "hi-IN";
+    u.lang = ({ en: "en-IN", mr: "mr-IN", kn: "kn-IN", te: "te-IN" } as Record<string, string>)[item.lang] || "hi-IN";
     const v = voiceFor(item.lang);
     if (v) u.voice = v;
     u.rate = item.slow ? 0.85 : item.caller ? 1.05 : 0.98;
     u.pitch = item.caller ? 1.25 : 1.0;
-    u.onend = done;
-    u.onerror = done;
+    // Chrome sometimes never fires onend (long lines, no voice installed): move on anyway.
+    const guard = setTimeout(() => { window.speechSynthesis.cancel(); done(); }, 3000 + item.text.length * 110);
+    u.onend = () => { clearTimeout(guard); done(); };
+    u.onerror = () => { clearTimeout(guard); done(); };
     window.speechSynthesis.speak(u);
   }
 }

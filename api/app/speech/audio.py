@@ -50,6 +50,27 @@ def pcm16_to_ulaw(pcm: bytes) -> bytes:
     return bytes(_ULAW_ENCODE[s + 32768] for s in samples)
 
 
+def upsample_2x(pcm16: bytes) -> bytes:
+    """8 kHz phone audio to 16 kHz by linear interpolation. Wispr Flow only takes 16 kHz; the
+    phone line carries nothing above 4 kHz, so this adds no detail, only the right format."""
+    src = array("h")
+    src.frombytes(pcm16[: len(pcm16) - (len(pcm16) % 2)])
+    out = array("h", bytes(4 * len(src)))
+    n = len(src)
+    for i in range(n):
+        a = src[i]
+        b = src[i + 1] if i + 1 < n else a
+        out[2 * i] = a
+        out[2 * i + 1] = (a + b) // 2
+    return out.tobytes()
+
+
+def wav_pcm(wav: bytes) -> tuple[bytes, int]:
+    """PCM16 samples and the sample rate of a mono 16-bit WAV."""
+    with wave.open(io.BytesIO(wav), "rb") as w:
+        return w.readframes(w.getnframes()), w.getframerate()
+
+
 def wav_bytes(pcm16: bytes, rate: int) -> bytes:
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:

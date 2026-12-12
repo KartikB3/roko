@@ -107,7 +107,10 @@ async def test_no_bank_match_falls_back_to_utr_readback_with_correction():
     out = await call.turn("हाँ, सही है")
     assert out == ["SUMMARY_CONSENT"]
     assert call.c.transaction_ids.value == "412789032567" and call.c.transaction_ids.status == "confirmed"
-    assert (await call.turn("हाँ"))[:2] == ["FILING", "ACK"]
+    out = await call.turn("हाँ")
+    # the caller's word alone files the complaint, but no hold: the bank never confirmed the payment
+    assert out[:3] == ["FILING", "ACK", "ACK_NO_HOLD"]
+    assert call.of("ticket")[-1]["status"] == "registered"
 
 
 async def test_wrong_length_utr_twice_is_saved_unverified_and_filing_continues():
@@ -138,9 +141,34 @@ async def test_request_for_officer_hands_over():
     call = Call()
     await call.flow.start()
     out = await call.turn("Mujhe kisi officer se baat karni hai")
-    assert out == ["HANDOFF"]
+    assert out == ["HANDOFF_SAVED"]          # nobody's phone can ring on a test call, so no "connecting you"
     assert call.of("call_ended")[0]["reason"] == "handoff"
     assert call.c.handoff_reason == "caller_asked_for_officer"
+
+
+async def test_request_for_officer_is_put_through_when_a_phone_can_ring():
+    call = Call()
+    put_through = []
+
+    async def transfer(summary):
+        put_through.append(summary)
+        return True
+    call.flow.can_transfer = lambda: True
+    call.flow.transfer = transfer
+    await call.flow.start()
+    await call.turn("Mere SBI account se 20,000 kat gaye")
+    out = await call.turn("Mujhe kisi officer se baat karni hai")
+    assert out == ["HANDOFF"] and put_through and "20,000" in put_through[0]
+    assert call.of("handoff")[0]["transfer"] is True
+
+
+async def test_digital_arrest_story_keeps_the_call_going():
+    call = Call()
+    await call.flow.start()
+    out = await call.turn("CBI officer video call pe hai, bol raha hai arrest karega, maine 2 lakh bhej diye ICICI se abhi")
+    assert "HANDOFF" not in out
+    assert not call.of("call_ended")
+    assert call.c.amount_inr.value == 200000 and call.c.bank.value == "ICICI"
 
 
 async def test_silence_ladder_saves_partial_and_ends():
@@ -194,3 +222,24 @@ def test_helpers():
     assert apply_correction("412789032561", {"position": "first", "value": "9"}) == "912789032561"
     assert spoken_digits("412789") == "4 1 2, 7 8 9"
     assert spoken_upi("refund.help@ybl") == "refund dot help at the rate Y B L"
+
+
+
+async def test_strict_bank_finds_only_real_payments(monkeypatch):
+    """Invite a lie: in strict mode an invented payment is not found and nothing is held;
+    a payment made with Demo Pay is found among everyday debits, even with a rounded amount."""
+    import govmock.app as gov
+    monkeypatch.setattr(gov, "LEDGER_MODE", "strict")
+    liar = Call(msisdn="+919811100001")
+    await liar.flow.start()
+    await liar.turn("Mere SBI account se 7,77,777 rupaye kat gaye, das minute pehle")
+    out = await liar.turn("nahi")
+    assert out[:2] == ["LOOKUP", "NO_MATCH"]
+    gov.bank_pay(gov.PayReq(msisdn="+919811100002", bank="SBI", amount_inr=48230, to="refund.help@ybl"))
+    real = Call(msisdn="+919811100002")
+    real.now = datetime.now(IST).replace(second=0, microsecond=0)
+    await real.flow.start()
+    await real.turn("Mere SBI account se 48,000 rupaye kat gaye, abhi abhi")
+    out = await real.turn("nahi")
+    assert out[:2] == ["LOOKUP", "BANK_MATCH"]
+    assert real.of("match")[-1]["candidate"]["amount_inr"] == 48230

@@ -26,7 +26,7 @@ Roko is the AI first responder for financial fraud: any victim, in any language,
 ## One turn
 
 1. **Turn detection.** Phone: energy-based voice detection on 20 ms frames, 0.7 s of quiet ends a turn; louder, longer speech is needed while Roko talks, so echo is not taken as an interruption. Browser: the same idea on the microphone, sending one 16 kHz WAV per turn.
-2. **Speech-to-text.** Gemini 3.1 Flash-Lite, then Gemini 2.5 Flash, then Cloud Speech-to-Text, each with a timeout. The prompt asks for Devanagari for Hindi and Marathi, Latin for English words, and digits exactly as spoken.
+2. **Speech-to-text.** In the order STT_ORDER sets (default: Cloud Speech-to-Text, then Gemini 3.5 Flash-Lite, then Gemini 3.8 Flash), each with a timeout. The prompt asks for Devanagari for Hindi and Marathi, Latin for English words, and digits exactly as spoken.
 3. **OTP check.** A rule looks for an OTP, PIN or CVV keyword next to 4–8 digits (written or spoken). If found, the digits are removed and nothing is sent to any model.
 4. **Understanding.** Claude Haiku 5.5 via a forced tool call returns intent, fields, corrections and flags; Gemini is the backup; the rule-based parser is the last resort and the no-key mode.
 5. **Validation.** Amounts must be in range; times in the last 30 days; banks must map to a known code; digits must actually appear in what the caller said; UPI IDs and phone numbers must match their formats. Anything that fails is dropped, never repaired.

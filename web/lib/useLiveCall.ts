@@ -19,6 +19,7 @@ export function useLiveCall() {
   const [elapsed, setElapsed] = useState(0);
   const [mode, setMode] = useState<"voice" | "text">("voice");
   const [stt, setStt] = useState<"server" | "browser" | "text">("text");
+  const [callToken, setCallToken] = useState<string | null>(null);
   const ws = useRef<WebSocket | null>(null);
   const speaker = useRef<Speaker | null>(null);
   const mic = useRef<Mic | null>(null);
@@ -69,7 +70,9 @@ export function useLiveCall() {
     }
   }, [cleanup]);
 
-  const start = useCallback(async (opts: { mode: "voice" | "text"; language?: string }) => {
+  const start = useCallback(async (opts: { mode: "voice" | "text"; language?: string; flow?: "report" | "help" | "shield";
+                                          code?: string; name?: string }) => {
+    const shield = opts.flow === "shield";   // listening in: the call next to the mic must never cut Roko off
     setMessage(null);
     setStatus("connecting");
     setMode(opts.mode);
@@ -81,7 +84,8 @@ export function useLiveCall() {
       r = await fetch(`${apiBase()}/api/calls`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: opts.mode, visitor_id: visitorId(), language: opts.language || "hi" }),
+        body: JSON.stringify({ mode: opts.mode, visitor_id: visitorId(), language: opts.language || "hi",
+                               flow: opts.flow || "report", code: opts.code || undefined, name: opts.name || undefined }),
       });
     } catch {
       setStatus("error");
@@ -95,6 +99,7 @@ export function useLiveCall() {
       return;
     }
     setStt(body.stt);
+    setCallToken(body.token || null);
     sttRef.current = body.stt;
     const sp = new Speaker();
     speaker.current = sp;
@@ -119,7 +124,7 @@ export function useLiveCall() {
           const m = new Mic({
             isRokoSpeaking: () => !!speaker.current?.busy,
             onSpeechStart: (barge) => {
-              if (barge) { speaker.current?.stop(); send({ type: "barge_in" }); }
+              if (barge && !shield) { speaker.current?.stop(); send({ type: "barge_in" }); }
               else send({ type: "speech_start" });
               setInterim("…");
             },
@@ -169,5 +174,5 @@ export function useLiveCall() {
     setStatus("ended");
   }, [cleanup]);
 
-  return { status, state, message, interim, listening, elapsed, mode, stt, start, sendText, sayAsCaller, dtmf, hangup };
+  return { status, state, message, interim, listening, elapsed, mode, stt, callToken, start, sendText, sayAsCaller, dtmf, hangup };
 }

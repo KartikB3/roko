@@ -20,7 +20,8 @@ export default function ConsolePanel({ s, now, label, onTakeover, exportHref }: 
   useEffect(() => { trRef.current?.scrollTo({ top: trRef.current.scrollHeight, behavior: "smooth" }); }, [s.transcript.length]);
   useEffect(() => { decRef.current?.scrollTo({ top: decRef.current.scrollHeight, behavior: "smooth" }); }, [s.decisions.length]);
 
-  const filed = s.ticket?.status === "lien_requested" && s.ticket.ack_no;
+  const filed = (s.ticket?.status === "lien_requested" || s.ticket?.status === "registered") && s.ticket.ack_no;
+  const noHold = s.ticket?.status === "registered";
   const handoff = s.flags.find((f) => f.kind === "handoff");
   const flags = dedupeFlags(s.flags);
 
@@ -76,7 +77,9 @@ export default function ConsolePanel({ s, now, label, onTakeover, exportHref }: 
       <section className={`filing ${filed ? "done" : handoff ? "handoff" : s.ticket ? "busy" : ""}`}>
         {filed ? (
           <>
-            <div className="filing-k">Freeze request filed · hold requested{s.ticket?.banks?.length ? ` at ${s.ticket.banks.map((b) => BANK_NAMES[b] || b).join(" and ")}` : ""}</div>
+            <div className="filing-k">{noHold
+              ? "Complaint registered · no hold: the bank didn't confirm this payment, so an officer checks it first"
+              : `Freeze request filed · hold requested${s.ticket?.banks?.length ? ` at ${s.ticket.banks.map((b) => BANK_NAMES[b] || b).join(" and ")}` : ""}`}</div>
             <div className="filing-ack">{groupAck(s.ticket!.ack_no!)}</div>
             <div className="filing-sub">Acknowledgement number · SMS sent to the caller · Simulated ticket system</div>
           </>

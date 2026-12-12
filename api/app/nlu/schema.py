@@ -12,7 +12,7 @@ from typing import Any, Optional
 from ..banks import BANKS
 from ..models import NLUResult
 
-SYSTEM = """You are the understanding step of Roko, a voice agent that takes cyber-fraud reports for India's 1930 helpline.
+SYSTEM = """You are the understanding step of Roko, an independent voice assistant in India that takes cyber-fraud reports from people who just lost money.
 You never talk to the caller. You read one caller utterance (a speech-to-text transcript in Hindi, Marathi, English or a mix) and call record_understanding exactly once.
 
 Rules:

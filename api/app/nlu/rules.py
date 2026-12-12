@@ -2,7 +2,8 @@
 
 Deliberately simple and predictable. It reads amounts, times, banks, UTRs, phone numbers
 and UPI IDs, and recognises yes, no, corrections, OTP read-outs and requests for a human,
-in Hindi, Marathi and English (including Hinglish typed in Latin script).
+in Hindi, Marathi and English (including Hinglish typed in Latin script), with the
+basic words for Kannada and Telugu (yes, no, don't know).
 """
 from __future__ import annotations
 
@@ -21,16 +22,37 @@ HI_MARKERS = ["है", "हैं", "मेरे", "मेरा", "मुझ�
               "खाते", "बजे", "अभी", "था", "थी", "पता", "सही", "मिनट"]
 HINGLISH = ["mere", "mera", "kat", "gaye", "gaya", "hai", "nahi", "nahin", "haan", "paise", "paisa", "kiya", "bhai",
             "abhi", "baje", "pehle", "wala", "kya", "mujhe", "maine", "bataya", "diya", "sahi", "galat", "hua", "ji",
-            "aaya", "liya", "khate", "khata", "kar", "dijiye"]
+            "aaya", "liya", "khate", "khata", "kar", "dijiye", "meri", "ko", "se", "ka", "ki", "ke", "bulao", "karo",
+            "behen", "wale", "raha", "rahi", "tha", "thi", "aap", "hum", "usko", "unko", "kab", "kaise", "rupaye",
+            "naam", "mein", "bola", "diye", "denge", "dena", "chahiye", "malik", "seth", "pagar", "bijli"]
 
 YES = {"हां", "हा", "हाँ", "जी", "सही", "बिल्कुल", "बिलकुल", "हो", "होय", "बरोबर", "haan", "han", "ha", "ji", "sahi",
        "bilkul", "yes", "yeah", "yep", "correct", "right", "ok", "okay", "theek", "ठीक", "हम्म", "हाँजी", "जरूर", "zaroor"}
-NO = {"नहीं", "नही", "ना", "गलत", "नाही", "चूक", "nahi", "nahin", "nai", "na", "galat", "no", "nope", "wrong", "incorrect"}
-UNKNOWN = ["पता नहीं", "नहीं पता", "मालूम नहीं", "नहीं मालूम", "माहीत नाही", "माहिती नाही", "pata nahi", "nahi pata",
+YES |= {"ಹೌದು", "ಹೂಂ", "ಹಾ", "ಸರಿ", "ಮಾಡಿ", "houdu", "haudu", "హా", "అవును", "సరే", "చేయండి", "avunu", "sare"}
+NO = {"ಬೇಡ", "ಇಲ್ಲ", "ಬೇಡಾ", "ಮಾಡಬೇಡಿ", "చేయకండి", "వద్దండి", "beda", "illa", "వద్దు", "లేదు", "కాదు", "vaddu", "ledu", "kaadu", "नहीं", "नही", "ना", "गलत", "नाही", "चूक", "nahi", "nahin", "nai", "na", "galat", "no", "nope", "wrong", "incorrect"}
+UNKNOWN = ["ಗೊತ್ತಿಲ್ಲ", "gottilla", "ಗೊತ್ತಾಗ್ತಿಲ್ಲ", "తెలియదు", "teliyadu", "తెలీదు", "पता नहीं", "नहीं पता", "मालूम नहीं", "नहीं मालूम", "माहीत नाही", "माहिती नाही", "pata nahi", "nahi pata",
            "nahin pata", "pata nahin", "malum nahi", "don't know", "dont know", "do not know", "not sure", "no idea",
            "नहीं है मेरे पास", "nahi hai mere paas", "i don't have", "i dont have"]
-HUMAN = ["officer", "ऑफिसर", "अफसर", "अधिकारी", "इंसान", "insaan", "human", "real person", "पुलिस से बात", "police se baat",
-         "kisi aadmi", "किसी आदमी", "किसी से बात", "माणसाशी", "agent"]
+# Asking for a person is a request ("officer se baat karni hai", "talk to a human"), not the word
+# "officer" or "agent" alone: scam stories are full of fake CBI officers and customer-care agents.
+_PERSON = r"(officer|ऑफिसर|अफसर|अधिकारी|insaan|इंसान|human|aadmi|आदमी|person|police|पुलिस|kisi|किसी|banda|बंदे)"
+HUMAN_REQUEST = [
+    re.compile(_PERSON + r"\s+(se|से|ko|को)?\s*(baat|बात)\s*(karni|karna|karao|karwao|karwa|kara|करनी|करना|कराओ|करवाओ|करवा|करा|"
+               r"chahiye|चाहिए)"),
+    re.compile(r"\b(talk|speak)\s+(to|with)\s+(a|an|the|some|any)?\s*(real\s+)?(person|human|officer|someone|agent|operator)"),
+    re.compile(r"\b(real person|human please|connect me|transfer me|transfer the call)\b"),
+    re.compile(r"(माणसाशी|अधिकाऱ्याशी|अधिकाऱ्यांशी)\s*(बोलायचं|बोलायचे|बोलू|बोलणं)"),
+]
+# "the officer said I must talk to the police": reported speech is part of the story, not a request.
+REPORTED = ["ne kaha", "ne bola", "ने कहा", "ने बोला", "bol raha", "bol rahe", "बोल रहा", "बोल रहे", "keh raha",
+            "keh rahe", "कह रहा", "कह रहे", "said", "told me", "asked me", "bola ki", "बोला कि", "kaha ki", "कहा कि",
+            "म्हणाला", "म्हणाले", "video call", "वीडियो कॉल"]
+
+
+def asks_for_human(s: str) -> bool:
+    if any(r in s for r in REPORTED):
+        return False
+    return any(p.search(s) for p in HUMAN_REQUEST)
 THREAT = ["धमकी", "dhamki", "threat", "blackmail", "ब्लैकमेल", "kidnap", "अपहरण", "nude", "न्यूड", "मार देंगे",
           "maar denge", "जान से", "extortion", "sextortion", "video viral", "वीडियो वायरल"]
 SENSITIVE_WORDS = {"otp": "otp", "ओटीपी": "otp", "pin": "pin", "पिन": "pin", "mpin": "pin", "एमपिन": "pin",
@@ -52,7 +74,10 @@ FILLER = {"hai", "है", "is", "mera", "मेरा", "माझा", "number
 
 def detect_language(text: str) -> str:
     s = norm(text)
-    if re.search(r"[ऀ-ॿ]", s):
+    kn, te = len(re.findall(r"[ಀ-೿]", s)), len(re.findall(r"[ఀ-౿]", s))
+    if kn or te:
+        return "kn" if kn >= te else "te"
+    if re.search(r"[ऀ-ॿ]", s):  # Devanagari
         mr = sum(1 for w in MR_MARKERS if w in s)
         hi = sum(1 for w in HI_MARKERS if w in s)
         return "mr" if mr > hi else "hi"
@@ -61,7 +86,7 @@ def detect_language(text: str) -> str:
 
 
 def _tokens(s: str) -> list[str]:
-    return re.findall(r"\d+|[\wऀ-ॿ']+", s)
+    return re.findall(r"\d+|[\wऀ-ॿఀ-౿ಀ-೿']+", s)
 
 
 def _is_digit_tok(t: str) -> bool:
@@ -107,7 +132,7 @@ def redact(text: str) -> str:
     out = re.sub(r"[0-9०-९]", "•", text)
     words = sorted({w for w in DIGIT_WORDS if len(w) > 2}, key=len, reverse=True)
     if words:
-        out = re.sub(r"(?<![\wऀ-ॿ])(" + "|".join(map(re.escape, words)) + r")(?![\wऀ-ॿ])", "•", out,
+        out = re.sub(r"(?<![\wऀ-ॿఀ-౿ಀ-೿])(" + "|".join(map(re.escape, words)) + r")(?![\wऀ-ॿఀ-౿ಀ-೿])", "•", out,
                      flags=re.IGNORECASE)
     return out
 
@@ -159,7 +184,7 @@ def parse(text: str, *, expecting: Optional[str], now: datetime) -> NLUResult:
         return res
     if any(w in s for w in THREAT):
         res.threat = True
-    if any(w in s for w in HUMAN):
+    if asks_for_human(s):
         res.intent = "ask_human"
         return res
     if any(w in s for w in DISTRESS):

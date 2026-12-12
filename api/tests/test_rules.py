@@ -46,9 +46,30 @@ def test_redact_removes_digits():
     ("nahi", "confirm", "no"),
     ("नहीं, आखिरी 7 है", "transaction_ids", "correction"),
     ("mujhe officer se baat karni hai", None, "ask_human"),
+    ("मुझे किसी अधिकारी से बात करनी है", None, "ask_human"),
+    ("can I talk to a real person", None, "ask_human"),
 ])
 def test_intents(text, expecting, intent):
     assert rules.parse(text, expecting=expecting, now=NOW).intent == intent
+
+
+@pytest.mark.parametrize("text", [
+    "CBI officer video call pe hai, bol raha hai arrest karega, maine 2 lakh bhej diye ICICI se abhi",
+    "Customer care agent ne AnyDesk download karwaya, phir HDFC se 50,000 kat gaye",
+    "The officer said I must talk to the police, and I sent 75,000 from SBI",
+    "पुलिस ऑफिसर बोल रहा था, मैंने 30,000 भेज दिए",
+])
+def test_scam_story_with_officer_or_agent_is_a_report_not_a_handoff(text):
+    r = rules.parse(text, expecting=None, now=NOW)
+    assert r.intent != "ask_human"
+
+
+def test_model_report_is_not_overruled_by_the_word_officer():
+    text = "CBI officer ne mujhe dara ke 2 lakh bhejwa diye ICICI se"
+    base = rules.parse(text, expecting=None, now=NOW)
+    model = NLUResult(intent="report", fields={"amount_inr": 200000, "bank": "ICICI", "fraud_type": "digital_arrest"})
+    out = validate(model, text, None, NOW, base)
+    assert out.intent == "report" and out.fields["amount_inr"] == 200000 and out.fields["bank"] == "ICICI"
 
 
 def test_unknown_and_digits():

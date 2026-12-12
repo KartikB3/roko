@@ -12,6 +12,40 @@ export function wsUrl(path: string): string {
   return `${proto}//${window.location.host}${path}`;
 }
 
+// The console passcode, if this server has one. Kept in this browser only.
+export function consoleCode(): string {
+  try {
+    return localStorage.getItem("roko-console-code") || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setConsoleCode(code: string) {
+  try {
+    localStorage.setItem("roko-console-code", code);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+// Staff requests carry the passcode in a header, so it never lands in an address or a log.
+export function codeHeaders(): Record<string, string> {
+  const c = consoleCode();
+  return c ? { "x-roko-code": c } : {};
+}
+
+export function staffFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(url, { ...init, headers: { ...(init.headers as Record<string, string> | undefined), ...codeHeaders() } });
+}
+
+// Only where a header can't be sent: a WebSocket and a download link. The server masks
+// this parameter in its access log.
+export function withCode(url: string): string {
+  const c = consoleCode();
+  return c ? `${url}${url.includes("?") ? "&" : "?"}code=${encodeURIComponent(c)}` : url;
+}
+
 export interface Health {
   ok: boolean;
   mode: "full" | "partial" | "no-key";
@@ -21,6 +55,11 @@ export interface Health {
   spend_cap_usd: number;
   calls_left_today: number | null;
   live_calls: number;
+  console_locked?: boolean;
+  outcall_mode?: string;
+  office_leg?: string;
+  call_me?: boolean;
+  bank_ledger?: string;
 }
 
 export async function getHealth(visitor?: string): Promise<Health | null> {

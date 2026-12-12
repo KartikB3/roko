@@ -16,9 +16,12 @@ interface Props {
   callLabel?: string;
   footer?: React.ReactNode;
   clockBase?: Date;
+  dial?: { number: string; sub: string; name: string; sms: string };
 }
 
-export default function Phone({ s, elapsed, active, onCall, onHangup, onDtmf, interim, listening, callLabel, footer, clockBase }: Props) {
+const DIAL = { number: "Roko", sub: "Independent AI helper · demo", name: "Roko · AI assistant", sms: "ROKO" };
+
+export default function Phone({ s, elapsed, active, onCall, onHangup, onDtmf, interim, listening, callLabel, footer, clockBase, dial = DIAL }: Props) {
   const [tab, setTab] = useState<"call" | "sms">("call");
   const [keypad, setKeypad] = useState(false);
   const [typed, setTyped] = useState("");
@@ -67,11 +70,11 @@ export default function Phone({ s, elapsed, active, onCall, onHangup, onDtmf, in
         <div className="phone-body">
           {!active && s.transcript.length === 0 ? (
             <div className="dial">
-              <div className="dial-num">1930</div>
-              <div className="dial-sub">National Cyber Crime Helpline</div>
+              <div className="dial-num">{dial.number}</div>
+              <div className="dial-sub">{dial.sub}</div>
               {onCall ? (
-                <button className="call-btn" onClick={onCall} aria-label="Call 1930">
-                  <PhoneIcon /> <span>{callLabel || "Call 1930"}</span>
+                <button className="call-btn" onClick={onCall} aria-label={`Call ${dial.number}`}>
+                  <PhoneIcon /> <span>{callLabel || `Call ${dial.number}`}</span>
                 </button>
               ) : null}
             </div>
@@ -80,7 +83,7 @@ export default function Phone({ s, elapsed, active, onCall, onHangup, onDtmf, in
               <div className="call-head">
                 <div className={`avatar ${speaking ? "talk" : listening ? "listen" : ""}`}>R</div>
                 <div>
-                  <div className="call-name">1930 · Roko</div>
+                  <div className="call-name">{dial.name}</div>
                   <div className="call-meta">
                     {s.ended ? "Call ended" : fmtClock(elapsed)} · <span className="lang">{langLabel(s.language)}</span>
                   </div>
@@ -126,7 +129,7 @@ export default function Phone({ s, elapsed, active, onCall, onHangup, onDtmf, in
         </div>
       ) : (
         <div className="phone-body sms-body">
-          <div className="sms-head">1930-ROKO</div>
+          <div className="sms-head">{dial.sms}</div>
           {s.sms.length === 0 ? <div className="sms-empty">No messages yet</div> : null}
           {s.sms.map((m, i) => (
             <div key={i} className="sms">

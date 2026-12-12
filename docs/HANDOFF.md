@@ -1,114 +1,133 @@
-# Handoff: where Roko stands (11 Dec 2026)
+# Handoff: Saturday 12 Dec 2026, 15:10 IST
 
-This file holds the context from the Windows Claude Code sessions (25 Nov to 11 Dec 2026), so work can continue on any machine. The rules for working in this repo are in [`../CLAUDE.md`](../CLAUDE.md).
+Read this first in a new session, then `CLAUDE.md` (rules) and `docs/RUNBOOK.md` (setup, stages, Saturday tests).
 
-## Timeline
+Finale: **Sunday 13 Dec, Scaler campus, Electronic City, Bengaluru**. Check-in 8:00 to 8:15 AM, Gate 6, team code 16157. The day: a 5-hour build sprint, then Round 1 (mentors, everyone), then Round 2 (jury, top 15).
+- **Round 1 scoring:** build depth 50%, live reliability 20% (mentors use it off-script), voice-first flow 15%, user fit 15%.
+- **Round 2 scoring:** problem and market, competitive edge and moat, technical depth, risks; 25% each.
 
-| Date | What |
-|---|---|
-| 27–29 Nov | Round 2, the online build. Submitted on 30 Nov with the video, live link, repo and deck. |
-| 2 Dec | Shortlist announced. **Roko is shortlisted.** |
-| 4 Dec | All paid cloud resources shut down to stop costs (details below). Finals plan drafted. |
-| **13 Dec** | **Finale on campus.** Shortlisted teams build and demo in person in front of Wispr leadership, AI founders and investors. The rules and scoring are not published yet: check the participant dashboard (hackos.scaler.com/wispr/dashboard.html) and the Discord. |
+## The pitch (decided today)
 
-Prizes: ₹7 L, ₹5 L and ₹3 L for the top three by total score, and ₹1.25 L for 4th to 15th. There is also a Singapore trip and an interview at Wispr.
+**"A chatbot can only talk. Roko acts, and a scam message can't talk it into anything."**
 
-## What is live and what is gone
+Roko is now a general **"Is this real?"** checker for every Indian, not just an electricity-bill story:
+- **It acts:** it calls the organisation's real number, keeps chasing after the conversation, and rings your family.
+- **Code decides, with a source for every rule:**
+  - bank links must end in `.bank.in` (RBI);
+  - banks call from 1600-series numbers (TRAI);
+  - business SMS come from registered `-P/-S/-T/-G` sender headers (TRAI).
+- **Many ways in:** voice, typed text, a screenshot, WhatsApp, or a live call (Shield).
+- **Five languages:** Hindi, Marathi, English, Kannada and Telugu.
 
-| Thing | State |
-|---|---|
-| Repo (github.com/KartikB3/roko, public) | Up to date. CI green. No keys anywhere in its history. |
-| Web on Vercel (https://roko-five.vercel.app) | **Still up** (Hobby plan, which can't charge). Replays and the console work. "Try it live" fails because the API is gone. |
-| Voice server on Cloud Run (`roko-voice`, asia-south1) | **Deleted on 4 Dec.** |
-| Artifact Registry repo `roko` | **Deleted on 4 Dec.** The deploy script recreates it. |
-| Google API keys (TTS + STT key, Gemini key) | **Deleted on 4 Dec.** They can be restored in the Cloud console until about 3 Jan 2027, or you can make new ones. |
-| Anthropic | Prepaid credit, auto-reload off. The key still exists in the old machine's `.env`; revoke it or make a new one. |
-| Gemini | Prepaid credit used up. The key is commented out in `.env`. |
-| Twilio | Trial account, never upgraded. The trial blocks `<Stream>`, so there is no phone line yet. |
-| Wispr Flow API | Integration built and tested (`api/app/speech/stt.py`, `_wispr`). It switches on when `WISPR_API_KEY` is set. **No key yet**, because access needs approval. |
+## State of the code
 
-## Bringing it back (about 15 minutes, needs the owner's OK because it touches accounts)
+- Branch `v2-calls-the-real-office`, HEAD as of this file. **Not merged to `main`.** Main still has the old 16-slide deck.
+- **Checks:**
+  - `cd api && .venv/bin/python -m pytest -q`: **335 pass**
+  - `cd api && .venv/bin/python scripts/offscript.py`: **23/23** off-script conversations finish (add `-v` for transcripts)
+  - `cd web && npm run typecheck && npm run build`: passes
+- CI is green on the last push.
 
-1. Copy `.env.example` to `.env` and fill it in:
-   - `ANTHROPIC_API_KEY`.
-   - `GOOGLE_TTS_API_KEY`: a new Google API key restricted to **Cloud Speech-to-Text** and **Cloud Text-to-Speech**. It powers both speech-to-text and Roko's voice.
-   - `GEMINI_API_KEY`: optional, only if credit is added.
-   - `WISPR_API_KEY`: if Wispr grants access.
-   - `ALLOWED_ORIGINS=https://roko-five.vercel.app`
-   - `CALLS_PER_VISITOR_PER_DAY=3`
-   - Caps, already the defaults: `ANTHROPIC_CAP_USD=2`, `GEMINI_CAP_USD=3`, `GOOGLE_CLOUD_CAP_USD=5`.
-2. Install gcloud and run `gcloud auth login`. The Google Cloud project is the one already used, an AI Studio "gen-lang-client" project; the owner knows the ID.
-3. Run `PROJECT=<id> ./deploy/cloudrun.sh`. It builds, deploys and prints the URL. For judging day, add `MIN_INSTANCES=1` so the first call doesn't wait for a cold start (about $4.50 a day). Set it back to 0 afterwards.
-4. In Vercel, under Settings, then Environment Variables, set `NEXT_PUBLIC_API_URL` to the new Cloud Run URL and **redeploy** it. The variable is baked in at build time.
-5. Check: `curl <url>/api/health` should show `"mode": "full"`.
-6. Set hard per-minute quotas on the two Google APIs in the console. The app's own caps reset on every cold start.
+### Built today (commit, what)
 
-Local dev needs no keys: `docker compose up` and open http://localhost:8080. You can also run `uvicorn` in `api/` and `npm run dev` in `web/`.
+| Commit | What |
+| --- | --- |
+| `11ba1c0` | Off-script hardening. The office line "Koi bill baaki nahi" now reads as no. Roko answers "who are you / are you a bot". Examples instead of hanging up on mumbling. |
+| `169f216` | **Kannada and Telugu** for everything the person hears (`api/app/help/lines_south.py`). Calls Roko places go out in English, with names spelled in Latin letters (`app/translit.py`). Fix: "no KYC pending" had been read as dues. |
+| `c4142f1` `8b535aa` | **Message checker** `api/app/check/` (rules with sources, live domain age via RDAP, Google Web Risk, short-link expansion). `POST /api/check`. Wired into the voice flow. |
+| `20a47a3` | Sanity corpus (`tests/test_check_corpus.py`): 26 scams caught, 25 genuine messages never called scams. Fix: real OTP SMS were being flagged. |
+| `029fa25` | **Screenshot check** (Gemini copies the message into fixed fields and never judges it). |
+| `ad622f8` | **Shared scam memory** (`check/memory.py`). Amber only, never a scam on its own. Hashed numbers. `GET /api/check/stats`. |
+| `430c817` | **Family alert** (`check/family.py`). The family member confirms with a one-time code; a scam verdict rings them with a short message. |
+| `fb704bc` | **Shield** (`api/app/shield/`, web `/shield`). Roko listens to a live call and warns everyone on a scam cue. Ways in: browser mic on speakerphone, typing, or phone merge (Call me with `shield=true`). |
+| `2a589e9` | **WhatsApp** (`app/whatsapp.py`, `/twilio/whatsapp`). Forwarded text, screenshot or voice note in; verdict text plus a voice note out. Twilio sandbox. |
+| `e67fc04` | Numbers a US line can actually ring, each read on the organisation's own site: SBI 080 2659 9990, HDFC +91 22 6160 6160, ICICI +91 22 3366 7777, Flipkart 044 4561 4700 (new entry). `directory.first_number()` picks the dialable one. |
+| `4838135` `bf07e61` | **Phone-menu navigation** (`outcall/ivr.py`). On real calls to banks, shops and telecoms, Roko listens first, reads the menu, and presses keys via Twilio `<Play digits>` with a stream resume. It gives up honestly when only an account number gets through. |
 
-## Decisions made so far (and why)
+Earlier today, Kartik's local Claude Code session pushed: one retry when the office doesn't answer (`e4be26e`), and the web redesign "paper, ink and a rubber stamp" with Call me first (`5b28c13`).
 
-- **No paid phone line in Round 2.** Twilio needs about ₹2k of prepaid credit (the upgrade), and the owner didn't want to commit it before a shortlist. We went browser-only. The phone channel (`api/app/twilio.py`) is built and tested against the Twilio protocol, and is labelled "opens in Round 3". The finals budget is now **₹2–3k**, so the upgrade is affordable if the phone line is worth it.
-- **Speech-to-text chain:** Wispr (if a key is set, 16 kHz audio only) → Gemini 3.1 Flash-Lite → 2.5 Flash → Google Cloud Speech-to-Text → the browser's Web Speech. The Round 2 demo ran on Cloud Speech-to-Text.
-- **Understanding:** Claude Haiku 5.5 → Gemini → the rule-based parser. Voice: Chirp 3 HD → WaveNet → the browser.
-- **Wispr branding:** a real integration with Google as the fallback, never a relabelled Google service. The README has a "Built with Wispr Flow" section. *The owner was to confirm that "prompts and docs were dictated with Wispr Flow" is true.*
-- **Hard per-provider caps** (`api/app/budget.py`): once a cap is hit, that provider is skipped and the next one in its chain is used. There is also a $5 daily cap and 3 live calls per visitor per day.
-- **Replays** are static JSON in `web/public/replays/`, so they work with no server.
+### Not yet tried on real phones (all tested with fakes)
 
-## Finals plan
+- Shield phone merge
+- WhatsApp sandbox
+- Family alert call
+- Phone-menu navigation on a real IVR
+- Kannada and Telugu speech round trip (`check_keys.py` now tests it)
+- Web Risk
+- AMD and one-time codes
 
-**Theme:** move from reporting fraud to **stopping it**. Round 2: "You lost money; tell Roko and it files a freeze request in minutes." Finals: "Roko listens *while* the scam is happening, warns you before you pay, and if it's too late, files the complaint with what it already heard."
+## Kartik's to-do (in order)
 
-Why this direction:
-- Digital arrest scams are the fear story of 2026: about ₹647 crore was lost in January–August alone.
-- In June 2026, the Home Minister ordered the 1930 helpline rebuilt with AI and more languages. Roko is a working answer to that order.
-- It reuses almost all of the existing system.
+1. **Google Cloud:** enable the **Web Risk API** in the speech key's project and **add it to the key's API restrictions**. Then run `api/scripts/check_keys.py`. It now covers RDAP, Web Risk, and Kannada/Telugu voice and speech.
+2. **Twilio WhatsApp sandbox:** set "When a message comes in" to `https://<cloud-run-url>/twilio/whatsapp` (POST), then send the join code from your phone. See RUNBOOK "Iteration 2 features".
+3. **Redeploy Cloud Run.** This clears `/tmp`, so cases, `/proof` and scam memory start from zero; redeploy before Saturday's test calls.
+4. **Saturday tests** (RUNBOOK):
+   - family alert to your second phone (use the judge code)
+   - Shield in the browser, then phone merge (check your carrier allows merging)
+   - WhatsApp: text, screenshot and voice note
+   - five real Call me runs
+   - record a backup video
+5. **Native speakers:** have someone listen to the Kannada, Telugu and Marathi lines before the stage. They are machine-written.
+6. Bring headphones with a mic, government ID, the ticket, laptop and charger.
 
-### What to build, in priority order
+## Open decisions (ask Kartik)
 
-1. **Roko Listen (the centrepiece, must have).** The victim puts the scam call on speaker, and Roko listens on a laptop or phone (the browser mic).
-   - Speech-to-text turns go into code that spots warning signs, in Hindi, English and Marathi. Examples: "CBI", "customs", "parcel", "drugs", "arrest warrant", "stay on video", "don't tell family", "RBI safe account", "KYC expired", "share OTP", "transfer now". Haiku may *classify* the conversation as a second signal.
-   - **Code** adds up a risk score and decides when to interrupt; the AI never decides.
-   - Roko then speaks a reviewed template, loud and in the caller's language. For example: *"Ruko. Yeh scam hai. Police video call par arrest nahi karti. Phone kaato."* (Stop. This is a scam. Police don't arrest anyone over a video call. Hang up.)
-   - It also sends a (simulated) SMS to a family member the victim has chosen.
-   - Put it in the state machine as new states, not in model output.
-2. **"Too late?" hand-off (must have).** If money already moved, Roko switches into the existing reporting flow. Amount, bank, scammer phone and UPI ID heard during the scam call are **already filled in**, so the caller only confirms them.
-3. **Console: a "scam in progress" lane (should have).** Live interceptions appear next to complaints. Officers write case notes by dictating them with **Wispr Flow** (the desktop app types into any text field), which is real Wispr use on stage.
-4. **Phone number via Twilio (nice to have).** Only if the owner approves the upgrade. An Indian number needs regulatory paperwork that may not clear in time, so a US number can serve for the stage demo, presented honestly. Stretch goal: the victim merges Roko into the scam call as a conference participant.
-5. **One more language (nice to have).** Kannada (the campus is in Bengaluru) or Tamil. Chirp voices and Cloud speech-to-text already support both; the work is templates and number parsing.
-6. **Keep one small, separate extension for the on-site build.** For example, a new scam type, or a WhatsApp voice note as an entry point. Then whatever the on-site brief asks for, we add to a demo that already works.
+- **One real test call to SBI 080 2659 9990** to check the phone-menu navigation on a real IVR. About $0.10. Needs `OUTCALL_MODE=live` for that call only. Asked; no answer yet.
+- **Merge `v2-calls-the-real-office` into `main`?** Asked several times; no answer.
+- **Which Stage 6 two-phone tests were run?** Unknown.
+- **UI for the check card:** Kartik's local session was to build it. The API contract is below. If it isn't done, build a check card on `/` or `/help`.
 
-### If starting on 11 Dec (two days left)
+## API contracts (for the UI)
 
-- **11 Dec:**
-  - Owner OKs new keys and a redeploy, and emails wispr.support@scaler.com for API access.
-  - Build Roko Listen (warning-sign rules + risk score + interrupt template + states) with tests.
-  - Build the "too late" hand-off with pre-filled fields.
-- **12 Dec:**
-  - Add the console lane and Wispr-dictated notes.
-  - Record the exact stage flow as a replay to fall back on (hall noise, wifi).
-  - Write a 3-minute demo script, add 2–3 deck slides and rehearse twice.
-  - Freeze the code and redeploy with `MIN_INSTANCES=1`.
-- **13 Dec:** build the on-site extension, then demo. Bring a wired headset or directional mic. Have the replay ready.
+- `POST /api/check {text, sender?, caller?, lang?, image?, mime?, visitor_id?, alert_family?}` returns:
+  - `verdict`: scam / suspicious / no_red_flags / need_more (never "safe")
+  - `red`, `amber`
+  - `checks[] {id, label, status: fail|warn|pass|skip, detail, source, weight, data}`, fails first
+  - `brand`, `found`, `links_followed`
+  - `call {office_id, name, number, source}`
+  - `say` (spoken summary in `lang`), `read_from_image`, `family_alert`
+  - `400` empty or bad image · `503` screenshot reader off · `429` over 120 an hour per visitor
+- `GET /api/check/stats` returns `today`, `week`, `by_source`, `top_scam_links`, `scam_numbers_week`, `note`.
+- Family alert:
+  - `POST /api/family/code {visitor_id, phone}` sends the code.
+  - `POST /api/family {visitor_id, phone, relation, owner_name, lang, code}` saves; the judge code works as `code`.
+  - `GET` and `DELETE /api/family?visitor_id=`
+- Shield in the browser: `POST /api/calls {flow: "shield", name, language, mode}` then the usual `/ws/call`. Events: `shield`, `shield_cue {cue, red, detail, said}`, `shield_end {verdict, red, amber, complaint_text, where_to_report, family_alert}`.
+- Shield by phone: `POST /api/callme {..., shield: true, name}`.
+- Office calls emit `office_dtmf {key, why}` and `office_menu {state, detail}` (the web reducer handles both).
 
-**The demo moment to plan back from:** a teammate plays a "CBI officer" on speaker, and Roko cuts in mid-threat. Then the version where the victim already paid plays, and the complaint files itself with the details pre-filled.
+## New settings (all have defaults; see `.env.example`)
 
-## Open items
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `WEB_RISK` | `1` | `0` turns Web Risk off |
+| `WEB_RISK_API_KEY` | the Google key | separate key for Web Risk |
+| `WEB_RISK_PER_DAY` | 3000 | daily cap on Web Risk lookups |
+| `CHECK_TIMEOUT_S` | 2.5 | time limit for each live lookup |
+| `CHECKS_PER_HOUR` | 120 | checks per visitor per hour |
+| `VISION_MODEL` | gemini-3.5-flash-lite | screenshot reader |
+| `VISION_TIMEOUT_S` | 9 | screenshot read time limit |
+| `MEMORY_MIN_PEOPLE` | 2 | distinct other people before a memory warning shows |
+| `FAMILY_ALERTS_PER_DAY` | 3 | family alert calls per person per day |
+| `WHATSAPP_PER_HOUR` | 20 | WhatsApp replies per sender per hour |
+| `WHATSAPP_PER_DAY` | 400 | WhatsApp replies per day, server-wide |
 
-- [ ] Get the Round 3 brief and scoring from the dashboard or Discord, and adjust scope to it.
-- [ ] Ask for Wispr API access (wispr.support@scaler.com and Discord).
-- [ ] Decide on the Twilio upgrade (about ₹1.7k).
-- [ ] New Google key plus a redeploy (see "Bringing it back").
-- [ ] README: the demo video link still reads "_link added at submission_"; the test count says 83 but there are 84.
-- [ ] Confirm the "dictated with Wispr Flow" claim in the README and deck is true.
-- [ ] After the finale: set Cloud Run back to `MIN_INSTANCES=0`, or delete it again; delete the keys if the project is over.
+## Risks to say out loud (Round 2) and to plan for
 
-## Where things are in the code
+- **Gemini is on the free tier.** A room of mentors can hit its rate limit. The rules keep working; the screenshot reader and WhatsApp voice notes need Gemini (voice notes fall back to Google speech-to-text).
+- **US Twilio number.**
+  - Calls show as international.
+  - It can't reach Indian toll-free numbers or short codes, so government helplines are out until we have an Indian number (Exotel or Plivo, a few days of KYC). That's the roadmap line.
+  - Company abroad and landline numbers work.
+- **WhatsApp is sandbox only.** Public use needs Meta business verification.
+- **Cloud Run `/tmp` data** resets on every redeploy.
+- **Phone merge needs carrier conference calling.** The browser Shield is the stage-safe fallback.
+- **Bank agents won't discuss an account with an AI.** Roko then connects the person, or tells them to call themselves.
 
-- `api/app/flow.py`: the call state machine. New Listen states go here.
-- `api/app/templates.py`: every line Roko says, per language.
-- `api/app/nlu/`: Haiku → Gemini → rules, plus validation (`rules.py` is the no-key parser).
-- `api/app/speech/stt.py` (Wispr, Gemini, Cloud Speech) and `tts.py` (Chirp, with a cache).
-- `api/app/budget.py`: per-provider caps. `api/app/guard.py`: per-visitor limits and the daily cap.
-- `api/app/session.py`: one live call on any channel. `api/app/twilio.py`: the phone channel.
-- `web/app/live/page.tsx`: "Try it live". `web/app/console/`: the officer console. `web/lib/useLiveCall.ts`, `useReplay.ts`, `voice.ts`: call, replay and audio logic.
-- `docs/deck.html` → `docs/Roko-deck.pdf`, printed with headless Chrome using `--print-to-pdf`.
+## Suggested next steps for the new session
+
+1. Help Kartik through his to-do list. Debug anything the Saturday tests turn up.
+2. Make sure a check card UI exists (paste box, Sender field, screenshot upload, rows, the stamp, speak `say`). Show `/api/check/stats` on `/proof`.
+3. Refresh the Round 2 deck for the new pitch: problem and market, why not a chatbot, moat (sourced rules, the scam memory network, languages, acting not talking), technical depth, risks.
+4. If approved, run the real SBI menu test and keep the recording as proof.
+5. Plan the Sunday 5-hour sprint, built by voice with the Wispr Flow app. The hackathon theme is building by talking. Candidates: more brands and verified numbers, QR/UPI check, Shield polish.

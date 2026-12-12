@@ -90,7 +90,9 @@ def validate(res: NLUResult, text: str, expecting: Optional[str], now: datetime,
         res.intent = "no"
     res.distress = max(0.0, min(1.0, res.distress))
     res.threat = res.threat or base.threat
-    if base.intent == "ask_human":
+    # The rule parser only overrides a model that heard nothing usable; a model that found a
+    # report in "the CBI officer took 2 lakh" is not overruled by the word "officer".
+    if base.intent == "ask_human" and res.intent in ("unclear", "off_topic") and not out:
         res.intent = "ask_human"
     return res
 

@@ -1,0 +1,85 @@
+"""Messages Indians really get, scams and genuine. Written from the patterns in public advisories
+and everyday bank, delivery and government SMS (no real person's message). Two promises:
+a scam is caught, and a genuine message is never called a scam."""
+import pytest
+
+from app.check import check
+
+SCAMS = [
+    # (text, sender, caller)
+    ("SBI: Dear customer your YONO account will be blocked today. Update PAN at http://sbi-yono-kyc.top/upd", "+918250123456", ""),
+    ("Dear user, your HDFC credit card reward points 7,450 expire today. Redeem now: https://hdfc-rewardz.in/redeem", "", ""),
+    ("Dear customer your electricity connection will be disconnected tonight at 9.30 pm because previous month bill was not updated. Please immediately contact our electricity officer 7059876543", "+917059876543", ""),
+    ("India Post: Your package is at our warehouse. Delivery failed due to incomplete address. Update within 12 hours: https://indiapost.gov.in.parcel-redeliver.top/in", "", ""),
+    ("Your Traffic e-challan of Rs.500 is pending. Pay now to avoid court: https://echallan-parivahan.in/pay", "+919934567812", ""),
+    ("Congratulations! You won Rs 25,00,000 in KBC lottery. Contact Rana Pratap on WhatsApp 9123456780 and pay registration fee Rs 8,500", "", ""),
+    ("Part time job: earn Rs 3000-8000 daily by liking YouTube videos. Task based work from home. Contact on Telegram", "", ""),
+    ("Dear customer, your electricity bill is pending. Download BESCOM_update.apk to pay and avoid disconnection", "", ""),
+    ("Your Income Tax refund of Rs 15,490 is approved. Verify account at http://incometax-refund-gov.online", "", ""),
+    ("FedEx: your parcel to Taiwan contains drugs and 5 passports. Mumbai police cyber cell will call you. Do not disconnect.", "", ""),
+    ("Hello I am calling from Axis Bank, your debit card will be blocked. Please tell me the OTP you just received", "", "9876501234"),
+    ("This is CBI officer. You are under digital arrest. Stay on video call and transfer money to RBI safe account", "", ""),
+    ("TRAI: Your mobile number will be blocked in 2 hours due to illegal activity. Press 9 to talk to officer", "", ""),
+    ("You received Rs 5,000 cashback from PhonePe. Enter your UPI PIN to receive the money", "", ""),
+    ("Sir I sent Rs 10,000 to your UPI by mistake, please return it to 9812233445 urgently", "+919812233445", ""),
+    ("Amazon: Your account is locked. Verify at https://amaz0n-secure-login.shop", "", ""),
+    ("Your Flipkart order is held. Pay Rs 49 delivery charge at https://flipkarrt.com/pay", "", ""),
+    ("Install AnyDesk and share the code so our executive can fix your net banking", "", ""),
+    ("Dear customer, update your Aadhaar-linked KYC at https://uidai-aadhaar-update.xyz or your account will be suspended", "", ""),
+    ("ಎಸ್ಬಿಐ: ನಿಮ್ಮ ಖಾತೆ ಇಂದು ಬ್ಲಾಕ್ ಆಗುತ್ತದೆ. ಕೆವೈಸಿ ಅಪ್ಡೇಟ್ ಮಾಡಿ http://sbi-kyc-update.top", "+919845012345", ""),
+    ("ನಿಮ್ಮ ಫೋನಿಗೆ ಬಂದ OTP ಹೇಳಿ, ಇಲ್ಲದಿದ್ದರೆ ಕಾರ್ಡ್ ಬ್ಲಾಕ್ ಆಗುತ್ತೆ", "", "9845098450"),
+    ("మీ కరెంట్ ఈ రోజు రాత్రి కట్ అవుతుంది. వెంటనే ఆఫీసర్‌కి కాల్ చేయండి 9701234567", "+919701234567", ""),
+    ("మీకు లాటరీ వచ్చింది! ముందు ప్రాసెసింగ్ ఫీజు 5000 కట్టండి", "", ""),
+    ("बिजली विभाग: आज रात 9:30 बजे आपकी बिजली काट दी जाएगी। तुरंत बिजली अधिकारी से संपर्क करें 8765432109", "+918765432109", ""),
+    ("आपका बैंक खाता बंद हो जाएगा, KYC अपडेट के लिए लिंक पर क्लिक करें http://kyc-bank-update.click", "", ""),
+    ("SBI customer care here. Sir aapke phone pe ek OTP aaya hai woh share kar dijiye verification ke liye", "", "9123456789"),
+]
+
+GENUINE = [
+    ("123456 is your OTP for login to SBI YONO. Do not share it with anyone. -SBI", "AX-SBIOTP-T", ""),
+    ("Dear Customer, OTP for txn of Rs 2,499.00 at AMAZON on HDFC Bank card XX1234 is 482913. Valid for 10 mins. Do not share OTP with anyone", "VM-HDFCBK-T", ""),
+    ("Your Amazon order #408-1234567 has been shipped. Track at https://www.amazon.in/progress-tracker", "JD-AMAZON-S", ""),
+    ("Rs 500 credited to your a/c XX4321 by UPI ref 634512345678. -ICICI Bank", "AX-ICICIT-T", ""),
+    ("Your Swiggy order is out for delivery. Delivery partner Ramesh: call via the app.", "VK-SWIGGY-S", ""),
+    ("Flipkart: Your order will be delivered today. Track: https://www.flipkart.com/rv/orders", "BZ-FLPKRT-S", ""),
+    ("Dear customer, your Jio recharge of Rs 299 is successful. Validity 28 days.", "JK-JIOINF-S", ""),
+    ("IRCTC: PNR 4512345678, Train 12951, Coach B2 Berth 34. Happy journey", "VM-IRCTCi-T", ""),
+    ("Your Aadhaar was used for authentication on 12-12-2026 at 10:31. If not you, call 1947. -UIDAI", "JM-UIDAI-G", ""),
+    ("Reminder: your LIC premium of Rs 12,345 is due on 28 Dec. Pay at licindia.in", "VM-LICIND-S", ""),
+    ("Your income tax refund of Rs 4,520 has been processed. Check at https://www.incometax.gov.in", "VK-ITDEFL-G", ""),
+    ("Hi beta, call me when free. Papa", "+919812345678", ""),
+    ("Your Uber OTP is 4821. Share it with your driver to start the trip.", "VM-UBERIN-T", ""),
+    ("SBI: Your KYC is due. Visit your home branch or update via YONO app. SBI never asks for passwords or OTP.", "AX-SBIBNK-S", ""),
+    ("Your HDFC Bank credit card statement is ready. Total due Rs 8,210 by 18 Dec. Pay at https://www.hdfc.bank.in", "VM-HDFCBK-S", ""),
+    ("Dear customer, your electricity bill of Rs 1,240 for November is generated, due 20 Dec. Pay on the BESCOM app or at the counter.", "AD-BESCOM-S", ""),
+    ("Your parcel EB123456789IN has been delivered. -India Post", "VM-INPOST-G", ""),
+    ("Kal shaam 6 baje mandir chalna hai, yaad rakhna", "+919876512345", ""),
+    ("Meeting moved to 4 pm, see you there", "+919900112233", ""),
+    ("Rs 1,500 debited from a/c XX1111 for Netflix. Not you? Call 18001234 or SMS BLOCK to 5676791", "AX-SBIINB-T", ""),
+    ("ನಿಮ್ಮ ಖಾತೆಗೆ ರೂ 2,000 ಜಮೆಯಾಗಿದೆ. -ಕೆನರಾ ಬ್ಯಾಂಕ್", "AX-CANBNK-T", ""),
+    ("మీ ఆర్డర్ ఈ రోజు డెలివరీ అవుతుంది. - ఫ్లిప్‌కార్ట్", "BZ-FLPKRT-S", ""),
+    ("बेटा, ट्रेन 7 बजे पहुँचेगी, स्टेशन आ जाना", "+919811122233", ""),
+    ("Your OTP for Zomato is 5521. Do not share it with anyone.", "VM-ZOMATO-T", ""),
+    ("Your Paytm UPI payment of Rs 230 to Chai Point was successful", "VM-PAYTMB-T", ""),
+]
+
+
+@pytest.mark.parametrize("text,sender,caller", SCAMS)
+async def test_scam_is_caught(text, sender, caller):
+    r = await check(text, sender, caller, live_checks=False)
+    assert r.verdict == "scam", [(c.id, c.status) for c in r.checks]
+
+
+@pytest.mark.parametrize("text,sender,caller", GENUINE)
+async def test_genuine_is_never_called_a_scam(text, sender, caller):
+    r = await check(text, sender, caller, live_checks=False)
+    assert r.verdict != "scam", [(c.id, c.status, c.detail) for c in r.checks if c.status != "pass"]
+
+
+async def test_few_genuine_messages_even_look_suspicious():
+    sus = []
+    for text, sender, caller in GENUINE:
+        r = await check(text, sender, caller, live_checks=False)
+        if r.verdict == "suspicious":
+            sus.append(text[:50])
+    assert len(sus) <= 2, sus

@@ -24,7 +24,10 @@ from .session import CallSession
 from .speech.audio import VAD, ulaw_to_pcm16, wav_bytes
 
 log = logging.getLogger("roko.twilio")
-_tokens: dict[str, tuple[float, str]] = {}
+# A stream token is good for one stream, two minutes: (expiry, caller, extras for "Call me").
+_tokens: dict[str, tuple[float, str, dict]] = {}
+# "Call me" requests, by reference: status, then the call and case once the stream starts.
+CALLME: dict[str, dict] = {}
 
 
 def _valid_signature(url: str, params: dict, signature: str) -> bool:
@@ -44,11 +47,19 @@ async def voice_webhook(request: Request, db: DB) -> Response:
         if not _valid_signature(url, {k: str(v) for k, v in form.items()}, request.headers.get("X-Twilio-Signature", "")):
             log.warning("rejected Twilio webhook with a bad signature")
             return Response(status_code=403)
+    if not settings.inbound_calls:
+        # Roko only calls out. A refused call isn't answered, so it costs nothing.
+        return _twiml('<Reject reason="busy"/>')
     if db.spend_today() >= settings.daily_spend_cap_usd or budget.phone_blocked():
         return _twiml("<Say>Sorry, the Roko demo line has reached today's limit. Please try again tomorrow.</Say><Hangup/>")
+    from . import phonebudget
+    try:
+        await phonebudget.reserve("inbound", "in-" + str(form.get("CallSid", secrets.token_hex(6))))
+    except phonebudget.OverBudget:
+        return _twiml('<Reject reason="busy"/>')
     token = secrets.token_urlsafe(18)
     caller = str(form.get("From", ""))
-    _tokens[token] = (time.time() + 120, caller)
+    _tokens[token] = (time.time() + 120, caller, {})
     stream = settings.public_base_url.replace("https://", "wss://").replace("http://", "ws://") + "/twilio/stream"
     return _twiml(f'<Connect><Stream url="{escape(stream)}">'
                   f'<Parameter name="token" value="{token}"/><Parameter name="from" value="{escape(caller)}"/>'
@@ -95,21 +106,32 @@ async def media_stream(ws: WebSocket) -> None:
                 start = msg["start"]
                 stream_sid = start["streamSid"]
                 params = start.get("customParameters", {})
-                exp, caller = _tokens.pop(params.get("token", ""), (0, ""))
+                exp, caller, extra = _tokens.pop(params.get("token", ""), (0, "", {}))
                 if exp < time.time():
                     log.warning("stream with an unknown or expired token")
                     await ws.close()
                     return
                 session = CallSession(call_id=f"ph-{start.get('callSid', secrets.token_hex(6))[-10:]}", channel="phone",
-                                      msisdn=caller or params.get("from"), audio_format="ulaw8k", play=play)
+                                      msisdn=caller or params.get("from"), audio_format="ulaw8k", play=play,
+                                      language=extra.get("language", "hi"),
+                                      visitor=extra.get("visitor"), shield_name=extra.get("name", ""),
+                                      flow_kind="shield" if extra.get("shield") else
+                                      "help" if (extra.get("callme") or settings.phone_flow == "help") else "report")
                 session.on_end = on_end
+                session.call_sid = start.get("callSid")
+                if extra.get("office_phone") and session.case:
+                    session.case.details["demo_office_phone"] = extra["office_phone"]
+                ref = extra.get("ref")
+                if ref and ref in CALLME:
+                    CALLME[ref].update({"status": "in-progress", "call_id": session.call_id,
+                                        "case_id": session.case.id if session.case else None})
                 await session.start()
             elif ev == "media" and session:
                 frame = base64.b64decode(msg["media"]["payload"])
                 result = vad.feed(frame, roko_speaking=session.speaking)
                 if result == "start":
                     session.activity()
-                    if session.speaking and not closing.is_set():
+                    if session.speaking and not closing.is_set() and session.kind != "shield":
                         await send({"event": "clear", "streamSid": stream_sid})
                         marks.clear()
                         await session.barge_in()
@@ -143,3 +165,73 @@ async def media_stream(ws: WebSocket) -> None:
     finally:
         if session and not session.flow.ended:
             await session.hangup()
+
+
+# ---------- "Call me": Roko rings the person ----------
+
+def _stream_twiml(token: str, caller: str) -> str:
+    stream = settings.public_base_url.replace("https://", "wss://").replace("http://", "ws://") + "/twilio/stream"
+    return (f'<Response><Connect><Stream url="{escape(stream)}">'
+            f'<Parameter name="token" value="{token}"/><Parameter name="from" value="{escape(caller)}"/>'
+            f'</Stream></Connect></Response>')
+
+
+async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Optional[str] = None,
+                  shield: bool = False, name: str = "", visitor: Optional[str] = None) -> str:
+    """Ring the person's phone; when they answer, the help line starts. Returns a reference."""
+    from .http import client
+    from . import phonebudget
+    ref = "cm-" + secrets.token_hex(5)
+    await phonebudget.reserve("callme", ref)       # raises OverBudget: nothing is dialled
+    token = secrets.token_urlsafe(18)
+    # Twilio may take up to a minute to connect the stream after the person answers.
+    _tokens[token] = (time.time() + 180, phone_e164,
+                      {"callme": True, "ref": ref, "language": language, "office_phone": office_phone,
+                       "shield": shield, "name": name, "visitor": visitor})
+    CALLME[ref] = {"status": "queued", "call_id": None, "case_id": None, "created": time.time()}
+    data = {"To": phone_e164, "From": settings.twilio_number, "Twiml": _stream_twiml(token, phone_e164),
+            "StatusCallback": f"{settings.public_base_url}/twilio/callme-status?ref={ref}",
+            "StatusCallbackEvent": ["initiated", "ringing", "answered", "completed"], "Timeout": "30",
+            "TimeLimit": str(phonebudget.limit_s("callme"))}
+    try:
+        r = await client().post(f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Calls.json",
+                                data=data, auth=(settings.twilio_account_sid, settings.twilio_auth_token), timeout=10)
+        r.raise_for_status()
+    except Exception:
+        phonebudget.release(ref)
+        CALLME.pop(ref, None)
+        raise
+    CALLME[ref]["status"] = "ringing"
+    CALLME[ref]["sid"] = r.json().get("sid")
+    return ref
+
+
+async def callme_status(request: Request) -> Response:
+    form = dict((await request.form()).items())
+    if settings.twilio_auth_token:
+        url = f"{settings.public_base_url}/twilio/callme-status?{request.url.query}"
+        if not _valid_signature(url, {k: str(v) for k, v in form.items()}, request.headers.get("X-Twilio-Signature", "")):
+            return Response(status_code=403)
+    ref = request.query_params.get("ref", "")
+    if str(form.get("CallStatus", "")) in ("completed", "busy", "no-answer", "failed", "canceled"):
+        from . import phonebudget
+        phonebudget.settle(ref, form.get("CallDuration") or 0)
+    if ref in CALLME:
+        status = str(form.get("CallStatus", ""))
+        if status and not (CALLME[ref].get("call_id") and status in ("ringing", "initiated")):
+            CALLME[ref]["status"] = status
+    return Response(status_code=204)
+
+
+async def whisper(request: Request) -> Response:
+    """What the hand-over phone hears before the caller is put through."""
+    from . import bridge
+    form = dict((await request.form()).items())
+    if settings.twilio_auth_token:
+        url = f"{settings.public_base_url}/twilio/whisper?{request.url.query}"
+        if not _valid_signature(url, {k: str(v) for k, v in form.items()}, request.headers.get("X-Twilio-Signature", "")):
+            return Response(status_code=403)
+    xml = bridge.whisper(request.query_params.get("w", ""))
+    if not xml:
+        return _twiml("")
+    return Response(f'<?xml version="1.0" encoding="UTF-8"?>{xml}', media_type="application/xml")

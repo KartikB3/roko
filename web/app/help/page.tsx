@@ -223,8 +223,8 @@ export default function HelpPage() {
           {watch.status === "ended" ? <button className="btn primary" onClick={() => location.reload()}>New call</button> : null}
           {!live && call.status !== "ended" ? (
             <div className="live-start">
-              {keyless ? (
-                <label className="small">Language&nbsp;
+              {true ? (
+                <label className="small">Roko speaks&nbsp;
                   <select value={lang} onChange={(e) => setLang(e.target.value)}>
                     <option value="hi">Hindi / Hinglish</option><option value="mr">Marathi</option><option value="kn">Kannada (new)</option><option value="te">Telugu (new)</option><option value="en">English</option>
                   </select>

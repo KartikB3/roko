@@ -8,6 +8,7 @@ import Phone from "@/components/Phone";
 import { apiBase, getHealth, Health, visitorId, wsUrl } from "@/lib/api";
 import { useLiveCall } from "@/lib/useLiveCall";
 import { useWatchCall } from "@/lib/useWatchCall";
+import { useLang } from "@/lib/i18n";
 
 // Roko calls the office for you. The person's phone on the left, the case on the right.
 // A scripted demo can play both the person and the office from this one page, for a
@@ -64,6 +65,8 @@ export default function HelpPage() {
   const [health, setHealth] = useState<Health | null | undefined>(undefined);
   const [text, setText] = useState("");
   const [lang, setLang] = useState("hi");
+  const { lang: siteLang } = useLang();
+  useEffect(() => { if (siteLang !== "en") setLang(siteLang); }, [siteLang]);
   const [judgeCode, setJudgeCode] = useState("");
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [step, setStep] = useState(0);

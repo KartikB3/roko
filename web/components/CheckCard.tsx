@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiBase, visitorId } from "@/lib/api";
 import { browserRecognizer } from "@/lib/mic";
 import { Speaker } from "@/lib/voice";
+import { useLang } from "@/lib/i18n";
 
 type Status = "fail" | "warn" | "pass" | "skip";
 interface Check { id: string; label: string; status: Status; detail: string; source: string | null; also?: string[] }
@@ -53,7 +54,10 @@ function host(url: string) {
 export default function CheckCard({ compact = false }: { compact?: boolean }) {
   const [text, setText] = useState("");
   const [sender, setSender] = useState("");
-  const [lang, setLang] = useState("en");
+  const { lang: siteLang, d } = useLang();
+  const c = d.cc;
+  const [lang, setLang] = useState<string>(siteLang);
+  useEffect(() => { setLang(siteLang); }, [siteLang]);
   const [image, setImage] = useState<{ data: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -143,37 +147,37 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
     <div className={`checkcard${compact ? " compact" : ""}`}>
       <form className="checkcard-in" onSubmit={(e) => { e.preventDefault(); if (!empty) run(); }}>
         <label className="checkcard-msg">
-          <span>The message you got</span>
+          <span>{c.msg}</span>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={compact ? 4 : 5}
-                    placeholder="Paste the SMS or WhatsApp message here, links and numbers included." />
+                    placeholder={c.ph} />
         </label>
         <div className="checkcard-row">
-          <label className="checkcard-sender"><span>Who sent it <span className="muted">(optional)</span></span>
-            <input value={sender} onChange={(e) => setSender(e.target.value)} placeholder="AX-SBIBNK-S, or a phone number" autoComplete="off" />
+          <label className="checkcard-sender"><span>{c.sender} <span className="muted">{c.opt}</span></span>
+            <input value={sender} onChange={(e) => setSender(e.target.value)} placeholder={c.senderPh} autoComplete="off" />
           </label>
-          <label className="checkcard-lang"><span>Roko answers in</span>
+          <label className="checkcard-lang"><span>{c.answers}</span>
             <select value={lang} onChange={(e) => setLang(e.target.value)}>
               {LANGS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
         </div>
         <div className="checkcard-actions">
-          <button className="btn primary" type="submit" disabled={busy || empty}>{busy ? "Checking…" : "Check this message"}</button>
+          <button className="btn primary" type="submit" disabled={busy || empty}>{busy ? c.checking : c.check}</button>
           {canListen ? (
             <button type="button" className={`btn${listening ? " on" : ""}`} onClick={toggleMic} aria-pressed={listening}>
-              {listening ? "Stop listening" : "Read it out to Roko"}
+              {listening ? c.micStop : c.mic}
             </button>
           ) : null}
           <label className="btn file">
-            {image ? "Screenshot added" : "Add a screenshot"}
+            {image ? c.shotAdded : c.shot}
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => pickImage(e.target.files?.[0])} />
           </label>
-          {image ? <button type="button" className="linkish" onClick={() => setImage(null)}>Remove {image.name}</button> : null}
+          {image ? <button type="button" className="linkish" onClick={() => setImage(null)}>{c.remove} {image.name}</button> : null}
         </div>
         <div className="checkcard-examples">
-          <span className="muted small">Or try one:</span>
+          <span className="muted small">{c.tryOne}</span>
           {EXAMPLES.map((e, i) => (
-            <button key={e.label} type="button" className="chip" onClick={() => example(i)} disabled={busy}>{e.label}</button>
+            <button key={e.label} type="button" className="chip" onClick={() => example(i)} disabled={busy}>{c.ex[i] || e.label}</button>
           ))}
         </div>
         {error ? <p className="checkcard-error" role="alert">{error}</p> : null}
@@ -182,8 +186,8 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
       <div className="checkcard-out" ref={resultRef} aria-live="polite">
         {!result ? (
           <div className="checkcard-empty">
-            <p>Roko checks it against India&apos;s own rules: bank links end in <b>.bank.in</b>, banks call from <b>1600</b> numbers, business SMS come from registered sender names.</p>
-            <p className="muted small">No phone call and no sign-in. Nothing is said to be safe: at best, no red flags.</p>
+            <p>{c.empty}</p>
+            <p className="muted small">{c.empty2}</p>
           </div>
         ) : (
           <>
@@ -196,7 +200,7 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
               <div className="verdict-say">
                 <p>{result.say}</p>
                 <button type="button" className="linkish" onClick={() => (speaking ? speaker.current?.stop() : speak(result))}>
-                  {speaking ? "Stop reading" : "Read it to me again"}
+                  {speaking ? c.stop : c.again}
                 </button>
               </div>
             </div>

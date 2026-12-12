@@ -3,18 +3,37 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import CheckCard from "@/components/CheckCard";
-import HeroCheck from "@/components/HeroCheck";
+import HeroCall from "@/components/HeroCall";
+import QR from "@/components/QR";
 import { getReplayIndex, ReplayIndexItem } from "@/lib/api";
+import { LANGS, useLang } from "@/lib/i18n";
 import { fmtClock } from "@/lib/reducer";
 
 const LANG: Record<string, string> = { hi: "Hindi", en: "English", mr: "Marathi", kn: "Kannada", te: "Telugu" };
+const ROKO_NUMBER = { display: "+1 984 333 5620", tel: "+19843335620" };
+
+// What a person says, in one of the five languages, for each thing Roko does. These stay in their
+// own language whatever the site's language is: the point is that any of them works.
+const SAYS: { lang: string; text: string }[] = [
+  { lang: "hi", text: "मेरे खाते से ₹15,000 चले गए। मैंने नहीं भेजे।" },
+  { lang: "en", text: "Got an SMS saying my SBI KYC is pending, with a link to sbi-kyc-update.xyz. Is it real?" },
+  { lang: "mr", text: "मालकाने दोन महिन्यांचा पगार दिला नाही." },
+  { lang: "kn", text: "ಸಿಬಿಐ ಅಧಿಕಾರಿ ವಿಡಿಯೋ ಕಾಲ್‌ನಲ್ಲಿದ್ದಾರೆ, ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್ ಅಂತಿದ್ದಾರೆ." },
+  { lang: "te", text: "ఫోన్‌లో ఒకతను OTP చెప్పమంటున్నాడు." },
+];
+
+// The headline is a setup and a punchline: two sentences in every language.
+function pair(h1: string): [string, string] {
+  const m = h1.match(/^(.+?[.।])\s+(.+)$/);
+  return m ? [m[1], m[2]] : ["", h1];
+}
 
 function language(code: string) {
-  const base = (code || "").split("-")[0];
-  return LANG[base] || code;
+  return LANG[(code || "").split("-")[0]] || code;
 }
 
 export default function Home() {
+  const { d } = useLang();
   const [replays, setReplays] = useState<ReplayIndexItem[]>([]);
   useEffect(() => { getReplayIndex().then(setReplays); }, []);
 
@@ -22,56 +41,77 @@ export default function Home() {
     <main className="home">
       <section className="hero">
         <div className="hero-copy">
-          <h1>Not sure a message is real? Roko calls the real office and asks.</h1>
-          <p className="lede">
-            Tell Roko what happened, in Hindi, Marathi, Kannada, Telugu or English. It finds the office&apos;s official number in a checked
-            list, calls only after you say yes, says it&apos;s an AI, asks one question, and tells you what the office said.
-          </p>
-          <div className="cta">
-            <Link className="btn primary big" href="/help">Call me now</Link>
-            <Link className="btn big" href="/office">Answer as the office</Link>
+          <h1 className="h1-pair">
+            <span className="h1-setup">{pair(d.hero.h1)[0]}</span>{" "}
+            <span className="h1-punch">{pair(d.hero.h1)[1]}</span>
+          </h1>
+          <p className="lede">{d.hero.lede}</p>
+          <div className="callbox">
+            <div className="callbox-main">
+              <span className="callbox-k">{d.hero.callRoko}</span>
+              <a className="callbox-num" href={`tel:${ROKO_NUMBER.tel}`}>{ROKO_NUMBER.display}</a>
+              <Link className="btn primary big" href="/help">{d.hero.callYou}</Link>
+            </div>
+            <div className="callbox-qr">
+              <QR label={d.hero.qr} />
+              <span>{d.hero.qr}</span>
+            </div>
           </div>
-          <p className="fineprint">
-            This is a demo. Roko&apos;s calls ring a test phone or the office page, not real offices.
-          </p>
+          <p className="fineprint">{d.hero.fine}</p>
         </div>
-        <HeroCheck />
+        <HeroCall />
+      </section>
+
+      <section className="band who">
+        <div className="who-head">
+          <h2>{d.who.h2}</h2>
+          <p className="muted">{d.who.sub}</p>
+        </div>
+        <ul className="who-list">
+          {d.who.rows.map((row, i) => (
+            <li key={i}>
+              <blockquote className="who-say" lang={SAYS[i].lang}>
+                <p>{SAYS[i].text}</p>
+                <cite>{LANGS.find((l) => l.code === SAYS[i].lang)?.name}</cite>
+              </blockquote>
+              <div className="who-calls">
+                <span className="who-k">{d.who.callsLabel}</span>
+                <b>{row.who}</b>
+              </div>
+              <p className="who-does">{row.does}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="band checker" id="check">
-        <h2>Got a message you&apos;re not sure about?</h2>
-        <p className="muted">Paste it here. Roko checks it against India&apos;s own rules and says why, with a source for each rule. No call needed.</p>
+        <h2>{d.check.h2}</h2>
+        <p className="muted">{d.check.sub}</p>
         <CheckCard compact />
       </section>
 
       <section className="band">
-        <h2>What happens on a call</h2>
+        <h2>{d.flow.h2}</h2>
         <ol className="flow">
-          <li><b>You tell Roko</b><span>In one breath, in your language: a message you doubt, wages someone owes you, or a threat.</span></li>
-          <li><b>Roko shows the plan</b><span>Which office, its official number and where that number came from, the one question, and what Roko will never say.</span></li>
-          <li><b>You say yes</b><span>Nothing is dialled before that. The number in the message is never dialled at all.</span></li>
-          <li><b>Roko calls and reports back</b><span>It says it&apos;s an AI, asks the question, and tells you the answer. If nobody picks up, it offers one more try.</span></li>
+          {d.flow.steps.map((s, i) => (
+            <li key={i}><b>{s.b}</b><span>{s.s}</span></li>
+          ))}
         </ol>
       </section>
 
       <section className="band rules">
         <div>
-          <h2>Rules the code enforces</h2>
-          <p className="muted">The AI only turns speech into text and a few checked fields. Code decides every step, and every sentence Roko says is written in advance and checked before it&apos;s spoken.</p>
+          <h2>{d.rules.h2}</h2>
+          <p className="muted">{d.rules.sub}</p>
         </div>
         <ul className="rule-list">
-          <li>Never asks for an OTP, PIN or password, and stops you if you start reading one out</li>
-          <li>Never dials 112, 100, 108, 1930 or any emergency line</li>
-          <li>Never pays, promises or agrees to anything on your behalf</li>
-          <li>Calls an office only on a number from its checked list, at most three times a day</li>
-          <li>Says it&apos;s an AI in its first sentence, every call</li>
-          <li>Rings a visitor&apos;s phone only after a one-time code sent to it</li>
+          {d.rules.list.map((r, i) => <li key={i}>{r}</li>)}
         </ul>
       </section>
 
       <section className="band">
-        <h2>Watch a recorded run</h2>
-        <p className="muted">These play in the browser, even with the server off.</p>
+        <h2>{d.runs.h2}</h2>
+        <p className="muted">{d.runs.sub}</p>
         <ul className="runs">
           {replays.slice(0, 4).map((r) => (
             <li key={r.id}>
@@ -83,21 +123,16 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        {replays.length > 4 ? <p className="more"><Link href="/watch">All {replays.length} recorded runs</Link></p> : null}
+        {replays.length > 4 ? <p className="more"><Link href="/watch">{d.runs.all.replace("{n}", String(replays.length))}</Link></p> : null}
       </section>
 
       <section className="band next">
-        <h2>Where this goes</h2>
-        <p>
-          Today, the office side is a person answering the phone. Next, an office connects its own records, and Roko&apos;s one
-          question (&ldquo;is anything due on this consumer number?&rdquo;) is answered in seconds, with no queue and no phone menu.
-          The phone call stays as the fallback for offices that aren&apos;t connected.
-        </p>
+        <h2>{d.next.h2}</h2>
+        <p>{d.next.p}</p>
       </section>
 
       <footer className="foot">
-        Built for the Scaler × Wispr Flow hackathon. Roko is an independent demo, not a government helpline. The bank, ticket
-        system and SMS are simulated and labelled so. <a href="https://github.com/KartikB3/roko" target="_blank" rel="noreferrer">Source on GitHub</a>
+        {d.foot.text} <a href="https://github.com/KartikB3/roko" target="_blank" rel="noreferrer">{d.foot.src}</a>
       </footer>
     </main>
   );

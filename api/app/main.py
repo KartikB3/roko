@@ -410,6 +410,7 @@ async def twilio_office_status(request: Request) -> Response:
 class CallMe(BaseModel):
     phone: str
     office_phone: Optional[str] = None   # demo: a second phone that plays the office (judges only)
+    office_browser: bool = False         # demo: the office is answered on the /office page; nothing real is dialled
     language: str = "hi"
     code: Optional[str] = None           # the judge code
     otp: Optional[str] = None            # everyone else: the one-time code sent to that phone
@@ -496,7 +497,8 @@ async def call_me(body: CallMe, request: Request) -> JSONResponse:
         return JSONResponse({"error": "number_limit", "message": "This number has had enough calls today."}, 429)
     try:
         ref = await twilio.call_me(phone, language=body.language if body.language in LANGS else "hi",
-                                   office_phone=office, shield=body.shield, name=body.name[:30],
+                                   office_phone=office, office_browser=body.office_browser and not office,
+                                   shield=body.shield, name=body.name[:30],
                                    visitor=body.visitor_id)
     except phonebudget.OverBudget as e:
         return JSONResponse({"error": e.reason, "message": e.message}, 429)

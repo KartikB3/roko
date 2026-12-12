@@ -732,3 +732,7 @@ pre.complaint-text { white-space: pre-wrap; font: inherit; }
   .judge { padding: 0; }
   body { background: #fff; }
 }
+
+.office-pick { display: flex; flex-direction: column; gap: 10px; }
+.agent-call { margin-top: 16px; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 10px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+.agent-call h3 { font-size: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }

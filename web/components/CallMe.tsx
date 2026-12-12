@@ -33,6 +33,7 @@ export default function CallMe({ status, message, onCall, onSendCode, onCodeChan
 }) {
   const [phone, setPhone] = useState("");
   const [office, setOffice] = useState("");
+  const [here, setHere] = useState(true);   // the office is a practice agent on this page: nothing real is dialled
   const [otp, setOtp] = useState("");
   const [sent, setSent] = useState<"call" | "sms" | null>(null);
   const [sending, setSending] = useState(false);
@@ -48,7 +49,7 @@ export default function CallMe({ status, message, onCall, onSendCode, onCodeChan
   };
   const canCall = ok && !busy && (judge || otp.replace(/\D/g, "").length >= 4);
   return (
-    <form className="callme" onSubmit={(e) => { e.preventDefault(); if (canCall) onCall(phone, judge ? office : "", judge ? "" : otp); }}>
+    <form className="callme" onSubmit={(e) => { e.preventDefault(); if (canCall) onCall(phone, judge ? (here ? "@browser" : office) : "", judge ? "" : otp); }}>
       <div className="callme-head">
         <h2 className="callme-title">{shield ? "Bring Roko into my call" : "Call me on my phone"}</h2>
         <p className="small muted">{shield
@@ -63,9 +64,15 @@ export default function CallMe({ status, message, onCall, onSendCode, onCodeChan
         <input value={code} onChange={(e) => onCodeChange(e.target.value)} autoComplete="off" disabled={busy} />
       </label>
       {judge && !shield ? (
-        <label>Second phone, plays the office <span className="muted">(optional)</span>
-          <input inputMode="tel" value={office} onChange={(e) => setOffice(e.target.value)} placeholder="leave empty to answer on /office" disabled={busy} />
-        </label>
+        <div className="office-pick">
+          <label className="toggle"><input type="checkbox" checked={here} onChange={(e) => setHere(e.target.checked)} disabled={busy} />
+            {" "}The bank answers on this page <span className="muted">(a practice agent, simulated; no real bank is called)</span></label>
+          {here ? null : (
+            <label>Second phone, plays the office <span className="muted">(leave empty and Roko calls the real office)</span>
+              <input inputMode="tel" value={office} onChange={(e) => setOffice(e.target.value)} placeholder="98765 43210" disabled={busy} />
+            </label>
+          )}
+        </div>
       ) : judge ? null : (
         <div className="otp-step">
           <div className="small muted">First, a one-time code on that phone, so Roko only calls people who asked.</div>

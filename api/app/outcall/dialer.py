@@ -39,6 +39,8 @@ def _digits(n: str) -> str:
 def demo_target(purpose: str, case: Optional[C.Case] = None) -> Optional[str]:
     if not settings.has_twilio or not settings.has_tts:
         return None
+    if case and case.details.get("office_browser"):
+        return None                       # the person chose to play the office on the /office page
     # "Call me" with a second phone: that phone plays the office (or the family member).
     if case and case.details.get("demo_office_phone"):
         return case.details["demo_office_phone"]

@@ -345,6 +345,9 @@ def test_live_calls_need_a_trusted_session(tmp_path, monkeypatch):
     case.details.pop("scripted")
     case.details["demo_office_phone"] = "+919812300000"
     assert not C.calls_live(case)
+    case.details.pop("demo_office_phone")
+    case.details["office_browser"] = True
+    assert not C.calls_live(case) and dialer.demo_target("fraud", case) is None
 
 
 async def test_untrusted_visitor_never_dials_a_given_number(tmp_path, monkeypatch):

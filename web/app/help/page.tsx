@@ -9,6 +9,7 @@ import { apiBase, getHealth, Health, visitorId, wsUrl } from "@/lib/api";
 import { useLiveCall } from "@/lib/useLiveCall";
 import { useWatchCall } from "@/lib/useWatchCall";
 import { useLang } from "@/lib/i18n";
+import { AgentLine, runBankAgent } from "@/lib/bankAgent";
 
 // Roko calls the office for you. The person's phone on the left, the case on the right.
 // A scripted demo can play both the person and the office from this one page, for a
@@ -17,6 +18,13 @@ import { useLang } from "@/lib/i18n";
 type Scenario = { name: string; lang: string; person: string[]; office: string[] };
 
 const SCENARIOS: Scenario[] = [
+  {
+    // No office lines: the practice bank agent answers, with a voice.
+    name: "Money gone (Axis Bank)",
+    lang: "en",
+    person: ["Fifteen thousand rupees went from my Axis Bank account by UPI just now, I didn't send it", "Kartik", "Yes, call them"],
+    office: [],
+  },
   {
     name: "Fake electricity SMS (MSEDCL)",
     lang: "hi",
@@ -74,6 +82,8 @@ export default function HelpPage() {
   const [polled, setPolled] = useState<{ case?: any; live_calls?: any[] } | null>(null);
   const [advancing, setAdvancing] = useState(false);
   const officeSocks = useRef<Set<string>>(new Set());
+  const [agentOn, setAgentOn] = useState(false);       // Call me with the bank played on this page
+  const [agentLines, setAgentLines] = useState<AgentLine[]>([]);
 
   useEffect(() => { getHealth(visitorId()).then((h) => setHealth(h)); }, []);
 
@@ -123,7 +133,12 @@ export default function HelpPage() {
 
   useEffect(() => {
     const join = s.office?.join;
-    if (autoOffice && scenario && join && s.office?.state === "RINGING") playOffice(join, scenario.office);
+    if (!(autoOffice && scenario && join && s.office?.state === "RINGING")) return;
+    if (scenario.office.length) { playOffice(join, scenario.office); return; }
+    if (officeSocks.current.has(join)) return;
+    officeSocks.current.add(join);
+    setAgentLines([]);
+    runBankAgent(join, s.office?.office || "", scenario.lang, (l) => setAgentLines((x) => [...x, l]));
   }, [s.office?.join, s.office?.state, autoOffice, scenario, playOffice]);
 
   // After the call (or for follow-ups), the case page polls.
@@ -143,8 +158,18 @@ export default function HelpPage() {
 
   useEffect(() => {
     const live = polled?.live_calls?.[0];
-    if (autoOffice && scenario && live?.join && live.state === "RINGING") playOffice(live.join, ["Abhi paise nahi hai, nahi denge"]);
+    if (autoOffice && scenario?.office.length && live?.join && live.state === "RINGING") playOffice(live.join, ["Abhi paise nahi hai, nahi denge"]);
   }, [polled, autoOffice, scenario, playOffice]);
+
+  // Call me with "the bank answers on this page": a practice agent picks up Roko's office call here.
+  useEffect(() => {
+    if (!agentOn || !watching) return;
+    const lc = polled?.live_calls?.[0];
+    if (!lc?.join || lc.state !== "RINGING" || officeSocks.current.has(lc.join)) return;
+    officeSocks.current.add(lc.join);
+    setAgentLines([]);
+    runBankAgent(lc.join, lc.office || "", s.language || lang, (l) => setAgentLines((x) => [...x, l]));
+  }, [polled, agentOn, watching, s.language, lang]);
 
   const advance = async () => {
     if (!caseId || !caseToken) return;
@@ -229,12 +254,21 @@ export default function HelpPage() {
           {call.status === "idle" ? (
             <CallMe status={watch.status} message={watch.message} ready={health === undefined ? null : !!health?.call_me} code={judgeCode}
                     onCodeChange={setJudgeCode} onSendCode={watch.sendCode}
-                    onCall={(phone, officePhone, otp) => watch.callMe(phone, { officePhone, code: judgeCode, otp, language: lang })} />
+                    onCall={(phone, officePhone, otp) => { setAgentOn(officePhone === "@browser"); officeSocks.current.clear();
+                      watch.callMe(phone, { officePhone, code: judgeCode, otp, language: lang }); }} />
           ) : null}
         <CasePanel s={s} caseData={polled?.case} liveCalls={polled?.live_calls}
                    onApprove={live && !watching ? yes : undefined} onDecline={live && !watching ? no : undefined}
                    onAdvance={advance} advancing={advancing}
-                   officeHint={scenario && autoOffice ? "This page will answer it in a moment." : watching ? "Answer it on the second phone, or on /office." : null} />
+                   officeHint={scenario && autoOffice ? "This page will answer it in a moment." : watching && agentOn ? "The practice bank agent on this page will answer it." : watching ? "Answer it on the second phone, or on /office." : null} />
+        {agentLines.length ? (
+          <section className="agent-call">
+            <h3>Roko&apos;s call to the bank <span className="pill">practice bank agent · simulated</span></h3>
+            {agentLines.map((l, i) => (
+              <div key={i} className={`oline ${l.who}`}><div className="who">{l.who === "roko" ? "Roko (AI)" : "Bank (practice agent)"}</div><div className="txt">{l.text}</div></div>
+            ))}
+          </section>
+        ) : null}
         </div>
       </div>
     </main>

@@ -57,7 +57,8 @@ export function useWatchCall() {
       const r = await fetch(`${apiBase()}/api/callme`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ phone, office_phone: opts.officePhone || null, code: opts.code || null, otp: opts.otp || null,
+        body: JSON.stringify({ phone, office_phone: opts.officePhone && opts.officePhone !== "@browser" ? opts.officePhone : null,
+                               office_browser: opts.officePhone === "@browser", code: opts.code || null, otp: opts.otp || null,
                                language: opts.language || "hi", visitor_id: visitorId(),
                                shield: !!opts.shield, name: opts.name || "" }),
       });

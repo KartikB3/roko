@@ -123,6 +123,8 @@ async def media_stream(ws: WebSocket) -> None:
                     # Call me came after a one-time code (or the judge code): real numbers, incl. ones the
                     # person gives. A call into Roko's number: only the checked directory.
                     session.case.details["live"] = "all" if extra.get("callme") else "offices"
+                if extra.get("office_browser") and session.case:
+                    session.case.details["office_browser"] = True   # the office side is played on /office
                 if extra.get("office_phone") and session.case:
                     session.case.details["demo_office_phone"] = extra["office_phone"]
                 ref = extra.get("ref")
@@ -181,7 +183,7 @@ def _stream_twiml(token: str, caller: str) -> str:
 
 
 async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Optional[str] = None,
-                  shield: bool = False, name: str = "", visitor: Optional[str] = None) -> str:
+                  office_browser: bool = False, shield: bool = False, name: str = "", visitor: Optional[str] = None) -> str:
     """Ring the person's phone; when they answer, the help line starts. Returns a reference."""
     from .http import client
     from . import phonebudget
@@ -190,7 +192,7 @@ async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Option
     token = secrets.token_urlsafe(18)
     # Twilio may take up to a minute to connect the stream after the person answers.
     _tokens[token] = (time.time() + 180, phone_e164,
-                      {"callme": True, "ref": ref, "language": language, "office_phone": office_phone,
+                      {"callme": True, "ref": ref, "language": language, "office_phone": office_phone, "office_browser": office_browser,
                        "shield": shield, "name": name, "visitor": visitor})
     CALLME[ref] = {"status": "queued", "call_id": None, "case_id": None, "created": time.time()}
     data = {"To": phone_e164, "From": settings.twilio_number, "Twiml": _stream_twiml(token, phone_e164),

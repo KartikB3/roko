@@ -25,7 +25,8 @@ def calls_live(case: "Case", office: bool = True) -> bool:
     trusted (Call me after a one-time code, or the judge code: "all"; a call into Roko's number:
     "offices", the checked directory only), and a scripted demo never dials anyone real."""
     from ..config import settings
-    if settings.outcall_mode != "live" or case.details.get("scripted") or case.details.get("demo_office_phone"):
+    if settings.outcall_mode != "live" or case.details.get("scripted") or case.details.get("demo_office_phone") \
+            or case.details.get("office_browser"):
         return False   # a scripted demo, or a second phone the judge gave to play the office
     trust = case.details.get("live")
     return trust == "all" or (trust == "offices" and office)

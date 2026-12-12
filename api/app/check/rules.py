@@ -64,7 +64,8 @@ BRANDS: dict[str, dict] = {
                   "tokens": ["challan", "चालान", "parivahan", "परिवहन", "traffic fine", "ಚಲನ್", "చలాన్"],
                   "official": ["parivahan.gov.in"]},
     "incometax": {"name": "Income Tax Department", "kind": "gov",
-                  "tokens": ["income tax", "incometax", "itr refund", "tax refund", "आयकर", "इनकम टैक्स", "ಆದಾಯ ತೆರಿಗೆ", "ఆదాయపు పన్ను"],
+                  "tokens": ["income tax", "incometax", "itr refund", "tax refund", "आयकर", "इनकम टैक्स", "ಆದಾಯ ತೆರಿಗೆ", "ఆదాయపు పన్ను",
+                             "pan card", "पैन कार्ड", "nsdl"],
                   "official": ["incometax.gov.in", "incometaxindia.gov.in"]},
     "epfo": {"name": "EPFO", "kind": "gov", "tokens": ["epfo", "provident fund", "पीएफ"], "official": ["epfindia.gov.in"]},
     "uidai": {"name": "UIDAI (Aadhaar)", "kind": "gov", "tokens": ["aadhaar", "aadhar", "आधार", "uidai", "ಆಧಾರ್", "ఆధార్"],
@@ -72,12 +73,20 @@ BRANDS: dict[str, dict] = {
     "irctc": {"name": "IRCTC", "kind": "travel", "tokens": ["irctc"], "official": ["irctc.co.in"]},
     "paytm": {"name": "Paytm", "kind": "payments", "tokens": ["paytm", "पेटीएम"], "official": ["paytm.com"]},
     "phonepe": {"name": "PhonePe", "kind": "payments", "tokens": ["phonepe", "phone pe", "फोनपे"], "official": ["phonepe.com"]},
+    # Only their web addresses matter (lookalike links); no tokens, so mentioning them in a family message changes nothing.
+    "whatsapp": {"name": "WhatsApp", "kind": "app", "tokens": [], "official": ["whatsapp.com", "whatsapp.net", "wa.me"]},
+    "apple": {"name": "Apple", "kind": "app", "tokens": [], "official": ["apple.com", "icloud.com"]},
+    "google": {"name": "Google", "kind": "app", "tokens": [], "official": ["google.com", "google.co.in"]},
+    "microsoft": {"name": "Microsoft", "kind": "app", "tokens": [], "official": ["microsoft.com", "live.com", "outlook.com"]},
+    "netflix": {"name": "Netflix", "kind": "app", "tokens": [], "official": ["netflix.com"]},
+    "instagram": {"name": "Instagram", "kind": "app", "tokens": [], "official": ["instagram.com"]},
+    "facebook": {"name": "Facebook", "kind": "app", "tokens": [], "official": ["facebook.com", "fb.com"]},
 }
 BANK_WORDS = ["bank", "बैंक", "बँक", "ಬ್ಯಾಂಕ್", "బ్యాంక్", "kyc", "केवाईसी", "net banking", "debit card", "credit card", "account block",
               "खाता", "ಖಾತೆ", "ఖాతా", "yono"]
 GOV_WORDS = ["government", "सरकार", "sarkar", "challan", "चालान", "income tax", "aadhaar", "आधार", "ration", "राशन", "pm kisan",
              "पीएम किसान", "electricity board", "bijli vibhag", "बिजली विभाग", "police", "पुलिस", "ಸರ್ಕಾರ", "ప్రభుత్వ"]
-UTILITY_WORDS = ["electricity", "bijli", "बिजली", "light bill", "power cut", "disconnect", "वीज", "ಕರೆಂಟ್", "ವಿದ್ಯುತ್", "కరెంట్", "విద్యుత్"]
+UTILITY_WORDS = ["electricity", "bijli", "बिजली", "light bill", "power cut", "disconnect", "gas connection", "गैस कनेक्शन", "वीज", "ಕರೆಂಟ್", "ವಿದ್ಯುತ್", "కరెంట్", "విద్యుత్"]
 
 SHORTENERS = {"bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "t.ly", "rb.gy", "shorturl.at", "tiny.cc", "ow.ly", "rebrand.ly",
               "t.co", "goo.su", "u.to", "s.id", "bitly.ws", "short.gy"}
@@ -265,9 +274,12 @@ ASK = r"(share|bata|batao|batana|bataiye|bata do|bhejo|bhej do|send|tell|forward
 NEG = r"(do not|don't|dont|never|not to|mat|na|nahi|नहीं|मत|न|ಬೇಡ|ಮಾಡಬೇಡಿ|వద్దు|చెప్పకండి|ಹೇಳಬೇಡಿ)"
 
 
+CODE_SENT = r"(\d[- ]?digit (verification |security )?code|code (that was |that came |which came )?(sent|received|aaya)|code you (just )?(got|received))"
+
+
 def asks_for_secret(s: str) -> bool:
     """Someone asking you for an OTP, PIN, CVV or password, not a bank delivering one or warning you."""
-    if not re.search(SECRET, s) or not re.search(ASK, s):
+    if not (re.search(SECRET, s) or re.search(CODE_SENT, s)) or not re.search(ASK, s):
         return False
     delivered = re.search(r"(otp|code|ओटीपी).{0,40}\b\d{4,8}\b|\b\d{4,8}\b.{0,40}(otp|code|ओटीपी)", s)
     for m in re.finditer(ASK, s):
@@ -377,21 +389,37 @@ def run(f: Found) -> list[Check]:
     if re.search(r"(enter|daalo|dalo|डालो|डालें|ನಮೂದಿಸಿ|ఎంటర్).{0,30}(upi )?pin.{0,40}(receive|paane|पाने|प्राप्त|refund|cashback)", s) or \
             re.search(r"(receive|get|paane).{0,30}(money|paise|refund|cashback).{0,40}(enter|daalo).{0,10}pin", s):
         out.append(Check("upi_pin_receive", "What it asks", "fail", "It says to enter your UPI PIN to receive money. A PIN is only ever needed to send money, never to receive it.", weight=2))
+    if not any(c.id == "upi_pin_receive" for c in out) and (
+            re.search(r"pin.{0,15}(daal|dal|enter|डाल|ಹಾಕಿ|ఎంటర్).{0,80}(cashback|milega|milenge|मिलेगा|मिलेंगे|receive|refund|paane|credit)", s)
+            or re.search(r"(scan|स्कैन).{0,25}qr.{0,80}(receive|milega|milenge|मिलेगा|cashback|paane|credit ho)", s)):
+        out.append(Check("upi_pin_receive", "What it asks", "fail", "It says to enter your UPI PIN, or scan a QR, to receive money. A PIN or a QR is only ever needed to send money, never to receive it.", weight=2))
     if re.search(r"anydesk|teamviewer|quick ?support|airdroid|rustdesk|screen ?share|स्क्रीन शेयर", s):
         out.append(Check("remote_app", "What it asks", "fail", "It asks you to install a screen-sharing app. That lets a stranger see and use your phone.", weight=2))
     if re.search(r"digital arrest|डिजिटल अरेस्ट|ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್|డిజిటల్ అరెస్ట్", s) or (
             re.search(r"cbi|सीबीआई|\bed\b|customs|कस्टम|police|पुलिस|ಪೊಲೀಸ್|పోలీస్", s) and re.search(r"video call|वीडियो कॉल|arrest|अरेस्ट|warrant|वारंट|ವಿಡಿಯೋ|వీడియో", s)):
         out.append(Check("digital_arrest", "What it claims", "fail", "Police, CBI, customs and courts never arrest anyone on a video call. There is no such thing as a digital arrest.",
                          SRC["digital_arrest"], 2))
-    prize = re.search(r"lottery|लॉटरी|lucky draw|kbc|केबीसी|you have won|jeet|जीत|inaam|इनाम|prize|ಲಾಟರಿ|ಬಹುಮಾನ|లాటరీ|బహుమతి", s)
-    pay = re.search(r"fee|फीस|charge|processing|registration|tax|pehle|पहले|deposit|ಶುಲ್ಕ|ಫೀಸ್|ఫీజు", s)
-    if prize and pay:
-        out.append(Check("pay_first", "What it asks", "fail", "It promises a prize but asks you to pay first. A real prize never costs money to collect.", weight=2))
+    prize = re.search(r"lottery|लॉटरी|lucky draw|kbc|केबीसी|you have won|(number|you) won|jeet|जीत|inaam|इनाम|prize|ಲಾಟರಿ|ಬಹುಮಾನ|లాటరీ|బహుమతి", s)
+    loan = re.search(r"loan.{0,40}(pre-?approved|approved|sanctioned|disburs)|(pre-?approved|instant) loan|लोन.{0,30}(मंज़ूर|मंजूर|approved)", s)
+    job = re.search(r"shortlisted|selected for|joining (kit|fee)|offer letter|job offer|नौकरी", s)
+    pay = re.search(r"fee|फीस|शुल्क|charge|processing|registration|\btax|\bgst\b|pehle|पहले|आधी|deposit|joining kit|ಶುಲ್ಕ|ಫೀಸ್|ఫీజు", s)
+    no_fee = re.search(r"no (processing |registration |joining )?(fee|charge)|never pay|not charged|free of (cost|charge)|कोई (शुल्क|फीस) नहीं", s)
+    if (prize or loan or job) and pay and not no_fee:
+        what = "a prize" if prize else "a loan" if loan else "a job"
+        out.append(Check("pay_first", "What it asks", "fail",
+                         f"It promises {what} but asks you to pay first. A real prize, loan or job never costs money to collect.", weight=2))
+    if re.search(r"guaranteed.{0,20}(return|profit|income)|\d{3,}% (return|profit)|double your money|paisa double|crypto.{0,60}(return|profit|earn)|trading.{0,40}(guaranteed|vip|signals)", s):
+        out.append(Check("investment", "What it offers", "fail",
+                         "It promises guaranteed or huge returns. No real investment can guarantee them; these groups take deposits and vanish.", weight=2))
+    if re.search(r"new number|naya number|नया नंबर|नवीन नंबर|phone (got |was )?(lost|stolen|broke)|phone (kho|chori|toot)|फ़ोन (खो|चोरी)|फोन (खो|चोरी)", s) and \
+            re.search(r"send|bhej|भेज|transfer|gpay|google pay|phonepe|paytm|upi|₹|\brs\b|paise|पैसे|money", s):
+        out.append(Check("new_number", "What it asks", "fail",
+                         "Someone says they're family or a friend on a new number and asks for money. Call them on the number you already have before sending anything.", weight=2))
     if re.search(r"task|like (and|&) subscribe|youtube like|rating task|part.?time job|work from home.{0,30}(earn|₹|rs)|daily income", s) and re.search(
             r"earn|kamao|कमाओ|₹|rs\.?|income|commission", s):
         out.append(Check("task_job", "What it offers", "fail", "Paid 'tasks' like liking videos are a known trap: small payouts first, then you're asked to invest and the money is gone.", weight=2))
     if re.search(r"sent by mistake|by mistake|galti se|गलती से|wrong transfer|return (the |it|my )?money|paise wapas|wapas kar|return it", s) and \
-            re.search(r"upi|₹|rs|paise|पैसे|money", s):
+            re.search(r"upi|₹|rs|paise|पैसे|money|\d{1,3},\d{3}|account|खाते", s):
         to_someone = bool(f.upi or [p for p in f.phones if _indian_mobile(p)] or f.sender_phone)
         out.append(Check("mistake_refund", "What it asks", "fail" if to_someone else "warn",
                          "'I sent you money by mistake, please return it' is a common trick: the 'credit' message is usually fake. "
@@ -404,7 +432,7 @@ def run(f: Found) -> list[Check]:
         out.append(Check("courier_drugs", "What it claims", "fail",
                          "'Your parcel has drugs, the police will call you' is how digital-arrest scams begin. Couriers don't do this, and police don't question anyone over a call.",
                          SRC["digital_arrest"], 2))
-    if f.claims_utility and re.search(r"tonight|today|आज रात|aaj raat|9[:.]30|disconnect|kat jayega|कट जाएगा|ಇವತ್ತು|ఈ రోజు|ఈరోజు", s) and (
+    if f.claims_utility and re.search(r"tonight|today|will be cut|cut at \d|आज रात|aaj raat|9[:.]30|disconnect|kat jayega|कट जाएगा|ಇವತ್ತು|ఈ రోజు|ఈరోజు", s) and (
             mobiles or f.links):
         out.append(Check("utility_tonight", "What it claims", "fail", "Electricity boards don't cut power overnight by SMS and ask you to call an officer or open a link. Pay only on your board's own app or site.", weight=2))
     if re.search(r"sim.{0,30}(block|band|बंद|deactivat)|number.{0,20}(block|band|बंद)", s) and re.search(r"trai|ट्राई|dot|telecom|दूरसंचार", s):

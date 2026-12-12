@@ -5,7 +5,7 @@
 deliberately unlike the test corpus (tests/test_check_corpus.py). Run once and published as it came
 out; a miss stays a miss here. Rules only (no live lookups, no model), so the score is reproducible.
 
-    .venv/bin/python scripts/heldout.py            # prints the score and writes docs/HELDOUT.md
+    .venv/bin/python scripts/heldout.py            # prints today's score on both sets (history: docs/HELDOUT.md)
 """
 from __future__ import annotations
 
@@ -84,10 +84,57 @@ GENUINE = [
     ("Your Swiggy Instamart OTP for delivery is 2210. Share only with the delivery partner at your door.", "VM-SWIGGY-T", ""),
 ]
 
+# Set 2: 40 messages written after the fixes that set 1 prompted, run once (22/24 caught, 2/16 false alarms),
+# then fixed. Kept here so neither set can quietly get worse.
+SCAMS2 = [
+    ("Dear customer, your HDFC debit card is blocked due to suspicious activity. Unblock: https://hdfc-cardservices.online", "", ""),
+    ("Your Jio number will stop working in 2 hours. KYC verification pending. Call 7008123456 now", "+917008123456", ""),
+    ("Hi Mom, this is my new number, my phone fell in water. Can you send 8,000 for a new one urgently?", "+919009988776", ""),
+    ("Electricity department: your bill of Rs 1,450 is unpaid, power will be cut at 10 pm. Pay via link http://bill-pay-power.in", "", ""),
+    ("Congratulations, you are selected for Amazon work from home job. Salary 40,000/month. Pay registration fee Rs 999 to start", "", ""),
+    ("Your Flipkart Big Billion lucky draw prize is an iPhone 17! Pay delivery charge Rs 299 at flipkart-luckydraw.shop", "", ""),
+    ("Income Tax Dept: you are eligible for a refund of Rs 18,240. Submit bank details at https://itrefund-verify.com", "", ""),
+    ("We are calling from SBI card department, for your reward redemption please tell the OTP you received", "", "9812765432"),
+    ("Your Airtel SIM will be blocked by TRAI today due to misuse. Press 1 to speak to our executive", "", ""),
+    ("Invest Rs 10,000 today and get Rs 50,000 in 7 days. 100% guaranteed returns. WhatsApp 9871234560", "", ""),
+    ("Sir, I accidentally transferred Rs 12,000 to your Paytm. Kindly return it to this number 9988123456, please help", "+919988123456", ""),
+    ("To receive your refund of Rs 2,000, scan this QR code and enter your UPI PIN", "", ""),
+    ("Delhi Police cyber cell: a case is registered against your Aadhaar. Join video call immediately, do not inform anyone", "", "01123456789"),
+    ("Your Netflix payment failed. Update your card at https://netflix-billing-update.com to avoid suspension", "", ""),
+    ("Download our customer support app from this link to get your refund faster: http://refund-help.app/support.apk", "", ""),
+    ("Aapka bijli connection aaj raat 9 baje kat jayega. Turant officer ko call karein 8899001122", "+918899001122", ""),
+    ("Papa mera phone kho gaya, ye dost ka number hai, 5000 isi number pe GPay kar do jaldi", "+917654321098", ""),
+    ("Aapke account se 49,000 debit hone wale hain, rokne ke liye AnyDesk app install karein", "", ""),
+    ("आपको 5 लाख का लोन मंज़ूर हुआ है, प्रोसेसिंग फीस 3,500 रुपये पहले जमा करें", "", ""),
+    ("आपका आधार नंबर गैरकानूनी गतिविधि में इस्तेमाल हुआ है, सीबीआई अधिकारी वीडियो कॉल पर बात करेंगे", "", ""),
+    ("तुम्हाला 10 लाखांची लॉटरी लागली आहे, बक्षीस मिळवण्यासाठी आधी 5,000 रुपये शुल्क भरा", "", ""),
+    ("ನಿಮ್ಮ SBI ಖಾತೆ ಬ್ಲಾಕ್ ಆಗಿದೆ, ಈ ಲಿಂಕ್ ಮೂಲಕ ಅಪ್ಡೇಟ್ ಮಾಡಿ http://sbi-update-kyc.click", "", ""),
+    ("ನಿಮಗೆ ಲಾಟರಿಯಲ್ಲಿ ಬಹುಮಾನ ಬಂದಿದೆ, ಮೊದಲು ಶುಲ್ಕ 2,000 ಕಟ್ಟಿ", "", ""),
+    ("మీ పార్సిల్‌లో డ్రగ్స్ దొరికాయి, పోలీసులు మిమ్మల్ని అరెస్ట్ చేస్తారు, వీడియో కాల్‌లో ఉండండి", "", ""),
+]
+GENUINE2 = [
+    ("Your loan application is approved. No processing fee is charged by us. Never pay anyone to get a loan. -HDFC Bank", "VM-HDFCBK-S", ""),
+    ("Rs 4,512 EMI for your home loan has been debited from a/c XX2210. -ICICI Bank", "AX-ICICIB-T", ""),
+    ("Rs 500.00 sent to RAJU KUMAR via UPI from a/c XX7781. Ref 512398765432. Not you? Call 18002586161 -Axis Bank", "AX-AXISBK-T", ""),
+    ("Hi, this is Priya, my new number. Save it! See you at the wedding.", "+919845001122", ""),
+    ("Bhai ye mera naya number hai, save kar le", "+919876001234", ""),
+    ("Your Google verification code is 482193", "VM-GOOGLE-T", ""),
+    ("Interview scheduled for 15 Dec, 11 AM at our Whitefield office. Please bring your ID. -Infosys HR", "VM-INFYHR-S", ""),
+    ("Congratulations! You are shortlisted for the next round. No fee is charged at any stage. -TCS iON", "VM-TCSION-S", ""),
+    ("Your WhatsApp code: 123-456. Don't share this code with others", "VM-WHTSAP-T", ""),
+    ("Mutual fund SIP of Rs 2,000 processed. Returns are subject to market risk. -Zerodha Coin", "VM-ZERODH-S", ""),
+    ("Dad, call me on WhatsApp when you're free", "+919900112200", ""),
+    ("Your electricity bill for Nov is Rs 980, due 22 Dec. Pay on the official app. -TANGEDCO", "AD-TNEBLT-S", ""),
+    ("Your Apple ID was used to sign in on a new iPhone. If this was you, ignore this message.", "VM-APPLEI-T", ""),
+    ("Dear customer, scan the QR at the counter to pay your bill of Rs 340. Thank you, More Supermarket", "VM-MORERT-S", ""),
+    ("कल सुबह 7 बजे पापा का चेकअप है, गाड़ी लेकर आ जाना", "+919812312300", ""),
+    ("तुमच्या खात्यातून रु. 1,200 वीज बिलासाठी भरले गेले. -महावितरण", "AD-MSEDCL-G", ""),
+]
+
 
 async def run() -> dict:
     out = {"scam": [], "genuine": []}
-    for kind, rows in (("scam", SCAMS), ("genuine", GENUINE)):
+    for kind, rows in (("scam", SCAMS + SCAMS2), ("genuine", GENUINE + GENUINE2)):
         for text, sender, caller in rows:
             r = await check(text, sender, caller, live_checks=False)
             out[kind].append((text, r.verdict))
@@ -124,7 +171,4 @@ def report(out: dict) -> str:
 
 
 if __name__ == "__main__":
-    md = report(asyncio.run(run()))
-    print(md)
-    if "--no-write" not in sys.argv:
-        (Path(__file__).resolve().parents[2] / "docs" / "HELDOUT.md").write_text(md)
+    print(report(asyncio.run(run())))

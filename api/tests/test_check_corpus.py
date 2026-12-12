@@ -83,3 +83,17 @@ async def test_few_genuine_messages_even_look_suspicious():
         if r.verdict == "suspicious":
             sus.append(text[:50])
     assert len(sus) <= 2, sus
+
+
+# The two held-out sets (scripts/heldout.py) as regression tests, once their first-run scores were recorded.
+from scripts.heldout import GENUINE as HO_GENUINE, GENUINE2 as HO_GENUINE2, SCAMS as HO_SCAMS, SCAMS2 as HO_SCAMS2  # noqa: E402
+
+
+@pytest.mark.parametrize("text,sender,caller", HO_SCAMS + HO_SCAMS2)
+async def test_heldout_scam_is_caught(text, sender, caller):
+    assert (await check(text, sender, caller, live_checks=False)).verdict == "scam"
+
+
+@pytest.mark.parametrize("text,sender,caller", HO_GENUINE + HO_GENUINE2)
+async def test_heldout_genuine_is_not_flagged(text, sender, caller):
+    assert (await check(text, sender, caller, live_checks=False)).verdict in ("no_red_flags", "need_more")

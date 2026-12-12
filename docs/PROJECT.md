@@ -1,6 +1,6 @@
 # Roko, explained from top to bottom
 
-Written 13 December 2026, the morning of the finale. This is the one document to read if you want to understand the whole project: what it does, how every part works, what is real, what it costs, and where it can break.
+Written 13 December 2026, the morning of the finale (updated before leaving: languages, screenshot masking, and §14–17 on general agents, the market, selling to offices and the roadmap). This is the one document to read if you want to understand the whole project: what it does, how every part works, what is real, what it costs, and where it can break.
 
 ---
 
@@ -8,7 +8,7 @@ Written 13 December 2026, the morning of the finale. This is the one document to
 
 Every scam-awareness app ends the same way: *"If in doubt, call your bank."* Most people never do. They don't know the right number, the menu is in English, they're scared, or the money is already gone and they don't know what to say.
 
-**Roko makes that call for them.** You tell Roko what happened, in Hindi, Marathi, Kannada, Telugu, English or a mix. Roko finds the office's **official** number from a checked list (never a number from the scam message), tells you exactly what it will say, and only after you say *yes* does it phone the bank, the electricity board or the employer. Then it tells you what the office said and what to do next.
+**Roko makes that call for them.** You tell Roko what happened, in Hindi, Marathi, Kannada, Telugu, English or a mix (Tamil and Bengali in beta). Roko finds the office's **official** number from a checked list (never a number from the scam message), tells you exactly what it will say, and only after you say *yes* does it phone the bank, the electricity board or the employer. Then it tells you what the office said and what to do next.
 
 Three things make it different from a chatbot:
 
@@ -72,7 +72,7 @@ This is the "money gone" story on **Call me**, the strongest demo, with everythi
 - Amounts ("15 hazaar", "fifteen thousand"), phone numbers ("nau aath saat…"), banks, times and situations are read by code.
 - Only if the rules can't tell what you mean does the text go to **Gemini** (text only, not audio) for a structured guess. Code then checks that guess.
 
-**4. Deciding.** The help flow (`help/flow.py`) is a state machine: greet → story → name → plan → calling → result. Every sentence Roko says is a **template** (`help/lines.py`, `lines_south.py`) in five languages, filled with your details.
+**4. Deciding.** The help flow (`help/flow.py`) is a state machine: greet → story → name → plan → calling → result. Every sentence Roko says is a **template** (`help/lines.py`, `lines_south.py`, `lines_more.py`) in seven languages, filled with your details. Roko opens by asking what happened and offering to call the right office, with the four situations as examples rather than a list of the only things it does.
 
 **5. The money-gone extras** (`money.py`), shown on the laptop and partly spoken:
 - **RBI liability clock.** RBI's 2017 circular: report an unauthorised debit within **3 working days** and, if it wasn't your fault, your liability is **zero**; 4–7 days, it's capped at ₹5,000/10,000/25,000; after that, the bank's policy. Roko says the deadline out loud ("report by 16/12") and draws it as a bar.
@@ -154,7 +154,7 @@ What happens to it:
 | Your voice on a call | **Twilio** (carries the call) → our server → **Google Cloud speech-to-text** | Google's speech service hears the audio, including any digits you speak. What we promise is that an OTP never reaches a *language model* (Gemini/Claude), and it's stripped from the saved transcript |
 | The text of what you said | Our server; **Gemini** only when the rules can't understand it | OTPs are removed before this |
 | A pasted message | Our server; links checked with **Google Web Risk** and RDAP; **Gemini** for the second opinion, with digits masked | |
-| A message screenshot | **Gemini** (vision) reads the picture | **Gap:** the picture is sent whole, so an OTP visible in a screenshot reaches Gemini. Fix: mask digit areas in the browser first, or tell people to crop |
+| A message screenshot | Codes are blacked out **on your device** first (Tesseract OCR in the browser finds 4–8 digit codes, skipping amounts and years); then **Gemini** (vision) reads the masked picture | The page says how many codes it hid. A code the on-device OCR misses would still reach Gemini |
 | A payment QR | Decoded in your browser; only the `upi://` text is checked | |
 | Cases and counts | Our server's `/tmp` on Cloud Run | Wiped on every redeploy |
 
@@ -165,7 +165,7 @@ What happens to it:
 | Part | Status |
 |---|---|
 | Phone calls to you (Call me), call joining, one-time codes | **Real** (Twilio) |
-| Speech in and out, five languages | **Real** (Google Cloud) |
+| Speech in and out, seven languages (two in beta) | **Real** (Google Cloud) |
 | Message checks, link lookups, QR reading, debit-alert reading | **Real** |
 | Shield: scam-script detection and Roko's warnings | **Real**, tested by typing (13 Dec). The phone merge has never been tried on real phones; it needs a carrier that allows merging calls |
 | Family alert, family joining a call, handing off to a person | Built and tested with a fake Twilio; **never tried on real phones** |
@@ -185,6 +185,8 @@ What happens to it:
 | Marathi | Yes | Yes | Machine-written lines: a native speaker should listen |
 | Kannada | Yes | Yes | Machine-written: needs a native ear |
 | Telugu | Yes | Yes | Machine-written: needs a native ear |
+| Tamil (beta) | Yes, ~45 core lines | Yes | Machine-written; missing lines fall back to English |
+| Bengali (beta) | Yes, ~45 core lines | Yes | Machine-written; missing lines fall back to English |
 
 The website itself switches between all five (`web/lib/i18n.tsx`, language picker in the top bar).
 
@@ -197,7 +199,7 @@ What we learnt on 13 Dec: the phone transcriber set to Hindi writes English as H
 | Provider | For | Cost |
 |---|---|---|
 | **Twilio** | Phone calls, one-time codes, the US number | ~$0.10–0.20 per Call me (one leg); a second phone leg doubles it. Balance ~$19.9 |
-| **Google Cloud** | Cloud Run server, speech-to-text, text-to-speech, Web Risk | Cents a day with one instance kept warm; covered by the $300 credit. Always-on CPU would add ~$2–3/day |
+| **Google Cloud** | Cloud Run server, speech-to-text, text-to-speech, Web Risk | Cents a day with one instance kept warm; covered by the $300 credit. Always-on CPU is **on** for the finale (~$2–3/day): turn it off after |
 | **Gemini API** | Understanding (text), screenshots, second opinion | $0 (free tier; not covered by the Google credit) |
 | **Claude (Anthropic)** | Optional backup for understanding (`nlu/haiku.py`) | $0 unless a key is added; can't do speech-to-text |
 | **Vercel** | The public website (roko-five.vercel.app) | Free tier; still shows an older build |
@@ -217,7 +219,7 @@ What we learnt on 13 Dec: the phone transcriber set to Hindi writes English as H
 | `nlu/` | Understanding: rules first, Gemini (or Claude) as fallback |
 | `numbers.py` | Amounts, digits and times in Hindi, Marathi, English and more |
 | `help/flow.py` | The conversation state machine for all four situations |
-| `help/lines.py`, `lines_south.py` | Every sentence Roko says, in five languages |
+| `help/lines.py`, `lines_south.py`, `lines_more.py` | Every sentence Roko says: Hindi, English, Marathi; Kannada, Telugu; Tamil, Bengali |
 | `help/cases.py` | Cases, their timeline, and who is trusted for live calls |
 | `help/langask.py` | "Talk in English" requests; English heard as Hindi script |
 | `outcall/dialer.py` | Who may be called, the NEVER list, which leg |
@@ -232,13 +234,13 @@ What we learnt on 13 Dec: the phone transcriber set to Hindi writes English as H
 | `verify.py`, `phonebudget.py`, `budget.py`, `access.py` | One-time codes, Twilio quotas, model spend caps, passcodes |
 | `whatsapp.py` | The WhatsApp checker |
 
-**Website** (`web/`, Next.js 16): `/` home, `/help` (Call me and the live case), `/check`, `/shield`, `/office`, `/directory`, `/watch`, `/proof`, `/judge`, `/console` (staff), `/pay` (demo payments). Key pieces: `components/CasePanel.tsx`, `CheckCard.tsx`, `LiabilityClock.tsx`, `HeroCall.tsx`, `lib/bankAgent.ts` (the practice bank), `lib/i18n.tsx`.
+**Website** (`web/`, Next.js 16): `/` home, `/help` (Call me and the live case), `/check`, `/shield`, `/office`, `/directory`, `/watch`, `/proof`, `/judge`, `/console` (staff), `/pay` (demo payments), `/how` (one call as a 3D scroll story; not linked yet). Key pieces: `components/CasePanel.tsx`, `CheckCard.tsx`, `LiabilityClock.tsx`, `HeroCall.tsx`, `lib/bankAgent.ts` (the practice bank), `lib/i18n.tsx`.
 
 ---
 
 ## 11. Testing and evidence
 
-- **473 automated tests** (`cd api && .venv/bin/python -m pytest -q`), with Twilio and models faked.
+- **475 automated tests** (`cd api && .venv/bin/python -m pytest -q`), with Twilio and models faked.
 - **23 off-script scenarios** (`scripts/offscript.py`): odd things people say, none may dead-end.
 - **Held-out message sets** (`scripts/heldout.py`, `docs/HELDOUT.md`): scored before the rules were tuned.
 - **Real calls on 12–13 Dec:** money-gone with the practice bank (worked end to end), safety probes (OTP, 1930), and English (fixed after two rounds).
@@ -248,7 +250,7 @@ What we learnt on 13 Dec: the phone transcriber set to Hindi writes English as H
 
 ## 12. Running it
 
-- **Server:** Cloud Run `roko-voice`, Mumbai (asia-south1). Deploy: `MIN_INSTANCES=1 PROJECT=gen-lang-client-0904259187 ./deploy/cloudrun.sh`. Every redeploy **wipes cases and `/proof`**.
+- **Server:** Cloud Run `roko-voice`, Mumbai (asia-south1). Deploy: `CPU_ALWAYS=1 MIN_INSTANCES=1 PROJECT=gen-lang-client-0904259187 ./deploy/cloudrun.sh` (drop `CPU_ALWAYS=1` after the finale). Every redeploy **wipes cases and `/proof`**.
 - **Key settings** (`.env`, never committed): `OUTCALL_MODE=live` (real offices allowed for trusted sessions), `INBOUND_CALLS=1` (people can call the Twilio number), the judge code, the console passcode.
 - **Test page:** `localhost:3001/help` pointed at the live server. Leave "The bank answers on this page" ticked unless you mean to call a real bank.
 - **Checking keys:** `api/scripts/check_keys.py` (masks everything).
@@ -261,16 +263,100 @@ What we learnt on 13 Dec: the phone transcriber set to Hindi writes English as H
 |---|---|---|
 | The number is a US number | Shows as international; can't dial Indian 1800 numbers or short codes | An Indian number needs business KYC (weeks) |
 | Gemini audio hangs on our key | Can't be a second transcriber | Google Cloud speech-to-text does all hearing |
-| Server CPU is throttled between requests | Startup voice warm-up times out; first use of a line can be slower | Always-on CPU (~$2–3/day) |
+| Server CPU costs money while always on | ~$2–3/day on Google Cloud | Redeploy without `CPU_ALWAYS=1` after the finale (warm-up then times out again, which is fine off-stage) |
 | Kannada, Telugu, Marathi lines are machine-written | Might sound odd to a native speaker | A native speaker listens before the stage |
 | Cases live in `/tmp` | Gone on redeploy | A database (Firestore) after the finale |
 | Echo | A phone near the laptop speakers may pick up the bank call | Keep the phone away or muted during the bank call |
-| Screenshots go to Gemini whole | An OTP in a screenshot reaches a model | Mask in the browser (to build) |
+| Screenshot masking relies on on-device OCR | A code it misses reaches Gemini | Tell people to crop; a stricter mask (all digit blocks) is a one-line change |
 | The public website is an older build | Judges scanning the QR see the old site | Redeploy Vercel when ready |
 
 ---
 
-## 14. Words used in this project
+## 14. Why Roko, and not a general AI agent
+
+A fair challenge: a general agent (Claude with tools, any browsing agent) can search ScamAdviser, call APIs, send emails, "do everything". Why build something narrower?
+
+**Because in this moment, "do everything" is the risk.**
+
+| A general agent | Roko |
+|---|---|
+| Finds "SBI customer care number" by searching the web, where fake helpline numbers are a known fraud route | Dials only from a checked list: each number with its source page and the date checked |
+| Reads the scam message as input, so a criminal's text sits inside its instructions and can steer it | Rules, the NEVER list and the guard are code; no message can change them |
+| Needs a screen, reading and typing | A phone call, in the person's language, that needs nothing installed |
+| Gives a generic trust score (ScamAdviser rates websites worldwide) | Checks India's own rules (RBI `.bank.in`, TRAI sender headers, the 1600 series) and acts on them: the RBI clock, the bank call, the letters |
+| Answers vary run to run; hard to audit | The same case gives the same answer, with the rule and its source |
+| Many model calls per task | ₹2.4–6 a call in production |
+
+**The honest concession.** A general agent is more flexible, and Roko could use one inside, behind the same guard: to read a long bank reply, to draft an unusual letter. The model was never the moat. The moat is the checked directory, the rules with sources, the guard, the phone line, and (later) the offices that agree to work with it.
+
+---
+
+## 15. Who it's for, and the size of it
+
+**The person:** minutes after money left their account, or holding a message they're unsure of. Often older, often not at ease with English phone menus, always frightened. They know they should "call the bank"; they don't know the real number, or what to say.
+
+**The moment that matters:** RBI's 3-working-day window. Report in time and, if it wasn't your fault, you lose nothing. Miss it and the loss can become yours.
+
+**The size:** 1930 took 32.4 million calls in 2025, and ₹22,495 crore was reported lost (`docs/COSTS.md`). At ₹2.4–6 a call, Roko at that volume would cost ₹8–20 crore a year: under 0.1% of the money reported lost.
+
+**The field:** in this hackathon about 45 teams built a "describe it, hear SCAM or CAREFUL" checker, and about 20 help after money is lost, mostly by drafting a 1930 complaint. None of the strong ones runs a real phone line or calls the real office (benchmark of public entries, 12 Dec).
+
+---
+
+## 16. The other side of Roko: selling to offices
+
+The person-facing Roko stays **free**: that's how it earns trust. The engine underneath is what offices could buy. This is a plan; no office has agreed to anything yet.
+
+### Product 1: "Roko-ready", an add-on for offices that already have a call centre
+
+For banks, electricity boards, telecoms.
+
+| Capability | What it gives the office |
+|---|---|
+| **A structured case, not a panicked call** | When Roko calls, the office's system receives the case first: amount, time, reference, account ending, and what the person approved Roko to say. The agent starts with facts, not "please repeat" |
+| **"Is this really from you?"** | The office registers its own numbers, sender headers, domains and UPI IDs. Roko's checker can then say "this is really MSEDCL's" or "this isn't", from the office's own data |
+| **The guard as a service** | The office's own bot or IVR runs outgoing lines through Roko's guard: never asks for an OTP, never promises money, never reads out unapproved digits |
+| **Clock alerts** | Which reports are still inside RBI's 3-day window, so they're handled first |
+
+### Product 2: a full voice front desk
+
+For offices with no local-language call centre: cooperative banks, smaller electricity boards, municipal offices, labour departments.
+
+- Answers in Hindi, Marathi, Kannada, Telugu and English (Tamil and Bengali in beta).
+- Takes the case by voice, reads back what it understood, files it in the office's system.
+- The same templates-plus-guard design, so the office knows exactly what it will and won't say.
+
+### How it could be priced (to test, not decided)
+
+- Add-on: per structured case received, or per month for the "is this from you?" registry.
+- Front desk: per resolved call, compared against what a human agent minute costs the office.
+
+### The conflict to design out
+
+If offices pay, Roko must stay on the person's side. Three rules: the person side stays free; the rules Roko uses are public; an office only receives what the person said yes to sending.
+
+---
+
+## 17. Roadmap
+
+**First week after the finale**
+- An Indian phone number (Exotel or Plivo; business KYC takes days). Then Indian toll-free lines and short codes become reachable.
+- A native speaker reviews the Marathi, Kannada, Telugu, Tamil and Bengali lines.
+- Cases in a database (Firestore) instead of `/tmp`.
+- Always-on CPU off until there are users.
+
+**First month**
+- One pilot: a bank's fraud desk, or one state's 1930 or consumer helpline.
+- Shield's phone merge tried on real carriers; family alert and handoff tried on real phones.
+- A new held-out message set, scored before tuning.
+
+**After that**
+- The office-side add-on (§16) with the pilot partner.
+- More offices in the checked directory: each one is data and rules, not new code.
+
+---
+
+## 18. Words used in this project
 
 - **Call me:** Roko rings your phone so you can talk to it.
 - **Leg:** one side of a call Roko places (phone, second phone, browser).

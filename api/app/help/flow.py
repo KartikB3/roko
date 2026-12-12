@@ -152,6 +152,16 @@ class HelpFlow:
                 and said.language != self.case.language):
             self.case.language = said.language
             await self.emit("language", {"language": said.language})
+        if not said.sensitive:
+            from .langask import asked_language
+            want = asked_language(text)
+            if want and want in L.LANGS:
+                self.case.language = want
+                await self.emit("language", {"language": want})
+                await self.decide(f"Person asked to talk in {want}")
+                await self.say("P_LANG_OK")
+                await self.repeat_question()
+                return
         if said.sensitive:
             await self.emit("flag", {"kind": "sensitive", "what": said.sensitive})
             await self.decide(f"{said.sensitive.upper()} read out: stopped, removed from the transcript, never sent to a model")
@@ -990,6 +1000,9 @@ class HelpFlow:
                  {"mera", "मेरा", "malik", "मालिक", "my", "boss", "employer", "is", "hai", "है", "ka", "का", "naam",
                   "नाम", "the", "seth", "सेठ", "company", "कंपनी", "owner", "maza", "माझा", "मालक", "aahe", "आहे"}]
         name = " ".join(words[:3]).strip(" .,।") or ""
+        from .langask import english_in_devanagari
+        if re.search(r"\b(can|could|you|talk|hello|hi|what|please|speak)\b", name.lower()) or english_in_devanagari(name):
+            name = ""                               # "can you talk" is a question, not a company
         if not name and self._try("employer") < 2:
             await self.say("P_UNCLEAR", ask=True)
             return

@@ -228,6 +228,11 @@ LINES: dict[str, dict[str, str]] = {
         "en": "One more thing: also report it today on 1930 or cybercrime.gov.in. The amount, time and who it went to are on your screen. I don't dial 1930 myself; you'll need to do that.",
         "mr": "अजून एक: आजच 1930 वर किंवा cybercrime.gov.in वरही तक्रार करा. रक्कम, वेळ आणि पैसे कोणाला गेले ते तुमच्या स्क्रीनवर आहे. मी स्वतः 1930 लावत नाही, ते तुम्हाला करावं लागेल.",
     },
+    "P_LANG_OK": {
+        "hi": "ठीक है, अब हिंदी में बात करते हैं।",
+        "en": "Sure, let's talk in English.",
+        "mr": "ठीक आहे, आता मराठीत बोलूया.",
+    },
     "P_STOP_SENSITIVE": {
         "hi": "रुकिए! OTP या PIN किसी को मत बताइए, मुझे भी नहीं।",
         "en": "Stop! Never share an OTP or PIN with anyone, not even me.",

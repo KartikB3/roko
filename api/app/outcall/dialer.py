@@ -130,6 +130,21 @@ async def twilio_call(oc: OfficeCall, to: str) -> None:
     oc.twilio_sid = r.json().get("sid")
 
 
+async def send_digits(oc: OfficeCall, digits: str) -> None:
+    """Press keys in a company's phone menu: Twilio plays the tones (out of band, so they survive any
+    codec), then the call goes back to Roko's stream, which picks up where it left off."""
+    base = settings.public_base_url
+    stream = base.replace("https://", "wss://").replace("http://", "ws://") + "/twilio/office-stream"
+    safe = "".join(ch for ch in digits if ch in "0123456789*#")[:4]
+    twiml = (f'<Response><Play digits="w{safe}"/><Connect><Stream url="{escape(stream)}">'
+             f'<Parameter name="oc" value="{oc.id}"/><Parameter name="token" value="{oc.token()}"/>'
+             f'<Parameter name="resume" value="1"/></Stream></Connect></Response>')
+    oc.reconnecting = True
+    r = await client().post(f"https://api.twilio.com/2010-04-01/Accounts/{settings.twilio_account_sid}/Calls/{oc.twilio_sid}.json",
+                            data={"Twiml": twiml}, auth=(settings.twilio_account_sid, settings.twilio_auth_token), timeout=10)
+    r.raise_for_status()
+
+
 async def twilio_say_call(to: str, text: str, lang: str) -> None:
     """A short call back to the person that reads out the answer (Twilio's own voice)."""
     code = {"hi": "hi-IN", "en": "en-IN", "mr": "mr-IN", "kn": "kn-IN", "te": "te-IN"}.get(lang, "hi-IN")

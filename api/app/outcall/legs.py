@@ -122,7 +122,10 @@ async def phone_stream(ws: WebSocket) -> None:
                 oc.play = play
                 oc.leg = "phone"
                 oc.hangup_leg = close
-                asyncio.create_task(oc.answer())
+                if params.get("resume") == "1":
+                    oc.reconnecting = False      # back from playing key tones: carry on listening to the menu
+                else:
+                    asyncio.create_task(oc.answer())
             elif ev == "media" and oc:
                 frame = base64.b64decode(msg["media"]["payload"])
                 r = vad.feed(frame, roko_speaking=oc.speaking)
@@ -145,7 +148,7 @@ async def phone_stream(ws: WebSocket) -> None:
     except Exception as e:
         log.exception("office stream error: %s", e)
     finally:
-        if oc and not oc.ended:
+        if oc and not oc.ended and not oc.reconnecting:
             await oc.hung_up()
 
 

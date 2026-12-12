@@ -316,3 +316,55 @@ def test_shield_rings_you_to_be_merged_into_the_suspicious_call(phone_line):
                 _t.sleep(0.02)
             assert sess is not None and sess.kind == "shield" and sess.flow.name == "Kamala"
             ws.send_text(_json.dumps({"event": "stop"}))
+
+
+def test_key_tones_swap_the_office_stream_without_ending_the_call(phone_line):
+    """Pressing a key in a phone menu: Twilio plays the tone, then a new stream resumes the same call."""
+    import json as _json
+    from app.help import cases as C
+    from app.outcall.office import OfficeCall
+    with TestClient(app) as c:
+        case = C.new_case("ivr-test", "en", "+919812345678")
+        plan = C.Plan(purpose="verify", qkind="kyc_general", office_id="sbi", office_name="State Bank of India",
+                      number_display="080 2659 9990", dial="+918026599990", question_en="does SBI send KYC links?",
+                      question_hi="क्या SBI KYC लिंक भेजता है?", person_lang="en", menu=True)
+        oc = OfficeCall(case, plan)
+        oc.twilio_sid = "CAivr"
+        with c.websocket_connect("/twilio/office-stream") as ws:
+            ws.send_text(_json.dumps({"event": "start", "start": {"streamSid": "MZa", "customParameters": {"oc": oc.id, "token": oc.token()}}}))
+            import time as _t
+            for _ in range(50):
+                if oc.state == "MENU":
+                    break
+                _t.sleep(0.02)
+            assert oc.state == "MENU" and oc.leg == "phone"
+            oc.reconnecting = True                     # what dialer.send_digits sets before Twilio swaps the stream
+            ws.send_text(_json.dumps({"event": "stop"}))
+        _t.sleep(0.1)
+        assert not oc.ended                            # the old stream closing didn't end the call
+        with c.websocket_connect("/twilio/office-stream") as ws2:
+            ws2.send_text(_json.dumps({"event": "start", "start": {"streamSid": "MZb", "customParameters":
+                                       {"oc": oc.id, "token": oc.token(), "resume": "1"}}}))
+            for _ in range(50):
+                if not oc.reconnecting:
+                    break
+                _t.sleep(0.02)
+            assert not oc.reconnecting and oc.state == "MENU" and not oc.ended
+            ws2.send_text(_json.dumps({"event": "stop"}))
+        _t.sleep(0.1)
+        assert oc.ended                                # a stop that isn't a key swap is the line going down
+
+
+async def test_send_digits_redirects_the_call_with_tones_then_the_stream(phone_line):
+    from app.help import cases as C
+    from app.outcall import dialer
+    from app.outcall.office import OfficeCall
+    with TestClient(app):
+        case = C.new_case("ivr-test2", "en", "+919812345678")
+        plan = C.Plan(purpose="verify", qkind="kyc_general", office_id="sbi", office_name="SBI", number_display="x", dial="x", menu=True)
+        oc = OfficeCall(case, plan)
+        oc.twilio_sid = "CAivr2"
+        await dialer.send_digits(oc, "1")
+        sent = phone_line.calls[-1]
+        assert phone_line.urls[-1].endswith("/Calls/CAivr2.json")
+        assert '<Play digits="w1"/>' in sent["Twiml"] and 'name="resume" value="1"' in sent["Twiml"] and oc.reconnecting

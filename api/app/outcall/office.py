@@ -80,6 +80,12 @@ class OfficeCall:
         # set by the help flow: true when both this call and the person's are real phone calls,
         # so a "yes, I'm coming" or "only the account holder" ends with the two joined
         self.can_join: Callable[[], bool] = lambda: False
+        # phone menus (company lines): what Roko has pressed, and how it's getting on
+        self.menu_done: set[str] = set()
+        self.presses = 0
+        self.menu_waits = 0
+        self.menu_inputs = 0
+        self.reconnecting = False              # true while Twilio swaps the stream to play key tones
         OFFICE_CALLS[self.id] = self
 
     # ---------- what pages see ----------
@@ -180,14 +186,82 @@ class OfficeCall:
             if self._ring_task:
                 self._ring_task.cancel()
             self.answered_at = time.monotonic()
-            await self.set_state("INTRO")
-            intro = {"verify": "O_INTRO", "wages": "O_INTRO_EMPLOYER", "family": "O_INTRO_FAMILY"}[self.plan.purpose]
-            await self.say(intro)
-            await self.set_state("ASK")
-            await self._ask()
-            await self.set_state("LISTEN")
             self.last_heard = time.monotonic()
+            if self.plan.menu and self.leg == "phone":
+                # A company line: listen first. A menu gets keys pressed; a person gets the introduction.
+                await self.set_state("MENU")
+                self._tick_task = asyncio.create_task(self._ticker())
+                return
+            await self._greet()
+
+    async def _greet(self) -> None:
+        await self.set_state("INTRO")
+        intro = {"verify": "O_INTRO", "wages": "O_INTRO_EMPLOYER", "family": "O_INTRO_FAMILY"}[self.plan.purpose]
+        await self.say(intro)
+        await self.set_state("ASK")
+        await self._ask()
+        await self.set_state("LISTEN")
+        self.last_heard = time.monotonic()
+        if not self._tick_task or self._tick_task.done():
             self._tick_task = asyncio.create_task(self._ticker())
+
+    # ---------- phone menus ----------
+
+    async def _menu(self, text: str) -> None:
+        """A prompt heard while Roko is still in a company's phone menu."""
+        from . import ivr
+        p = ivr.read(text)
+        self.transcript.append({"who": "office", "text": text, "act": "menu:" + p.kind})
+        await self.emit("office_heard", {"who": "office", "text": text, "act": "menu:" + p.kind, "answer": None})
+        if p.kind == "human":
+            await self.emit("office_menu", {"state": "person", "detail": "A person answered."})
+            h = await hear(text, self.plan.purpose, self.plan.question_en, self.case.now())
+            await self._greet()
+            if h.act in ("secret", "who") or h.answer not in (None, "unclear"):
+                await self._decide(text, h)     # they opened with something that needs an answer (an OTP ask, "who is this?")
+            return
+        if p.kind == "hold":
+            await self.set_state("MENU_HOLD")
+            await self.emit("office_menu", {"state": "hold", "detail": "On hold for a person."})
+            return
+        if p.kind == "input":
+            self.menu_inputs += 1
+            if self.menu_inputs == 2 and "0" not in self.menu_done:
+                await self.press("0", "the menu wants an account number; trying 0 for a person")
+            elif self.menu_inputs >= 3:
+                await self.finish(Heard(answer="need_person"), reason="menu_needs_account", say_bye=False)
+            return
+        pick = ivr.choose(p, self.lang, self.menu_done)
+        if pick:
+            key, why = pick
+            self.menu_done.add("lang" if why == "lang" else key)
+            await self.press(key, "language" if why == "lang" else why)
+            return
+        self.menu_waits += 1
+        if self.menu_waits >= 3:
+            if "0" not in self.menu_done:
+                self.menu_waits = 0
+                await self.press("0", "no option for a person; trying 0")
+            else:
+                await self.finish(Heard(answer="need_person"), reason="menu_no_way_through", say_bye=False)
+
+    async def press(self, key: str, why: str) -> None:
+        """Send a key tone. On a phone call, Twilio plays it (out of band) and reconnects the stream."""
+        self.presses += 1
+        self.menu_done.add(key)
+        await self.set_state("MENU")
+        self.transcript.append({"who": "roko", "text": f"(pressed {key})", "key": "O_DTMF", "gloss": why})
+        await self.emit("office_dtmf", {"key": key, "why": why})
+        if self.presses > 8:
+            await self.finish(Heard(answer="need_person"), reason="menu_too_deep", say_bye=False)
+            return
+        if self.leg == "phone" and self.twilio_sid:
+            from . import dialer
+            try:
+                await dialer.send_digits(self, key)
+            except Exception as e:
+                log.warning("could not send key tones: %r", e)
+                self.reconnecting = False
 
     async def _ask(self) -> None:
         text = self._q()
@@ -219,6 +293,18 @@ class OfficeCall:
         try:
             while not self.ended:
                 await asyncio.sleep(1)
+                if self.state in ("MENU", "MENU_HOLD"):
+                    quiet = time.monotonic() - self.last_heard
+                    if self.state == "MENU" and not self.transcript and quiet > 5:
+                        async with self.lock:
+                            await self._greet()      # nothing was said: a person picked up and is waiting
+                        continue
+                    if time.monotonic() - (self.answered_at or self.started) > settings.office_call_seconds or \
+                            quiet > (120 if self.state == "MENU_HOLD" else 30):
+                        async with self.lock:
+                            await self.finish(Heard(answer="need_person"), reason="menu_no_person", say_bye=False)
+                        return
+                    continue
                 if self.speaking or self.state not in ("LISTEN", "HOLD", "REF"):
                     continue
                 quiet = time.monotonic() - self.last_heard
@@ -252,6 +338,9 @@ class OfficeCall:
             if self.ended:
                 return
             if self.state == "RINGING":
+                return
+            if self.state in ("MENU", "MENU_HOLD"):
+                await self._menu(text)
                 return
             now = self.case.now()
             h = await hear(text, self.plan.purpose, self.plan.question_en, now)

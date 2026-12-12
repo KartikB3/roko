@@ -49,6 +49,7 @@ class Plan:
     question_local: str = ""       # the same question in the person's language, for the approval
     person_lang: str = "hi"
     approved_at: Optional[str] = None
+    menu: bool = False              # a company line that answers with a phone menu first (banks, shops, telecoms)
 
     def approved_digits(self) -> set[str]:
         out = set()

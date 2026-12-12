@@ -294,6 +294,12 @@ export function reduceOffice(o: OfficeView | null, e: CallEvent): OfficeView {
     case "office_heard":
       n.lines = [...cur.lines, { who: "office", text: e.text, gloss: e.gloss, answer: e.answer, act: e.act }];
       break;
+    case "office_dtmf":
+      n.lines = [...cur.lines, { who: "roko", text: `Pressed ${e.key} on the phone menu`, gloss: e.why, key: "O_DTMF" }];
+      break;
+    case "office_menu":
+      n.lines = [...cur.lines, { who: "office", text: e.detail, act: `menu:${e.state}` }];
+      break;
     case "office_blocked":
       n.blocked = cur.blocked + 1;
       break;

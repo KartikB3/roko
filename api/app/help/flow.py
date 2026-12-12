@@ -507,7 +507,7 @@ class HelpFlow:
                       number_display=num.get("display", ""), dial=num.get("dial"), source=e.get("source"),
                       checked=e.get("checked"), first_name=name, facts={fkey: fval} if fval else {},
                       question_en=q["en"], question_hi=q["hi"], question_local=L.pick(q, self.lang),
-                      person_lang=self.lang)
+                      person_lang=self.lang, menu=bool(e.get("ivr", e.get("kind") in ("bank", "shop", "telecom"))))
         await self.propose(plan, "P_PLAN", office=e.get("name", ""), number=num.get("display", ""),
                            site=site_of(e.get("source")), name=name or {"hi": "आप", "en": "you", "mr": "तुम्ही", "kn": L.word("you", "kn"), "te": L.word("you", "te")},
                            question={lng: q[lng][:1].upper() + q[lng][1:] for lng in q})

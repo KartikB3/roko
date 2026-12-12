@@ -89,7 +89,7 @@ TWO_PART = {"co.in", "gov.in", "nic.in", "bank.in", "fin.in", "org.in", "net.in"
 SPOKEN = [(r"\s+(dot|डॉट|ಡಾಟ್|డాట్)\s+", "."), (r"\s+(dash|hyphen|डैश|ಡ್ಯಾಶ್|డాష్)\s+", "-"),
           (r"\s+(slash|स्लैश|ಸ್ಲ್ಯಾಶ್|స్లాష్)\s+", "/"), (r"\s+(at the rate|at)\s+(?=\w+\s*(dot|\.))", "@")]
 URL_RE = re.compile(r"(?i)\b((?:https?://)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24}|\d{1,3})(?::\d+)?(?:/[^\s\"'<>]*)?)")
-HEADER_RE = re.compile(r"\b([A-Z]{2})-([A-Z0-9]{6})(?:-([PSTG]))?\b")
+HEADER_RE = re.compile(r"\b([A-Z]{2})-([A-Za-z0-9]{3,9})(?:-([PSTG]))?\b")
 PHONE_RE = re.compile(r"(?<!\d)(\+?\d[\d\s-]{8,15}\d)(?!\d)")
 UPI_RE = re.compile(r"\b[\w.\-]{2,64}@[a-zA-Z]{2,32}\b")
 
@@ -247,6 +247,29 @@ def lookalike_of(domain: str) -> Optional[str]:
     return None
 
 
+SECRET = r"(\botp\b|ओटीपी|ಒಟಿಪಿ|ఓటీపీ|\bpin\b|\bcvv\b|password|पासवर्ड)"
+ASK = r"(share|bata|batao|batana|bataiye|bata do|bhejo|bhej do|send|tell|forward|read out|dijiye|बताओ|बताइए|बता दो|भेजो|भेज दो|ಹೇಳಿ|ಕಳುಹಿಸಿ|చెప్పండి|పంపండి)"
+NEG = r"(do not|don't|dont|never|not to|mat|na|nahi|नहीं|मत|न|ಬೇಡ|ಮಾಡಬೇಡಿ|వద్దు|చెప్పకండి|ಹೇಳಬೇಡಿ)"
+
+
+def asks_for_secret(s: str) -> bool:
+    """Someone asking you for an OTP, PIN, CVV or password, not a bank delivering one or warning you."""
+    if not re.search(SECRET, s) or not re.search(ASK, s):
+        return False
+    delivered = re.search(r"(otp|code|ओटीपी).{0,40}\b\d{4,8}\b|\b\d{4,8}\b.{0,40}(otp|code|ओटीपी)", s)
+    for m in re.finditer(ASK, s):
+        around = s[max(0, m.start() - 25): m.end() + 12]
+        if re.search(NEG + r"\W+(\w+\W+)?" + ASK, around) or re.search(ASK + r"\W+(\w+\W+)?" + NEG + r"\b", around) \
+                or re.search(r"(with|to) (anyone|no one|nobody|anybody)|kisi ko|किसी को|ಯಾರಿಗೂ|ఎవరికీ", around):
+            continue                                   # "do not share it with anyone", "kisi ko mat bataiye"
+        if delivered and re.search(r"driver|rider|delivery (partner|agent|executive)|at (the )?(counter|store|branch)", s):
+            continue                                   # a ride or delivery code you're meant to give in person
+        if delivered and not re.search(r"(call|whatsapp|reply|sms|send).{0,30}(this|the|our|below|given) (number|link|executive|officer)|to (this|our) number|पर भेज|नंबर पर", s):
+            continue                                   # an OTP message itself, not someone asking for it
+        return True
+    return False
+
+
 def run(f: Found) -> list[Check]:
     out: list[Check] = []
     s = norm(f.text)
@@ -336,7 +359,7 @@ def run(f: Found) -> list[Check]:
                          "It asks you to call a personal mobile number. Real offices give their official helpline, not an officer's own phone.", weight=2))
 
     # What it asks for
-    if re.search(r"\botp\b|ओटीपी|ಒಟಿಪಿ|ఓటీపీ|\bpin\b|cvv", s) and re.search(r"share|bata|batao|bhejo|send|tell|दो|बताओ|भेजो|ಹೇಳಿ|చెప్ప", s):
+    if asks_for_secret(s):
         out.append(Check("asks_otp", "What it asks", "fail", "It asks for an OTP, PIN or CVV. No real bank, company or officer ever asks for these.", weight=2))
     if re.search(r"(enter|daalo|dalo|डालो|डालें|ನಮೂದಿಸಿ|ఎంటర్).{0,30}(upi )?pin.{0,40}(receive|paane|पाने|प्राप्त|refund|cashback)", s) or \
             re.search(r"(receive|get|paane).{0,30}(money|paise|refund|cashback).{0,40}(enter|daalo).{0,10}pin", s):
@@ -354,8 +377,20 @@ def run(f: Found) -> list[Check]:
     if re.search(r"task|like (and|&) subscribe|youtube like|rating task|part.?time job|work from home.{0,30}(earn|₹|rs)|daily income", s) and re.search(
             r"earn|kamao|कमाओ|₹|rs\.?|income|commission", s):
         out.append(Check("task_job", "What it offers", "fail", "Paid 'tasks' like liking videos are a known trap: small payouts first, then you're asked to invest and the money is gone.", weight=2))
-    if re.search(r"sent by mistake|galti se|गलती से|wrong transfer|return (the )?money|paise wapas", s) and re.search(r"upi|₹|rs|paise|पैसे|money", s):
-        out.append(Check("mistake_refund", "What it asks", "warn", "'Money sent to you by mistake, please return it' is a common trick. Check your bank app yourself before sending anything back.", weight=1))
+    if re.search(r"sent by mistake|by mistake|galti se|गलती से|wrong transfer|return (the |it|my )?money|paise wapas|wapas kar|return it", s) and \
+            re.search(r"upi|₹|rs|paise|पैसे|money", s):
+        to_someone = bool(f.upi or [p for p in f.phones if _indian_mobile(p)] or f.sender_phone)
+        out.append(Check("mistake_refund", "What it asks", "fail" if to_someone else "warn",
+                         "'I sent you money by mistake, please return it' is a common trick: the 'credit' message is usually fake. "
+                         "Check your bank app yourself; if money really came, your bank can reverse it.",
+                         weight=2 if to_someone else 1))
+    if not any(c.id == "apk" for c in out) and re.search(r"\.apk\b|apk file|एपीके", s):
+        out.append(Check("apk", "What it sends", "fail", "It sends an app file (.apk). Banks, couriers and government offices never send apps by message: installing one can hand your phone to a stranger.", weight=2))
+    if re.search(r"fedex|dhl|courier|parcel|package|पार्सल|कूरियर|ಪಾರ್ಸೆಲ್|ಕೊರಿಯರ್|పార్సిల్|కొరియర్", s) and \
+            re.search(r"drugs|narcotic|passports|illegal|contraband|ड्रग्स|नशीले|ಡ್ರಗ್ಸ್|డ్రగ్స్", s):
+        out.append(Check("courier_drugs", "What it claims", "fail",
+                         "'Your parcel has drugs, the police will call you' is how digital-arrest scams begin. Couriers don't do this, and police don't question anyone over a call.",
+                         SRC["digital_arrest"], 2))
     if f.claims_utility and re.search(r"tonight|today|आज रात|aaj raat|9[:.]30|disconnect|kat jayega|कट जाएगा|ಇವತ್ತು|ఈ రోజు|ఈరోజు", s) and (
             mobiles or f.links):
         out.append(Check("utility_tonight", "What it claims", "fail", "Electricity boards don't cut power overnight by SMS and ask you to call an officer or open a link. Pay only on your board's own app or site.", weight=2))

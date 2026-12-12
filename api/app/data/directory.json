@@ -96,7 +96,7 @@
     {
       "id": "sbi", "name": "State Bank of India", "kind": "bank", "region": "India",
       "aliases": ["sbi", "state bank", "स्टेट बैंक", "एसबीआई", "स्टेट बँक", "ಎಸ್ಬಿಐ", "ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್", "ఎస్బీఐ", "స్టేట్ బ్యాంక్"],
-      "numbers": [{"display": "1800 1234", "dial": "+9118001234", "type": "toll_free"}, {"display": "1800 2100", "dial": "+9118002100", "type": "toll_free"}],
+      "numbers": [{"display": "1800 1234", "dial": "+9118001234", "type": "toll_free"}, {"display": "1800 2100", "dial": "+9118002100", "type": "toll_free"}, {"display": "080 2659 9990", "dial": "+918026599990", "type": "landline", "note": "SBI's toll number, reachable from landlines and mobiles in India and abroad", "source": "https://retail.sbi.bank.in/npersonal/contact_us.html"}],
       "hours": "24x7",
       "source": "https://sbi.bank.in/web/customer-care/contact-us/", "status": "checked", "checked": "2026-12-10",
       "can_check": ["kyc_pending", "account_block_notice", "message_genuine"],
@@ -111,7 +111,7 @@
     {
       "id": "hdfc", "name": "HDFC Bank", "kind": "bank", "region": "India",
       "aliases": ["hdfc", "एचडीएफसी", "ಎಚ್ಡಿಎಫ್ಸಿ", "హెచ్డీఎఫ్సీ"],
-      "numbers": [{"display": "1800 1600", "dial": "+9118001600", "type": "toll_free"}, {"display": "1800 2600", "dial": "+9118002600", "type": "toll_free"}],
+      "numbers": [{"display": "1800 1600", "dial": "+9118001600", "type": "toll_free"}, {"display": "1800 2600", "dial": "+9118002600", "type": "toll_free"}, {"display": "+91 22 6160 6160", "dial": "+912261606160", "type": "landline", "note": "for HDFC Bank customers travelling abroad", "source": "https://hdfc.bank.in/contact-us/customer-care"}],
       "hours": "IVR 24x7; agents 8am to 8pm",
       "source": "https://hdfc.bank.in/contact-us/customer-care", "status": "checked", "checked": "2026-12-10",
       "can_check": ["kyc_pending", "account_block_notice", "message_genuine"],
@@ -126,7 +126,7 @@
     {
       "id": "icici", "name": "ICICI Bank", "kind": "bank", "region": "India",
       "aliases": ["icici", "आईसीआईसीआई", "ಐಸಿಐಸಿಐ", "ఐసీఐసీఐ"],
-      "numbers": [{"display": "1800 1080", "dial": "+9118001080", "type": "toll_free"}],
+      "numbers": [{"display": "1800 1080", "dial": "+9118001080", "type": "toll_free"}, {"display": "+91 22 3366 7777", "dial": "+912233667777", "type": "landline", "note": "for ICICI Bank's domestic customers travelling overseas", "source": "https://www.icici.bank.in/customer-care"}],
       "hours": "24x7",
       "source": "https://www.icici.bank.in/customer-care", "status": "checked", "checked": "2026-12-10",
       "can_check": ["kyc_pending", "account_block_notice", "message_genuine"],
@@ -335,6 +335,7 @@
       "facts": [],
       "ladder": [],
       "roko_dials": true
-    }
+    },
+    {"id": "flipkart", "name": "Flipkart", "kind": "shop", "region": "India", "aliases": ["flipkart", "फ्लिपकार्ट", "ಫ್ಲಿಪ್ಕಾರ್ಟ್", "ఫ్లిప్‌కార్ట్", "flipkart care"], "numbers": [{"display": "044 4561 4700", "dial": "+914445614700", "type": "landline"}], "hours": "see the Help Centre", "source": "https://www.flipkart.com/pages/grievance-redressal-mechanism", "status": "checked", "checked": "2026-12-12", "note": "Flipkart's grievance page gives 044-45614700 as its contact number. Its Help Centre (app or site) is the first way in.", "can_check": ["message_genuine"], "facts": [], "ladder": [], "roko_dials": true}
   ]
 }

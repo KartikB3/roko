@@ -290,3 +290,17 @@ def test_family_alert_rings_once_after_a_scam(monkeypatch):
     assert j["family_alert"] is None
     assert c.delete("/api/family", params={"visitor_id": "fam-1"}).json()["removed"]
     assert c.get("/api/family", params={"visitor_id": "fam-1"}).json()["family"] is None
+
+
+def test_roko_offers_the_number_its_line_can_actually_ring(monkeypatch):
+    from app import directory
+    from app.config import settings
+    monkeypatch.setattr(settings, "twilio_number", "+19843335620")       # a US line can't reach 1800 numbers
+    assert directory.first_number(directory.get("sbi"))["dial"] == "+918026599990"
+    assert directory.first_number(directory.get("hdfc"))["dial"] == "+912261606160"
+    assert directory.first_number(directory.get("flipkart"))["dial"] == "+914445614700"
+    monkeypatch.setattr(settings, "twilio_number", "+918000000000")       # an Indian number would use the toll-free line
+    assert directory.first_number(directory.get("sbi"))["dial"] == "+9118001234"
+    for eid in ("sbi", "hdfc", "icici", "flipkart"):
+        e = directory.get(eid)
+        assert directory.dialable(e) and all(n.get("source") or e.get("source") for n in e["numbers"])

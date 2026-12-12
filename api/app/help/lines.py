@@ -399,6 +399,14 @@ QUESTIONS: dict[str, dict[str, str]] = {
     },
 }
 
+QUESTIONS["shop_general"] = {
+    "en": "does {office} ask customers to pay, or to share an OTP, through a link or a personal phone number?",
+    "hi": "क्या {office} ग्राहकों से किसी लिंक या निजी फ़ोन नंबर के ज़रिए पैसे या OTP माँगता है?",
+    "mr": "{office} ग्राहकांकडून एखाद्या लिंकवरून किंवा खासगी फोन नंबरवरून पैसे किंवा OTP मागतं का?",
+    "kn": "{office} ಗ್ರಾಹಕರಿಂದ ಲಿಂಕ್ ಅಥವಾ ಖಾಸಗಿ ಫೋನ್ ನಂಬರ್ ಮೂಲಕ ಹಣ ಅಥವಾ OTP ಕೇಳುತ್ತದೆಯಾ?",
+    "te": "{office} కస్టమర్ల నుండి లింక్ లేదా వ్యక్తిగత ఫోన్ నంబర్ ద్వారా డబ్బు లేదా OTP అడుగుతుందా?",
+}
+
 LABELS = {
     "consumer_number": {"hi": "कंज़्यूमर नंबर", "en": "consumer number", "mr": "ग्राहक क्रमांक"},
     "account_last4": {"hi": "खाते के आख़िरी 4 अंक", "en": "last 4 digits of the account", "mr": "खात्याचे शेवटचे 4 अंक"},
@@ -421,6 +429,15 @@ SAID_NO = {
     "sim_general": {"hi": "वे निजी नंबर से ऐसे कॉल या मैसेज नहीं करते।", "en": "they don't call or message from personal numbers about that.",
                     "mr": "ते खासगी नंबरवरून असे फोन किंवा मेसेज करत नाहीत."},
 }
+
+SAID_NO["shop_general"] = {
+    "en": "they never ask for payment or an OTP through links or personal numbers.",
+    "hi": "वे लिंक या निजी नंबर से कभी पैसे या OTP नहीं माँगते।",
+    "mr": "ते लिंक किंवा खासगी नंबरवरून कधीच पैसे किंवा OTP मागत नाहीत.",
+    "kn": "ಅವರು ಲಿಂಕ್ ಅಥವಾ ಖಾಸಗಿ ನಂಬರ್ ಮೂಲಕ ಎಂದಿಗೂ ಹಣ ಅಥವಾ OTP ಕೇಳುವುದಿಲ್ಲ.",
+    "te": "వారు లింక్ లేదా వ్యక్తిగత నంబర్ ద్వారా ఎప్పుడూ డబ్బు గానీ OTP గానీ అడగరు.",
+}
+
 
 MONTHS = {
     "january": ("जनवरी", "January"), "february": ("फ़रवरी", "February"), "march": ("मार्च", "March"),

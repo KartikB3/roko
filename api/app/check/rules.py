@@ -45,7 +45,7 @@ BRANDS: dict[str, dict] = {
     "canara": {"name": "Canara Bank", "kind": "bank", "tokens": ["canara", "केनरा", "ಕೆನರಾ"], "official": ["canarabank.com", "canarabank.bank.in"]},
     "amazon": {"name": "Amazon", "kind": "shop", "tokens": ["amazon", "अमेज़न", "अमेजन", "ಅಮೆಜಾನ್", "అమెజాన్"],
                "official": ["amazon.in", "amazon.com", "amazonpay.in"]},
-    "flipkart": {"name": "Flipkart", "kind": "shop", "tokens": ["flipkart", "फ्लिपकार्ट", "ಫ್ಲಿಪ್ಕಾರ್ಟ್", "ఫ్లిప్‌కార్ట్"],
+    "flipkart": {"name": "Flipkart", "kind": "shop", "dir": "flipkart", "tokens": ["flipkart", "फ्लिपकार्ट", "ಫ್ಲಿಪ್ಕಾರ್ಟ್", "ఫ్లిప్‌కార్ట్"],
                  "official": ["flipkart.com"]},
     "indiapost": {"name": "India Post", "kind": "post", "dir": "india_post",
                   "tokens": ["india post", "indiapost", "speed post", "post office", "इंडिया पोस्ट", "डाक", "ಅಂಚೆ", "తపాలా"],

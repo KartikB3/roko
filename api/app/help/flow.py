@@ -36,6 +36,7 @@ QKIND_FOR_KIND = {
     "bank": ("kyc", "kyc_general"),
     "post": ("parcel", "parcel_general"),
     "telecom": (None, "sim_general"),
+    "shop": (None, "shop_general"),
 }
 
 

@@ -75,7 +75,14 @@ def dialable(entry: dict) -> bool:
 
 
 def first_number(entry: dict) -> Optional[dict]:
+    """The number Roko would actually ring: our line is international (a US Twilio number), which
+    can't reach Indian toll-free numbers or short codes, so a published landline or mobile comes first."""
     nums = entry.get("numbers") or []
+    from .config import settings
+    if not settings.twilio_number.startswith("+91"):
+        for n in nums:
+            if n.get("type") in ("landline", "mobile") and str(n.get("dial", "")).startswith("+"):
+                return n
     return nums[0] if nums else None
 
 

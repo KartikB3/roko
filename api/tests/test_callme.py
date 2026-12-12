@@ -355,10 +355,11 @@ def test_key_tones_swap_the_office_stream_without_ending_the_call(phone_line):
         assert oc.ended                                # a stop that isn't a key swap is the line going down
 
 
-async def test_send_digits_redirects_the_call_with_tones_then_the_stream(phone_line):
+async def test_send_digits_redirects_the_call_with_tones_then_the_stream(phone_line, monkeypatch):
     from app.help import cases as C
     from app.outcall import dialer
     from app.outcall.office import OfficeCall
+    monkeypatch.setattr(dialer, "client", lambda: phone_line)      # dialer holds its own reference to the client
     with TestClient(app):
         case = C.new_case("ivr-test2", "en", "+919812345678")
         plan = C.Plan(purpose="verify", qkind="kyc_general", office_id="sbi", office_name="SBI", number_display="x", dial="x", menu=True)

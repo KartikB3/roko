@@ -104,3 +104,12 @@ async def test_a_dotted_upi_id_is_not_read_as_a_website():
                     "Not you? Call 18001035577 -Axis Bank", "AX-AXISBK-S", "", live_checks=False)
     assert r.verdict != "scam" and not r.found.links
     assert r.debit and r.debit["amount_inr"] == 15000 and r.debit["liability"]["band"] in ("zero", "limited", "policy")
+
+
+async def test_a_upi_qr_says_who_it_pays():
+    r = await check("upi://pay?pa=9812345678@ybl&pn=MSEDCL%20Electricity%20Bill&am=1450&cu=INR", "", "", live_checks=False)
+    assert r.verdict == "scam" and any(c.id == "upi_name_mismatch" for c in r.checks)
+    r = await check("To get your refund scan this QR upi://pay?pa=ramesh.k@okaxis&pn=Ramesh&am=5000", "", "", live_checks=False)
+    assert r.verdict == "scam"
+    r = await check("upi://pay?pa=chaipoint.blr@axisbank&pn=Chai%20Point", "", "", live_checks=False)
+    assert r.verdict == "no_red_flags" and "chaipoint.blr@axisbank" in next(c.detail for c in r.checks if c.id == "upi_qr")

@@ -71,6 +71,7 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
   const rec = useRef<ReturnType<typeof browserRecognizer>>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const [canListen, setCanListen] = useState(false);
+  const [qrRead, setQrRead] = useState<string | null>(null);
 
   useEffect(() => {
     const s = new Speaker();
@@ -94,8 +95,39 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
     if (!f) return;
     if (f.size > 4 * 1024 * 1024) { setError("That picture is over 4 MB. Crop it to just the message."); return; }
     const fr = new FileReader();
-    fr.onload = () => setImage({ data: String(fr.result), name: f.name });
+    fr.onload = () => {
+      const data = String(fr.result);
+      setImage({ data, name: f.name });
+      readQR(data).then((q) => {
+        if (!q) return;
+        // A payment QR: its link is the whole content, so the picture itself isn't sent to be read.
+        setText((old) => (old.includes(q) ? old : (old ? old + "\n" : "") + q));
+        setImage(null);
+        setQrRead(f.name);
+      });
+    };
     fr.readAsDataURL(f);
+  }
+
+  // A payment QR in the picture: decode it here (jsQR) and add its upi:// link to the message, so the
+  // server's rules can say who it really pays. Nothing leaves the browser for this step.
+  async function readQR(dataUrl: string): Promise<string | null> {
+    try {
+      const jsQR = (await import("jsqr")).default;
+      const img = new Image();
+      await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = dataUrl; });
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+      const ctx = cv.getContext("2d");
+      if (!ctx) return null;
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      const px = ctx.getImageData(0, 0, cv.width, cv.height);
+      const code = jsQR(px.data, px.width, px.height);
+      return code && /^upi:\/\//i.test(code.data) ? code.data : null;
+    } catch {
+      return null;
+    }
   }
 
   async function speak(r: Result) {
@@ -176,6 +208,7 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => pickImage(e.target.files?.[0])} />
           </label>
           {image ? <button type="button" className="linkish" onClick={() => setImage(null)}>{c.remove} {image.name}</button> : null}
+          {qrRead && !image ? <span className="small muted">Payment QR read from {qrRead}: its link is in the message box.</span> : null}
         </div>
         <div className="checkcard-examples">
           <span className="muted small">{c.tryOne}</span>

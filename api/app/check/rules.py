@@ -297,6 +297,42 @@ def asks_for_secret(s: str) -> bool:
     return False
 
 
+PERSONAL_HANDLES = {"ybl", "ibl", "axl", "okaxis", "okhdfcbank", "okicici", "oksbi", "paytm", "apl", "upi", "waicici",
+                    "wahdfcbank", "waaxis", "wasbi", "kotak", "axisbank", "icici", "sbi", "hdfcbank", "fbl", "ikwik", "freecharge"}
+CLAIMS_OFFICIAL = r"electricity|bijli|bescom|msedcl|mahavitaran|board|govt|government|police|court|income tax|refund|customs|kyc|bank|sbi|hdfc|icici|axis|rbi|npci|support|helpdesk|customer care"
+
+
+def upi_links(text: str) -> list[dict]:
+    """upi://pay?pa=...&pn=...&am=... links (from a QR the browser decoded, or pasted)."""
+    from urllib.parse import parse_qs, unquote, urlparse as _u
+    out = []
+    for m in re.finditer(r"upi://[^\s\"'<>]+", text or "", re.I):
+        q = parse_qs(_u(m.group(0)).query)
+        pa = unquote(q.get("pa", [""])[0]).strip()
+        if pa:
+            out.append({"pa": pa, "pn": unquote(q.get("pn", [""])[0]).strip(), "am": q.get("am", [""])[0].strip(),
+                        "collect": m.group(0).lower().startswith("upi://collect")})
+    return out
+
+
+def upi_qr_checks(q: dict, s: str) -> list[Check]:
+    pa, pn, am = q["pa"], q["pn"], q["am"]
+    out: list[Check] = []
+    pays = f"Scanning this pays {'₹' + am + ' ' if am else ''}to the UPI ID {pa}" + (f", which shows the name \"{pn}\"" if pn else "") + "."
+    out.append(Check("upi_qr", "QR code", "warn" if am else "pass",
+                     pays + " A QR only ever sends money from you; it can never bring money in." +
+                     (" The amount is filled in for you: check it before you enter your PIN." if am else ""), weight=1 if am else 0))
+    handle = pa.split("@")[-1].lower()
+    if pn and re.search(CLAIMS_OFFICIAL, pn.lower()) and handle in PERSONAL_HANDLES and not re.search(CLAIMS_OFFICIAL, pa.split("@")[0].lower()):
+        out.append(Check("upi_name_mismatch", "QR code", "fail",
+                         f"The QR shows the name \"{pn}\", but it pays a personal-looking UPI ID ({pa}). Offices and banks collect payments "
+                         "on their own app or site, not through a QR someone sends you.", weight=2))
+    if re.search(r"receive|refund|cashback|prize|reward|milega|मिलेगा|paane|credit ho", s):
+        out.append(Check("upi_pin_receive", "What it asks", "fail",
+                         "It says you'll receive money by scanning a QR. Scanning a QR and entering your PIN only ever sends money out.", weight=2))
+    return out
+
+
 def run(f: Found) -> list[Check]:
     out: list[Check] = []
     s = norm(f.text)
@@ -395,6 +431,8 @@ def run(f: Found) -> list[Check]:
             re.search(r"pin.{0,15}(daal|dal|enter|डाल|ಹಾಕಿ|ఎంటర్).{0,80}(cashback|milega|milenge|मिलेगा|मिलेंगे|receive|refund|paane|credit)", s)
             or re.search(r"(scan|स्कैन).{0,25}qr.{0,80}(receive|milega|milenge|मिलेगा|cashback|paane|credit ho)", s)):
         out.append(Check("upi_pin_receive", "What it asks", "fail", "It says to enter your UPI PIN, or scan a QR, to receive money. A PIN or a QR is only ever needed to send money, never to receive it.", weight=2))
+    for q in upi_links(f.text):
+        out.extend(upi_qr_checks(q, s))
     if re.search(r"anydesk|teamviewer|quick ?support|airdroid|rustdesk|screen ?share|स्क्रीन शेयर", s):
         out.append(Check("remote_app", "What it asks", "fail", "It asks you to install a screen-sharing app. That lets a stranger see and use your phone.", weight=2))
     if re.search(r"digital arrest|डिजिटल अरेस्ट|ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್|డిజిటల్ అరెస్ట్", s) or (
@@ -441,7 +479,12 @@ def run(f: Found) -> list[Check]:
         out.append(Check("trai_sim", "What it claims", "fail", "TRAI and the telecom department never call or message anyone to block a SIM.", SRC["trai_sim"], 2))
     if re.search(r"within \d+ (hours|hrs|minutes)|turant|तुरंत|immediately|today itself|आज ही|last chance|blocked today|24 hours", s):
         out.append(Check("urgency", "How it talks", "warn", "It rushes you. Scams push you to act before you can think or check.", weight=1))
-    return out
+    seen, unique = set(), []
+    for c in out:                                      # one line per finding, however many rules spotted it
+        if (c.id, c.label) not in seen:
+            seen.add((c.id, c.label))
+            unique.append(c)
+    return unique
 
 
 def verdict(checks: list[Check], f: Found) -> str:
@@ -449,6 +492,6 @@ def verdict(checks: list[Check], f: Found) -> str:
         return "scam"
     if any(c.weight == 1 for c in checks):
         return "suspicious"
-    if not (f.links or f.header or f.sender_phone or f.caller or f.phones):
+    if not (f.links or f.header or f.sender_phone or f.caller or f.phones or upi_links(f.text)):
         return "need_more"       # only a name to go on: nothing in the message itself to check
     return "no_red_flags"

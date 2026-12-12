@@ -57,7 +57,7 @@ def masked_phone(p: str) -> str:
 
 
 def fmt_date(d: date, lang: str) -> str:
-    if lang == "en":
+    if lang in ("en", "ta", "bn"):           # Tamil and Bengali (beta): dates in English
         return d.strftime("%-d %B")
     if lang in L.SOUTH_LANGS:
         return f"{L.month_name(d.month, lang)} {d.day}"

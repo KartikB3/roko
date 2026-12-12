@@ -150,7 +150,7 @@ async def send_digits(oc: OfficeCall, digits: str) -> None:
 
 async def twilio_say_call(to: str, text: str, lang: str) -> None:
     """A short call back to the person that reads out the answer (Twilio's own voice)."""
-    code = {"hi": "hi-IN", "en": "en-IN", "mr": "mr-IN", "kn": "kn-IN", "te": "te-IN"}.get(lang, "hi-IN")
+    code = {"hi": "hi-IN", "en": "en-IN", "mr": "mr-IN", "kn": "kn-IN", "te": "te-IN", "ta": "ta-IN", "bn": "bn-IN"}.get(lang, "hi-IN")
     voice = f"Google.{code}-Standard-A"
     twiml = f'<Response><Pause length="1"/><Say voice="{voice}" language="{code}">{escape(text)}</Say></Response>'
     ref = "cb-" + secrets.token_hex(5)

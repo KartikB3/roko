@@ -229,7 +229,7 @@ export default function HelpPage() {
               {true ? (
                 <label className="small">Roko speaks&nbsp;
                   <select value={lang} onChange={(e) => setLang(e.target.value)}>
-                    <option value="hi">Hindi / Hinglish</option><option value="mr">Marathi</option><option value="kn">Kannada (new)</option><option value="te">Telugu (new)</option><option value="en">English</option>
+                    <option value="hi">Hindi / Hinglish</option><option value="mr">Marathi</option><option value="kn">Kannada (new)</option><option value="te">Telugu (new)</option><option value="ta">Tamil (beta)</option><option value="bn">Bengali (beta)</option><option value="en">English</option>
                   </select>
                 </label>
               ) : null}

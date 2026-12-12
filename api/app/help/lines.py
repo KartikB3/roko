@@ -532,15 +532,19 @@ RELATIONS = {
 from .lines_south import (KNOWN_SOUTH, LABELS_SOUTH, MONTHS_SOUTH, QUESTIONS_SOUTH,  # noqa: E402
                           RELATIONS_SOUTH, SAID_NO_SOUTH, SOUTH, WORDS_SOUTH)
 
-LANGS = ("hi", "en", "mr", "kn", "te")
+LANGS = ("hi", "en", "mr", "kn", "te", "ta", "bn")
 
 from ..check.lines import CHECK_LINES  # noqa: E402
 LINES.update(CHECK_LINES)
-SOUTH_LANGS = ("kn", "te")   # fall back to English: Hindi is no help to a Kannada or Telugu speaker
+SOUTH_LANGS = ("kn", "te")
+EN_FALLBACK = ("kn", "te", "ta", "bn")   # Tamil and Bengali (beta): missing lines fall back to English   # fall back to English: Hindi is no help to a Kannada or Telugu speaker
 
 for _table, _extra in ((LINES, SOUTH), (QUESTIONS, QUESTIONS_SOUTH), (LABELS, LABELS_SOUTH), (SAID_NO, SAID_NO_SOUTH)):
     for _k, _v in _extra.items():
         _table[_k].update(_v)
+from .lines_more import MORE  # noqa: E402   Tamil and Bengali (beta)
+for _k, _v in MORE.items():
+    LINES[_k].update(_v)
 for _rel, (_names, _words) in RELATIONS_SOUTH.items():
     RELATIONS[_rel][0].update(_names)
     RELATIONS[_rel][1].extend(_words)
@@ -552,7 +556,7 @@ def pick(d: dict, lang: str):
     """The value for a language, falling back the way a listener would want."""
     if lang in d and d[lang]:
         return d[lang]
-    order = ("en", "hi") if lang in SOUTH_LANGS else ("hi", "en")
+    order = ("en", "hi") if lang in EN_FALLBACK else ("hi", "en")
     return next((d[k] for k in order if d.get(k)), next(iter(d.values()), ""))
 
 

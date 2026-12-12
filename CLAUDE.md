@@ -8,7 +8,7 @@ Roko is a voice AI for India that calls the real office for you ("Is this real?"
 
 - Branch `v2-calls-the-real-office`. Don't push to `main` or open a PR unless Kartik says so.
 - Never commit `.env`, never print, log or paste a key or token. `api/scripts/check_keys.py` masks everything; use it to check keys.
-- Before any commit: `cd api && .venv/bin/python -m pytest -q` (473 pass) and `.venv/bin/python scripts/offscript.py` (23/23) and `cd web && npm run typecheck && npm run build`.
+- Before any commit: `cd api && .venv/bin/python -m pytest -q` (475 pass) and `.venv/bin/python scripts/offscript.py` (23/23) and `cd web && npm run typecheck && npm run build`.
 - `web/AGENTS.md`: this Next.js version differs from older ones; read `web/node_modules/next/dist/docs/` before changing web code.
 
 ## Don't loosen these without Kartik asking

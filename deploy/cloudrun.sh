@@ -28,6 +28,7 @@ echo 'DATA_DIR: "/tmp/roko"' >> "$ENVFILE"
 gcloud run deploy "$SERVICE" --project "$PROJECT" --region "$REGION" --image "$IMAGE" \
   --allow-unauthenticated --port 8080 --timeout 3600 --session-affinity \
   --cpu 1 --memory 1Gi --min-instances "${MIN_INSTANCES:-0}" --max-instances "${MAX_INSTANCES:-1}" \
+  $([ "${CPU_ALWAYS:-0}" = 1 ] && echo --no-cpu-throttling || echo --cpu-throttling) \
   --env-vars-file "$ENVFILE"
 
 URL=$(gcloud run services describe "$SERVICE" --project "$PROJECT" --region "$REGION" --format 'value(status.url)')

@@ -82,6 +82,8 @@ NAME_STOP = {"mera", "मेरा", "naam", "नाम", "hai", "है", "my",
              "nahi", "नहीं", "नाही", "ok", "okay", "ओके", "theek", "ठीक", "achha", "अच्छा", "ruko", "रुको",
              "ನನ್ನ", "ಹೆಸರು", "ನಾನು", "ಅಂತ", "ಎಂದು", "ಹೌದು", "ಬೇಡ", "ಇಲ್ಲ", "ಸರಿ", "ಅವರು", "ಹೇಳಿ",
              "నా", "పేరు", "నేను", "అని", "అవును", "వద్దు", "లేదు", "సరే", "గారు", "చెప్పండి"}
+from .lines_more import NAME_STOP_MORE  # noqa: E402
+NAME_STOP |= NAME_STOP_MORE
 
 
 # "No, that's all", "bas", "thank you": the person is done.

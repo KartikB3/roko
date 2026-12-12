@@ -29,7 +29,10 @@ HINGLISH = ["mere", "mera", "kat", "gaye", "gaya", "hai", "nahi", "nahin", "haan
 YES = {"हां", "हा", "हाँ", "जी", "सही", "बिल्कुल", "बिलकुल", "हो", "होय", "बरोबर", "haan", "han", "ha", "ji", "sahi",
        "bilkul", "yes", "yeah", "yep", "correct", "right", "ok", "okay", "theek", "ठीक", "हम्म", "हाँजी", "जरूर", "zaroor"}
 YES |= {"ಹೌದು", "ಹೂಂ", "ಹಾ", "ಸರಿ", "ಮಾಡಿ", "houdu", "haudu", "హా", "అవును", "సరే", "చేయండి", "avunu", "sare"}
+from ..help.lines_more import NO_MORE, YES_MORE  # noqa: E402
+YES |= YES_MORE
 NO = {"ಬೇಡ", "ಇಲ್ಲ", "ಬೇಡಾ", "ಮಾಡಬೇಡಿ", "చేయకండి", "వద్దండి", "beda", "illa", "వద్దు", "లేదు", "కాదు", "vaddu", "ledu", "kaadu", "नहीं", "नही", "ना", "गलत", "नाही", "चूक", "nahi", "nahin", "nai", "na", "galat", "no", "nope", "wrong", "incorrect"}
+NO |= NO_MORE
 UNKNOWN = ["ಗೊತ್ತಿಲ್ಲ", "gottilla", "ಗೊತ್ತಾಗ್ತಿಲ್ಲ", "తెలియదు", "teliyadu", "తెలీదు", "पता नहीं", "नहीं पता", "मालूम नहीं", "नहीं मालूम", "माहीत नाही", "माहिती नाही", "pata nahi", "nahi pata",
            "nahin pata", "pata nahin", "malum nahi", "don't know", "dont know", "do not know", "not sure", "no idea",
            "नहीं है मेरे पास", "nahi hai mere paas", "i don't have", "i dont have"]
@@ -74,6 +77,9 @@ FILLER = {"hai", "है", "is", "mera", "मेरा", "माझा", "number
 
 def detect_language(text: str) -> str:
     s = norm(text)
+    ta, bn = len(re.findall(r"[஀-௿]", s)), len(re.findall(r"[ঀ-৿]", s))
+    if ta or bn:
+        return "ta" if ta >= bn else "bn"
     kn, te = len(re.findall(r"[ಀ-೿]", s)), len(re.findall(r"[ఀ-౿]", s))
     if kn or te:
         return "kn" if kn >= te else "te"

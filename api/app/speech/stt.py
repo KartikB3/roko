@@ -20,8 +20,8 @@ from .audio import upsample_2x, wav_bytes, wav_pcm
 
 log = logging.getLogger("roko.stt")
 
-LANGS = ("hi", "mr", "en", "kn", "te")
-BCP47 = {"hi": "hi-IN", "mr": "mr-IN", "en": "en-IN", "kn": "kn-IN", "te": "te-IN"}
+LANGS = ("hi", "mr", "en", "kn", "te", "ta", "bn")
+BCP47 = {"hi": "hi-IN", "mr": "mr-IN", "en": "en-IN", "kn": "kn-IN", "te": "te-IN", "ta": "ta-IN", "bn": "bn-IN"}
 
 PROMPT = """Transcribe this phone audio from a caller in India, word for word.
 The caller may speak Hindi, Marathi, Kannada, Telugu, English or a mix. Write Hindi and Marathi words in Devanagari, Kannada in Kannada script, Telugu in Telugu script, and English words, company names and acronyms (BESCOM, SBI, KYC, OTP) in Latin script.
@@ -88,7 +88,7 @@ async def _cloud_speech(audio: bytes, mime: str, rate: int, lang_hint: str) -> T
     t0 = time.perf_counter()
     primary = BCP47.get(lang_hint, "hi-IN")
     # Kannada and Telugu speakers mix in English more than Hindi; the rest keep Hindi/Marathi/English.
-    pool = ("en-IN", "hi-IN") if lang_hint in ("kn", "te") else ("hi-IN", "mr-IN", "en-IN")
+    pool = ("en-IN", "hi-IN") if lang_hint in ("kn", "te", "ta", "bn") else ("hi-IN", "mr-IN", "en-IN")
     # English: Indian English only. With Hindi allowed too, accented English is often "heard" as Hindi.
     alts = [] if lang_hint == "en" else [c for c in pool if c != primary]
     body = {"config": {"encoding": "LINEAR16", "sampleRateHertz": rate, "languageCode": primary,

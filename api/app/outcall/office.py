@@ -55,7 +55,7 @@ class OfficeCall:
         self.state = "RINGING"
         self.leg: str = "none"                 # browser | phone
         # Office lines exist in Hindi and English only: a Kannada or Telugu speaker's calls go out in English.
-        self.lang = "en" if plan.person_lang in ("en", "kn", "te") else "hi"
+        self.lang = "en" if plan.person_lang in ("en", "kn", "te", "ta", "bn") else "hi"
         self.transcript: list[dict] = []
         self.heard: list[dict] = []
         self.clarify = 0

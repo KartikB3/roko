@@ -92,3 +92,17 @@ async def test_echo_during_the_bank_call_cannot_change_the_language(tmp_path):
     await h.flow.on_said("Axis Bank customer care, how may I help you?", Said(language="en"))
     await h.flow.on_said("let's talk in English", Said(language="en"))
     assert h.case.language == "hi"
+
+
+async def test_tamil_and_bengali_beta(tmp_path):
+    from app.nlu.rules import detect_language
+    assert detect_language("என் பணம் போச்சு") == "ta" and detect_language("আমার টাকা চলে গেছে") == "bn"
+    assert asked_language("தமிழில் பேசுங்கள்") == "ta" and asked_language("Bangla te kotha bolun") == "bn"
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("Tamil mein baat karo")
+    assert out[0] == "P_LANG_OK" and h.case.language == "ta"
+    assert h.texts()[-len(out)] == "சரி, இனி தமிழில் பேசலாம்."
+    from app.help import lines as L
+    assert L.line("P_PLAN_DEMO", "bn").startswith("এটা ডেমো")
+    assert L.line("P_RETRY_ASK", "ta", office="X", minutes=5).startswith("X didn't")   # untranslated: English

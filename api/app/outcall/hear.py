@@ -271,7 +271,7 @@ ALLOWED = {"verify": {"no", "yes", "need_person", "unclear"}, "wages": {"promise
 
 def check_model(data: dict, text: str, purpose: str, now: datetime, base: Heard, source: str) -> Heard:
     spoken = re.sub(r"\D", "", norm(text)) + " " + digit_string(text)
-    h = Heard(source=source, language=data.get("language") if data.get("language") in ("hi", "mr", "en", "kn", "te") else base.language)
+    h = Heard(source=source, language=data.get("language") if data.get("language") in ("hi", "mr", "en", "kn", "te", "ta", "bn") else base.language)
     ans = data.get("answer")
     h.answer = ans if ans in ALLOWED[purpose] else "unclear"
     act = data.get("act")

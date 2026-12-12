@@ -28,8 +28,8 @@ interface Result {
   report?: { chakshu: string } | null;
 }
 
-const LANGS: [string, string][] = [["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"], ["kn", "ಕನ್ನಡ"], ["te", "తెలుగు"]];
-const SPEECH_LANG: Record<string, string> = { en: "en-IN", hi: "hi-IN", mr: "mr-IN", kn: "kn-IN", te: "te-IN" };
+const LANGS: [string, string][] = [["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"], ["kn", "ಕನ್ನಡ"], ["te", "తెలుగు"], ["ta", "தமிழ் (beta)"], ["bn", "বাংলা (beta)"]];
+const SPEECH_LANG: Record<string, string> = { en: "en-IN", hi: "hi-IN", mr: "mr-IN", kn: "kn-IN", te: "te-IN", ta: "ta-IN", bn: "bn-IN" };
 
 const STAMP: Record<Result["verdict"], { top: string; main: string; sub: string }> = {
   scam: { top: "Checked by Roko", main: "Scam", sub: "Don't call, click or pay" },

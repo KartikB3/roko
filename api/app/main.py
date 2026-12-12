@@ -21,6 +21,7 @@ from . import session as S
 from . import twilio
 from .help import cases as help_cases
 from .help import followup
+from .help.lines import LANGS
 from .outcall import legs
 from .outcall.office import OFFICE_CALLS, ringing
 from .bus import bus
@@ -149,7 +150,7 @@ async def start_call(body: StartCall, request: Request) -> JSONResponse:
     call_id = "web-" + secrets.token_hex(5)
     stt_mode = "server" if (settings.has_stt and body.mode == "voice") else ("browser" if body.mode == "voice" else "text")
     _created[call_id] = {"at": time.time(), "visitor": body.visitor_id, "mode": body.mode, "stt": stt_mode,
-                         "language": body.language if body.language in ("hi", "en", "mr") else "hi",
+                         "language": body.language if body.language in LANGS else "hi",
                          "flow": "help" if body.flow == "help" else "report"}
     return JSONResponse({"ok": True, "call_id": call_id, "ws_path": f"/ws/call/{call_id}", "stt": stt_mode,
                          "tts": "server" if settings.has_tts else "browser", "nlu": S.CallSession.nlu_name(),
@@ -478,7 +479,7 @@ async def call_me(body: CallMe, request: Request) -> JSONResponse:
     if help_cases.count_outcall("callme:" + phone, day) >= limit:
         return JSONResponse({"error": "number_limit", "message": "This number has had enough calls today."}, 429)
     try:
-        ref = await twilio.call_me(phone, language=body.language if body.language in ("hi", "en", "mr") else "hi",
+        ref = await twilio.call_me(phone, language=body.language if body.language in LANGS else "hi",
                                    office_phone=office)
     except phonebudget.OverBudget as e:
         return JSONResponse({"error": e.reason, "message": e.message}, 429)

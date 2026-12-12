@@ -24,7 +24,8 @@ from . import http
 log = logging.getLogger("roko.bridge")
 
 VOICE = {"hi": ("Google.hi-IN-Standard-A", "hi-IN"), "en": ("Google.en-IN-Standard-A", "en-IN"),
-         "mr": ("Google.mr-IN-Standard-A", "mr-IN")}
+         "mr": ("Google.mr-IN-Standard-A", "mr-IN"), "kn": ("Google.kn-IN-Standard-A", "kn-IN"),
+         "te": ("Google.te-IN-Standard-A", "te-IN")}
 # What the human hears before the caller is put through: id -> (expiry, text, lang)
 WHISPERS: dict[str, tuple[float, str, str]] = {}
 
@@ -48,7 +49,9 @@ def transfer_twiml(to: str, whisper_id: str, lang: str) -> str:
     url = f"{settings.public_base_url}/twilio/whisper?w={whisper_id}"
     sorry = {"hi": "माफ़ कीजिए, अभी कोई फ़ोन नहीं उठा पाया। आपकी बात सेव है। असली धोखाधड़ी हो तो 1930 पर कॉल कीजिए।",
              "en": "Sorry, nobody could pick up right now. What you said is saved. If this is a real fraud, call 1930.",
-             "mr": "माफ करा, आत्ता कोणी फोन उचलू शकलं नाही. तुमचं बोलणं सेव्ह आहे. खरी फसवणूक असेल तर 1930 वर फोन करा."}
+             "mr": "माफ करा, आत्ता कोणी फोन उचलू शकलं नाही. तुमचं बोलणं सेव्ह आहे. खरी फसवणूक असेल तर 1930 वर फोन करा.",
+             "kn": "ಕ್ಷಮಿಸಿ, ಈಗ ಯಾರೂ ಫೋನ್ ಎತ್ತಲಿಲ್ಲ. ನೀವು ಹೇಳಿದ್ದು ಉಳಿಸಲಾಗಿದೆ. ನಿಜವಾದ ಮೋಸ ಆಗಿದ್ದರೆ 1930 ಗೆ ಕರೆ ಮಾಡಿ.",
+             "te": "క్షమించండి, ఇప్పుడు ఎవరూ ఫోన్ ఎత్తలేదు. మీరు చెప్పింది సేవ్ అయింది. నిజమైన మోసం అయితే 1930 కి కాల్ చేయండి."}
     return (f'<Response><Dial timeout="25" callerId="{escape(settings.twilio_number)}">'
             f'<Number url="{escape(url)}">{escape(to)}</Number></Dial>'
             f'{say_xml(sorry.get(lang, sorry["hi"]), lang)}</Response>')

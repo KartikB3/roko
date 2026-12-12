@@ -7,7 +7,7 @@ import Nav from "@/components/Nav";
 
 export const metadata: Metadata = {
   title: "Roko · Not sure it's real? Roko calls the real office for you.",
-  description: "A voice AI that checks a doubtful message with the real office, chases money you are owed, and calls family when you are threatened: in Hindi, Marathi or English, only after you say yes.",
+  description: "A voice AI that checks a doubtful message with the real office, chases money you are owed, and calls family when you are threatened: in Hindi, Marathi, Kannada, Telugu or English, only after you say yes.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#15203a" };

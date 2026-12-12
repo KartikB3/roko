@@ -6,7 +6,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field
 
 Status = Literal["missing", "heard", "confirmed", "unverified"]
-Lang = Literal["hi", "en", "mr"]
+Lang = Literal["hi", "en", "mr", "kn", "te"]
 
 SLOT_FIELDS = [
     "fraud_type", "amount_inr", "fraud_time", "bank", "transaction_ids",

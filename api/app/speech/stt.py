@@ -20,15 +20,18 @@ from .audio import upsample_2x, wav_bytes, wav_pcm
 
 log = logging.getLogger("roko.stt")
 
+LANGS = ("hi", "mr", "en", "kn", "te")
+BCP47 = {"hi": "hi-IN", "mr": "mr-IN", "en": "en-IN", "kn": "kn-IN", "te": "te-IN"}
+
 PROMPT = """Transcribe this phone audio from a caller in India, word for word.
-The caller may speak Hindi, Marathi, English or a mix. Write Hindi and Marathi words in Devanagari and English words in Latin script.
+The caller may speak Hindi, Marathi, Kannada, Telugu, English or a mix. Write Hindi and Marathi words in Devanagari, Kannada in Kannada script, Telugu in Telugu script, and English words, company names and acronyms (BESCOM, SBI, KYC, OTP) in Latin script.
 Write numbers as digits. Keep digits exactly as spoken, in order, without fixing or regrouping them. Write UPI IDs like name@bank.
 If there is no clear speech, return empty text.
-Return JSON with: text; language ("hi", "mr" or "en": the main language, Hinglish is "hi"); confidence (0 to 1)."""
+Return JSON with: text; language ("hi", "mr", "kn", "te" or "en": the main language, Hinglish is "hi"); confidence (0 to 1)."""
 
 SCHEMA = {"type": "object", "properties": {
     "text": {"type": "string"},
-    "language": {"type": "string", "enum": ["hi", "mr", "en"]},
+    "language": {"type": "string", "enum": list(LANGS)},
     "confidence": {"type": "number"}}, "required": ["text", "language", "confidence"]}
 
 PRICE_IN, PRICE_OUT = 0.50 / 1e6, 1.50 / 1e6   # Gemini 3.1 Flash-Lite audio in / text out, USD per token
@@ -50,7 +53,7 @@ async def _gemini(model: str, audio: bytes, mime: str) -> Transcript:
     data = await generate_json(model, parts, SCHEMA, settings.stt_timeout_s)
     usage = data.pop("_usage", {})
     cost = usage.get("promptTokenCount", 0) * PRICE_IN + (usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)) * PRICE_OUT
-    lang = data.get("language") if data.get("language") in ("hi", "mr", "en") else "hi"
+    lang = data.get("language") if data.get("language") in LANGS else "hi"
     return Transcript((data.get("text") or "").strip(), lang, float(data.get("confidence") or 0.0),
                       model, int((time.perf_counter() - t0) * 1000), cost)
 
@@ -62,7 +65,7 @@ async def _wispr(audio: bytes, lang_hint: str) -> Transcript:
     """Wispr Flow REST transcription: base64 16 kHz WAV in, text and detected language out.
     The API returns no confidence, so a clear non-empty transcript counts as 0.8."""
     t0 = time.perf_counter()
-    langs = {"mr": ["mr", "hi", "en"], "en": ["en", "hi"]}.get(lang_hint, ["hi", "en"])
+    langs = {"mr": ["mr", "hi", "en"], "en": ["en", "hi"], "kn": ["kn", "en"], "te": ["te", "en"]}.get(lang_hint, ["hi", "en"])
     body = {"audio": base64.b64encode(audio).decode(), "language": langs,
             "context": {"app": {"type": "other", "name": "Roko voice assistant"},
                         "dictionary_context": ["Roko", "UPI", "OTP", "SBI", "HDFC", "ICICI", "UTR", "1930"]}}
@@ -76,25 +79,32 @@ async def _wispr(audio: bytes, lang_hint: str) -> Transcript:
     data = r.json()
     text = (data.get("text") or "").strip()
     det = (data.get("detected_language") or lang_hint or "hi")[:2].lower()
-    lang = det if det in ("hi", "mr", "en") else "hi"
+    lang = det if det in LANGS else "hi"
     return Transcript(text, lang, 0.8 if text else 0.0, "wispr", int((time.perf_counter() - t0) * 1000), 0.0)
 
 
 async def _cloud_speech(audio: bytes, mime: str, rate: int, lang_hint: str) -> Transcript:
     """Last resort: Cloud Speech-to-Text v1p1beta1 with Indian language alternatives."""
     t0 = time.perf_counter()
-    primary = {"hi": "hi-IN", "mr": "mr-IN", "en": "en-IN"}.get(lang_hint, "hi-IN")
-    alts = [c for c in ("hi-IN", "mr-IN", "en-IN") if c != primary]
+    primary = BCP47.get(lang_hint, "hi-IN")
+    # Kannada and Telugu speakers mix in English more than Hindi; the rest keep Hindi/Marathi/English.
+    pool = ("en-IN", "hi-IN") if lang_hint in ("kn", "te") else ("hi-IN", "mr-IN", "en-IN")
+    alts = [c for c in pool if c != primary]
     body = {"config": {"encoding": "LINEAR16", "sampleRateHertz": rate, "languageCode": primary,
                        "alternativeLanguageCodes": alts, "model": "latest_short"},
             "audio": {"content": base64.b64encode(audio).decode()}}
-    r = await client().post("https://speech.googleapis.com/v1p1beta1/speech:recognize", json=body,
-                            headers={"x-goog-api-key": settings.google_tts_api_key}, timeout=settings.stt_timeout_s)
+    url = "https://speech.googleapis.com/v1p1beta1/speech:recognize"
+    headers = {"x-goog-api-key": settings.google_tts_api_key}
+    r = await client().post(url, json=body, headers=headers, timeout=settings.stt_timeout_s)
+    if r.status_code == 400 and "model" in r.text.lower():
+        # Not every language has the latest_short model: try the default one before giving up.
+        body["config"].pop("model")
+        r = await client().post(url, json=body, headers=headers, timeout=settings.stt_timeout_s)
     r.raise_for_status()
     res = (r.json().get("results") or [{}])[0]
     alt = (res.get("alternatives") or [{}])[0]
     code = (res.get("languageCode") or primary).lower()
-    lang = "mr" if code.startswith("mr") else "en" if code.startswith("en") else "hi"
+    lang = next((k for k, v in BCP47.items() if code.startswith(v[:2].lower())), "hi")
     secs = max(1, len(audio) // (rate * 2))
     return Transcript(alt.get("transcript", "").strip(), lang, float(alt.get("confidence") or 0.6),
                       "cloud-speech", int((time.perf_counter() - t0) * 1000), secs / 60 * 0.016)

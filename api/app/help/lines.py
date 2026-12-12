@@ -4,7 +4,8 @@ Two audiences: the person (P_ lines) and the office, employer or family member R
 (O_ lines). Code picks every line; a model never writes one. Lines that carry words the
 person gave pass the outgoing-line check (outcall/guard.py) before they are spoken.
 Marathi is given for the person's main lines and falls back to Hindi elsewhere; a native
-speaker should check the Marathi before recording.
+speaker should check the Marathi before recording. Kannada and Telugu live in
+lines_south.py and fall back to English, not Hindi.
 """
 from __future__ import annotations
 
@@ -448,23 +449,64 @@ RELATIONS = {
 }
 
 
+# ---------- Kannada and Telugu ----------
+from .lines_south import (KNOWN_SOUTH, LABELS_SOUTH, MONTHS_SOUTH, QUESTIONS_SOUTH,  # noqa: E402
+                          RELATIONS_SOUTH, SAID_NO_SOUTH, SOUTH, WORDS_SOUTH)
+
+LANGS = ("hi", "en", "mr", "kn", "te")
+SOUTH_LANGS = ("kn", "te")   # fall back to English: Hindi is no help to a Kannada or Telugu speaker
+
+for _table, _extra in ((LINES, SOUTH), (QUESTIONS, QUESTIONS_SOUTH), (LABELS, LABELS_SOUTH), (SAID_NO, SAID_NO_SOUTH)):
+    for _k, _v in _extra.items():
+        _table[_k].update(_v)
+for _rel, (_names, _words) in RELATIONS_SOUTH.items():
+    RELATIONS[_rel][0].update(_names)
+    RELATIONS[_rel][1].extend(_words)
+for _i, _m in enumerate(MONTHS):
+    MONTH_WORDS[_m].extend([MONTHS_SOUTH["kn"][_i], MONTHS_SOUTH["te"][_i]])
+
+
+def pick(d: dict, lang: str):
+    """The value for a language, falling back the way a listener would want."""
+    if lang in d and d[lang]:
+        return d[lang]
+    order = ("en", "hi") if lang in SOUTH_LANGS else ("hi", "en")
+    return next((d[k] for k in order if d.get(k)), next(iter(d.values()), ""))
+
+
+def word(key: str, lang: str, **kw) -> str:
+    """Small words the flow fills in for Kannada and Telugu (WORDS_SOUTH)."""
+    return WORDS_SOUTH[key][lang].format(**kw)
+
+
+def month_name(month: int, lang: str) -> str:
+    if lang in SOUTH_LANGS:
+        return MONTHS_SOUTH[lang][month - 1]
+    hi, en = list(MONTHS.values())[month - 1]
+    return en if lang == "en" else hi
+
+
+def known_answer(entry_id: str, known: dict) -> dict:
+    """A directory entry's known answer in every language Roko speaks."""
+    out = {"hi": known.get("hi") or known["en"], "en": known["en"], "mr": known.get("hi") or known["en"]}
+    out.update(KNOWN_SOUTH.get(entry_id, {}))
+    return out
+
+
 def line(key: str, lang: str, **kw) -> str:
-    table = LINES[key]
-    text = table.get(lang) or table.get("hi") or table["en"]
+    text = pick(LINES[key], lang)
     return text.format(**kw) if kw else text
 
 
 def question(kind: str, lang: str, **kw) -> str:
-    table = QUESTIONS[kind]
-    text = table.get(lang) or table.get("hi") or table["en"]
-    return text.format(**kw)
+    return pick(QUESTIONS[kind], lang).format(**kw)
 
 
 def label(key: str, lang: str) -> str:
     t = LABELS.get(key, {})
-    return t.get(lang) or t.get("hi") or key.replace("_", " ")
+    return pick(t, lang) if t else key.replace("_", " ")
 
 
 def relation_word(rel: str, lang: str) -> str:
     names = RELATIONS.get(rel, ({"hi": rel, "en": rel, "mr": rel}, []))[0]
-    return names.get(lang) or names["hi"]
+    return pick(names, lang)

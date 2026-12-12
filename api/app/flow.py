@@ -49,7 +49,7 @@ class Say:
     def pick(self, lang: str, spoken: bool) -> str:
         v = self.speech if (spoken and self.speech is not None) else self.display
         if isinstance(v, dict):
-            return str(v.get(lang) or v.get("hi") or next(iter(v.values())))
+            return str(v.get(lang) or (v.get("en") if lang in ("kn", "te") else None) or v.get("hi") or next(iter(v.values())))
         return str(v)
 
 

@@ -4,7 +4,7 @@
   "entries": [
     {
       "id": "msedcl", "name": "MSEDCL (Mahavitaran)", "kind": "electricity", "region": "Maharashtra",
-      "aliases": ["msedcl", "mahavitaran", "mahadiscom", "mseb", "महावितरण", "एमएसईडीसीएल", "maha vitaran"],
+      "aliases": ["msedcl", "mahavitaran", "mahadiscom", "mseb", "महावितरण", "एमएसईडीसीएल", "maha vitaran", "ಎಂಎಸ್ಇಡಿಸಿಎಲ್", "ఎంఎస్ఈడీసీఎల్"],
       "numbers": [
         {"display": "1912", "dial": "1912", "type": "short_code"},
         {"display": "1800 233 3435", "dial": "+9118002333435", "type": "toll_free"},
@@ -82,7 +82,7 @@
     },
     {
       "id": "bescom", "name": "BESCOM", "kind": "electricity", "region": "Bengaluru",
-      "aliases": ["bescom", "बेसकॉम", "bangalore electricity"],
+      "aliases": ["bescom", "बेसकॉम", "bangalore electricity", "ಬೆಸ್ಕಾಂ", "బెస్కామ్"],
       "numbers": [{"display": "1912", "dial": "1912", "type": "short_code"}],
       "hours": "24x7",
       "source": "https://www.deccanherald.com/india/karnataka/bengaluru/wires-hanging-hazardously-in-public-places-complain-here-1131056.html", "status": "unverified", "checked": "2026-12-10",
@@ -95,7 +95,7 @@
     },
     {
       "id": "sbi", "name": "State Bank of India", "kind": "bank", "region": "India",
-      "aliases": ["sbi", "state bank", "स्टेट बैंक", "एसबीआई", "स्टेट बँक"],
+      "aliases": ["sbi", "state bank", "स्टेट बैंक", "एसबीआई", "स्टेट बँक", "ಎಸ್ಬಿಐ", "ಸ್ಟೇಟ್ ಬ್ಯಾಂಕ್", "ఎస్బీఐ", "స్టేట్ బ్యాంక్"],
       "numbers": [{"display": "1800 1234", "dial": "+9118001234", "type": "toll_free"}, {"display": "1800 2100", "dial": "+9118002100", "type": "toll_free"}],
       "hours": "24x7",
       "source": "https://sbi.bank.in/web/customer-care/contact-us/", "status": "checked", "checked": "2026-12-10",
@@ -110,7 +110,7 @@
     },
     {
       "id": "hdfc", "name": "HDFC Bank", "kind": "bank", "region": "India",
-      "aliases": ["hdfc", "एचडीएफसी"],
+      "aliases": ["hdfc", "एचडीएफसी", "ಎಚ್ಡಿಎಫ್ಸಿ", "హెచ్డీఎఫ్సీ"],
       "numbers": [{"display": "1800 1600", "dial": "+9118001600", "type": "toll_free"}, {"display": "1800 2600", "dial": "+9118002600", "type": "toll_free"}],
       "hours": "IVR 24x7; agents 8am to 8pm",
       "source": "https://hdfc.bank.in/contact-us/customer-care", "status": "checked", "checked": "2026-12-10",
@@ -125,7 +125,7 @@
     },
     {
       "id": "icici", "name": "ICICI Bank", "kind": "bank", "region": "India",
-      "aliases": ["icici", "आईसीआईसीआई"],
+      "aliases": ["icici", "आईसीआईसीआई", "ಐಸಿಐಸಿಐ", "ఐసీఐసీఐ"],
       "numbers": [{"display": "1800 1080", "dial": "+9118001080", "type": "toll_free"}],
       "hours": "24x7",
       "source": "https://www.icici.bank.in/customer-care", "status": "checked", "checked": "2026-12-10",
@@ -140,7 +140,7 @@
     },
     {
       "id": "axis", "name": "Axis Bank", "kind": "bank", "region": "India",
-      "aliases": ["axis", "एक्सिस"],
+      "aliases": ["axis", "एक्सिस", "ಆಕ್ಸಿಸ್", "యాక్సిస్"],
       "numbers": [{"display": "1800 209 5577", "dial": "+9118002095577", "type": "toll_free"}, {"display": "1800 103 5577", "dial": "+9118001035577", "type": "toll_free"}],
       "hours": "24x7",
       "source": "https://axis.bank.in/contact-us", "status": "checked", "checked": "2026-12-10",
@@ -197,7 +197,7 @@
     },
     {
       "id": "jio", "name": "Jio", "kind": "telecom", "region": "India",
-      "aliases": ["jio", "जियो"],
+      "aliases": ["jio", "जियो", "ಜಿಯೋ", "జియో"],
       "numbers": [{"display": "1800 889 9999", "dial": "+9118008899999", "type": "toll_free"}, {"display": "198 (from a Jio SIM)", "dial": "198", "type": "short_code"}],
       "hours": "24x7",
       "source": "https://www.jio.com/en-in/regulatory", "status": "checked", "checked": "2026-12-10",
@@ -208,7 +208,7 @@
     },
     {
       "id": "airtel", "name": "Airtel", "kind": "telecom", "region": "India",
-      "aliases": ["airtel", "एयरटेल"],
+      "aliases": ["airtel", "एयरटेल", "ಏರ್ಟೆಲ್", "ఎయిర్టెల్"],
       "numbers": [{"display": "198 (complaints)", "dial": "198", "type": "short_code"}, {"display": "1800 103 6065 (non-Airtel numbers)", "dial": "+9118001036065", "type": "toll_free"}],
       "hours": "24x7",
       "source": "https://www.airtel.in/contact-us", "status": "checked", "checked": "2026-12-10",
@@ -219,7 +219,7 @@
     },
     {
       "id": "trai_dot", "name": "TRAI / Department of Telecommunications", "kind": "advisory", "region": "India",
-      "aliases": ["trai", "ट्राई", "dot", "telecom department", "दूरसंचार", "sim band", "number band", "sim block"],
+      "aliases": ["trai", "ट्राई", "dot", "telecom department", "दूरसंचार", "sim band", "number band", "sim block", "ಟ್ರಾಯ್", "ట్రాయ్"],
       "numbers": [],
       "source": "https://www.sancharsaathi.gov.in/SancharSaathiDocuments/ImportantDocuments/Threatening%20fake%20call%20for%20disconnection%20of%20mobile%20connections.pdf", "status": "checked", "checked": "2026-12-10",
       "known_answer": {
@@ -234,7 +234,7 @@
     },
     {
       "id": "digital_arrest", "name": "Police / CBI / ED / Customs (digital arrest)", "kind": "advisory", "region": "India",
-      "aliases": ["cbi", "सीबीआई", "ed officer", "customs", "कस्टम", "digital arrest", "डिजिटल अरेस्ट", "police video call", "arrest warrant", "parcel me drugs", "पार्सल"],
+      "aliases": ["cbi", "सीबीआई", "ed officer", "customs", "कस्टम", "digital arrest", "डिजिटल अरेस्ट", "police video call", "arrest warrant", "parcel me drugs", "पार्सल", "ಸಿಬಿಐ", "ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್", "సీబీఐ", "డిజిటల్ అరెస్ట్"],
       "numbers": [],
       "source": "https://www.deccanherald.com/india/amid-rise-in-digital-arrest-cases-indian-cyber-crime-coordination-centre-issues-advisory-for-citizens-3221509", "status": "checked", "checked": "2026-12-10",
       "known_answer": {
@@ -249,7 +249,7 @@
     },
     {
       "id": "india_post", "name": "India Post", "kind": "post", "region": "India",
-      "aliases": ["india post", "post office", "डाक", "speed post", "इंडिया पोस्ट", "parcel held", "पार्सल रुका"],
+      "aliases": ["india post", "post office", "डाक", "speed post", "इंडिया पोस्ट", "parcel held", "पार्सल रुका", "ಪೋಸ್ಟ್ ಆಫೀಸ್", "ಅಂಚೆ", "పోస్ట్ ఆఫీస్", "తపాలా"],
       "numbers": [{"display": "1800 266 6868", "dial": "+9118002666868", "type": "toll_free"}],
       "hours": "Agents 8am to 8pm; IVR 24x7",
       "source": "https://www.indiapost.gov.in/contactus", "status": "checked", "checked": "2026-12-10",

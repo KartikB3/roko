@@ -11,12 +11,13 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 NUKTA = "़"
-DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+DEV_DIGITS = str.maketrans("०१२३४५६७८९೦೧೨೩೪೫೬೭೮೯౦౧౨౩౪౫౬౭౮౯", "0123456789" * 3)
 
 
 def norm(text: str) -> str:
-    """Lower-case, ASCII digits, Devanagari spelling variants folded together."""
+    """Lower-case, ASCII digits (Devanagari, Kannada, Telugu), Devanagari spelling variants folded together."""
     s = (text or "").translate(DEV_DIGITS).replace(NUKTA, "").replace("ँ", "ं").replace("।", " ").replace("॥", " ")
+    s = s.replace("\u200c", "").replace("\u200d", "")   # joiners Kannada and Telugu text often carries
     return s.lower()
 
 
@@ -113,7 +114,7 @@ MULT_VALUE = {
     "सौ": 100, "sau": 100, "hundred": 100,
 }
 
-_WORD_RE = re.compile(r"[\wऀ-ॿ']+", re.UNICODE)
+_WORD_RE = re.compile(r"[\wऀ-ॿఀ-౿ಀ-೿']+", re.UNICODE)
 
 
 def _words_to_digits(s: str) -> str:
@@ -172,7 +173,7 @@ def parse_amount(text: str) -> Optional[int]:
     s = re.sub(r"\bdo\s+(?=(lakh|lac|hazaar|hazar|hajar|crore|thousand)\b)", "2 ", s)
     pattern = re.compile(
         r"(?P<cur>₹|rs\.?|inr|rupees?|rupaye|रुपये|रुपए|रुपया|रुपयांचे|रुपये)?\s*"
-        r"(?P<num>\d[\d,]*(?:\.\d+)?)\s*" + MULT + r"?(?![\wऀ-ॿ])"
+        r"(?P<num>\d[\d,]*(?:\.\d+)?)\s*" + MULT + r"?(?![\wऀ-ॿఀ-౿ಀ-೿])"
         r"\s*(?P<cur2>₹|rs\.?|rupees?|rupaye|रुपये|रुपए|रुपया)?",
         re.UNICODE,
     )
@@ -242,7 +243,7 @@ def digit_string(text: str) -> str:
     s = norm(text)
     out: list[str] = []
     repeat = 1
-    for tok in re.findall(r"\d+|[\wऀ-ॿ]+", s):
+    for tok in re.findall(r"\d+|[\wऀ-ॿఀ-౿ಀ-೿]+", s):
         if tok.isdigit():
             out.append(tok * repeat if repeat > 1 and len(tok) == 1 else tok)
             repeat = 1

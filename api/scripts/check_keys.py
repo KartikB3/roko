@@ -118,6 +118,23 @@ async def main() -> int:
             report("Google Speech-to-Text (same Google key)", False, f"refused: {repr(e)[:90]}", needed=False)
         report("speech-to-text overall", ok_any, "at least one provider works" if ok_any else "no provider works: phone calls can't hear callers")
 
+    print("\nKannada and Telugu (speak a sentence, then hear it back with Google Speech-to-Text)")
+    if not settings.google_tts_api_key:
+        report("Kannada/Telugu", False, "needs the voice key", needed=False)
+    else:
+        for lang, sentence in (("kn", "ನಮಸ್ಕಾರ, ನನ್ನ ಹೆಸರು ಲಕ್ಷ್ಮಿ. ಮೆಸೇಜ್ ಬಂತು."), ("te", "నమస్కారం, నా పేరు లక్ష్మి. మెసేజ్ వచ్చింది.")):
+            data, _, voice = await tts.synthesize(sentence, lang, fmt="ulaw8k")
+            if not data:
+                report(f"{lang} voice", False, "no voice answered for this language", needed=False)
+                continue
+            report(f"{lang} voice", True, voice, needed=False)
+            try:
+                pcm = audio.ulaw_to_pcm16(data)
+                tr = await stt._cloud_speech(audio.wav_bytes(pcm, 8000)[44:], "audio/wav", 8000, lang)
+                report(f"{lang} speech-to-text", bool(tr.text) and tr.lang == lang, f'"{tr.text[:50]}" read as {tr.lang}', needed=False)
+            except Exception as e:
+                report(f"{lang} speech-to-text", False, f"refused: {repr(e)[:90]}", needed=False)
+
     print("\nUnderstanding")
     if settings.gemini_api_key:
         from app.help import understand as U

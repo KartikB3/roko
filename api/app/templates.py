@@ -161,12 +161,12 @@ SMS = {
     "PARTIAL": "ROKO (demo): We saved the details you shared (ref {ref}). Call Roko again to finish. For a real case, also report on 1930. Roko never asks for an OTP or money.",
 }
 
-LANG_BCP47 = {"hi": "hi-IN", "en": "en-IN", "mr": "mr-IN"}
+LANG_BCP47 = {"hi": "hi-IN", "en": "en-IN", "mr": "mr-IN", "kn": "kn-IN", "te": "te-IN"}
 
 
 def line(key: str, lang: str, **kw) -> str:
     table = LINES[key]
-    text = table.get(lang) or table["hi"]
+    text = table.get(lang) or (table.get("en") if lang in ("kn", "te") else None) or table["hi"]
     return text.format(**kw) if kw else text
 
 

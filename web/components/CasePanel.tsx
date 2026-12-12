@@ -50,7 +50,7 @@ export default function CasePanel({ s, caseData, liveCalls, onApprove, onDecline
         <section className="card">
           <h3>What Roko does</h3>
           <ol className="mini-steps">
-            <li><b>You tell it what happened</b>, in Hindi, Marathi, English or a mix.</li>
+            <li><b>You tell it what happened</b>, in Hindi, Marathi, Kannada, Telugu, English or a mix.</li>
             <li><b>It shows you the plan</b>: which office, which official number and where that number was checked, the one question it will ask, and what it will never say. Nothing is dialled until you say yes.</li>
             <li><b>It calls, as an AI</b>, asks that one question, and brings back the answer.</li>
             <li><b>It keeps going</b>: chases a promised date, drafts the free complaint, or calls family when you are threatened.</li>

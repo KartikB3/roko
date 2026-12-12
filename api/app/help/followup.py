@@ -93,7 +93,7 @@ async def run_next(c: C.Case) -> Optional[str]:
 
 
 def line(c: C.Case, key: str, **kw) -> str:
-    return FOLLOW[key].get(c.language, FOLLOW[key]["hi"]).format(**kw)
+    return L.pick(FOLLOW[key], c.language).format(**kw)
 
 
 FOLLOW = {

@@ -197,7 +197,7 @@ export default function HelpPage() {
               {keyless ? (
                 <label className="small">Language&nbsp;
                   <select value={lang} onChange={(e) => setLang(e.target.value)}>
-                    <option value="hi">Hindi / Hinglish</option><option value="mr">Marathi</option><option value="en">English</option>
+                    <option value="hi">Hindi / Hinglish</option><option value="mr">Marathi</option><option value="kn">Kannada (new)</option><option value="te">Telugu (new)</option><option value="en">English</option>
                   </select>
                 </label>
               ) : null}

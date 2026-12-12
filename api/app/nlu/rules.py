@@ -2,7 +2,8 @@
 
 Deliberately simple and predictable. It reads amounts, times, banks, UTRs, phone numbers
 and UPI IDs, and recognises yes, no, corrections, OTP read-outs and requests for a human,
-in Hindi, Marathi and English (including Hinglish typed in Latin script).
+in Hindi, Marathi and English (including Hinglish typed in Latin script), with the
+basic words for Kannada and Telugu (yes, no, don't know).
 """
 from __future__ import annotations
 
@@ -27,8 +28,9 @@ HINGLISH = ["mere", "mera", "kat", "gaye", "gaya", "hai", "nahi", "nahin", "haan
 
 YES = {"हां", "हा", "हाँ", "जी", "सही", "बिल्कुल", "बिलकुल", "हो", "होय", "बरोबर", "haan", "han", "ha", "ji", "sahi",
        "bilkul", "yes", "yeah", "yep", "correct", "right", "ok", "okay", "theek", "ठीक", "हम्म", "हाँजी", "जरूर", "zaroor"}
-NO = {"नहीं", "नही", "ना", "गलत", "नाही", "चूक", "nahi", "nahin", "nai", "na", "galat", "no", "nope", "wrong", "incorrect"}
-UNKNOWN = ["पता नहीं", "नहीं पता", "मालूम नहीं", "नहीं मालूम", "माहीत नाही", "माहिती नाही", "pata nahi", "nahi pata",
+YES |= {"ಹೌದು", "ಹೂಂ", "ಹಾ", "ಸರಿ", "ಮಾಡಿ", "houdu", "haudu", "హా", "అవును", "సరే", "చేయండి", "avunu", "sare"}
+NO = {"ಬೇಡ", "ಇಲ್ಲ", "ಬೇಡಾ", "ಮಾಡಬೇಡಿ", "చేయకండి", "వద్దండి", "beda", "illa", "వద్దు", "లేదు", "కాదు", "vaddu", "ledu", "kaadu", "नहीं", "नही", "ना", "गलत", "नाही", "चूक", "nahi", "nahin", "nai", "na", "galat", "no", "nope", "wrong", "incorrect"}
+UNKNOWN = ["ಗೊತ್ತಿಲ್ಲ", "gottilla", "ಗೊತ್ತಾಗ್ತಿಲ್ಲ", "తెలియదు", "teliyadu", "తెలీదు", "पता नहीं", "नहीं पता", "मालूम नहीं", "नहीं मालूम", "माहीत नाही", "माहिती नाही", "pata nahi", "nahi pata",
            "nahin pata", "pata nahin", "malum nahi", "don't know", "dont know", "do not know", "not sure", "no idea",
            "नहीं है मेरे पास", "nahi hai mere paas", "i don't have", "i dont have"]
 # Asking for a person is a request ("officer se baat karni hai", "talk to a human"), not the word
@@ -72,7 +74,10 @@ FILLER = {"hai", "है", "is", "mera", "मेरा", "माझा", "number
 
 def detect_language(text: str) -> str:
     s = norm(text)
-    if re.search(r"[ऀ-ॿ]", s):
+    kn, te = len(re.findall(r"[ಀ-೿]", s)), len(re.findall(r"[ఀ-౿]", s))
+    if kn or te:
+        return "kn" if kn >= te else "te"
+    if re.search(r"[ऀ-ॿ]", s):  # Devanagari
         mr = sum(1 for w in MR_MARKERS if w in s)
         hi = sum(1 for w in HI_MARKERS if w in s)
         return "mr" if mr > hi else "hi"
@@ -81,7 +86,7 @@ def detect_language(text: str) -> str:
 
 
 def _tokens(s: str) -> list[str]:
-    return re.findall(r"\d+|[\wऀ-ॿ']+", s)
+    return re.findall(r"\d+|[\wऀ-ॿఀ-౿ಀ-೿']+", s)
 
 
 def _is_digit_tok(t: str) -> bool:
@@ -127,7 +132,7 @@ def redact(text: str) -> str:
     out = re.sub(r"[0-9०-९]", "•", text)
     words = sorted({w for w in DIGIT_WORDS if len(w) > 2}, key=len, reverse=True)
     if words:
-        out = re.sub(r"(?<![\wऀ-ॿ])(" + "|".join(map(re.escape, words)) + r")(?![\wऀ-ॿ])", "•", out,
+        out = re.sub(r"(?<![\wऀ-ॿఀ-౿ಀ-೿])(" + "|".join(map(re.escape, words)) + r")(?![\wऀ-ॿఀ-౿ಀ-೿])", "•", out,
                      flags=re.IGNORECASE)
     return out
 

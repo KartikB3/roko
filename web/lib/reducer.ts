@@ -292,11 +292,11 @@ export function fmtClock(sec: number): string {
 }
 
 export function langLabel(l: string): string {
-  return ({ hi: "हिन्दी · Hinglish", mr: "मराठी", en: "English" } as Record<string, string>)[l] || l;
+  return ({ hi: "हिन्दी · Hinglish", mr: "मराठी", en: "English", kn: "ಕನ್ನಡ", te: "తెలుగు" } as Record<string, string>)[l] || l;
 }
 
 export function bcp47(l: string): string {
-  return ({ hi: "hi-IN", mr: "mr-IN", en: "en-IN" } as Record<string, string>)[l] || "hi-IN";
+  return ({ hi: "hi-IN", mr: "mr-IN", en: "en-IN", kn: "kn-IN", te: "te-IN" } as Record<string, string>)[l] || "hi-IN";
 }
 
 export const END_REASON: Record<string, string> = {

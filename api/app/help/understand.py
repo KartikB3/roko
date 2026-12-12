@@ -34,22 +34,26 @@ SITUATIONS = ("is_this_real", "money_gone", "owe_me", "threatened")
 MONEY_GONE = ["kat gaye", "kat gaya", "कट गए", "कट गये", "कट गया", "chale gaye", "चले गए", "nikal gaye", "निकल गए",
               "debit ho", "डेबिट हो", "gaye account se", "lost money", "money was taken", "money taken", "was debited",
               "got debited", "गेले", "उडाले", "paise gaye", "पैसे गए", "bhej diye", "भेज दिए", "transfer kar diye",
-              "ट्रांसफर कर दिए", "de diye", "दे दिए", "loot", "लूट"]
+              "ट्रांसफर कर दिए", "de diye", "दे दिए", "loot", "लूट",
+    "ಹಣ ಹೋಯಿತು", "ಹಣ ಹೋಗಿದೆ", "ದುಡ್ಡು ಹೋಯ್ತು", "ಕಟ್ ಆಗಿದೆ", "ಡೆಬಿಟ್ ಆಗಿದೆ", "ಕಳುಹಿಸಿಬಿಟ್ಟೆ", "డబ్బు పోయింది", "డబ్బులు పోయాయి", "కట్ అయింది", "డెబిట్ అయింది", "పంపేశాను"]
 REAL_Q = ["message aaya", "मैसेज आया", "sms aaya", "एसएमएस आया", "call aaya", "कॉल आया", "is this real", "is it real",
           "asli hai", "असली है", "sach hai", "सच है", "fake hai", "फ़ेक है", "फेक है", "real hai", "khara aahe", "खरा आहे",
           "मेसेज आला", "कॉल आला", "link aaya", "लिंक आया", "bol raha hai", "keh raha", "कह रहा", "बोल रहा", "katne wala",
           "कटने वाला", "katega", "कटेगा", "band ho jayega", "बंद हो जाएगा", "band hoga", "बंद होगा", "notice", "नोटिस",
-          "suspicious", "shak", "शक", "pata nahi asli", "message saying", "got a message", "got a call", "says my"]
+          "suspicious", "shak", "शक", "pata nahi asli", "message saying", "got a message", "got a call", "says my",
+    "ಮೆಸೇಜ್ ಬಂತು", "ಮೆಸೇಜ್ ಬಂದಿದೆ", "ಕಾಲ್ ಬಂತು", "ಕಾಲ್ ಬಂದಿದೆ", "ನಿಜವೇ", "ನಿಜಾನಾ", "ನಕಲಿ", "ಕಟ್ ಆಗುತ್ತೆ", "ಕಟ್ ಆಗುತ್ತದೆ", "ಬ್ಲಾಕ್ ಆಗುತ್ತೆ", "ಲಿಂಕ್", "ಅನುಮಾನ", "మెసేజ్ వచ్చింది", "కాల్ వచ్చింది", "నిజమేనా", "నకిలీ", "కట్ అవుతుంది", "బ్లాక్ అవుతుంది", "లింక్", "అనుమానం"]
 OWE = ["paise nahi diye", "पैसे नहीं दिए", "salary nahi", "सैलरी नहीं", "tankhwah", "तनख़्वाह", "तनख्वाह", "pagar",
        "पगार", "majduri", "मजदूरी", "mazdoori", "wages", "salary", "not paid", "hasn't paid", "haven't been paid",
        "owes me", "owe me", "deposit wapas", "डिपॉजिट वापस", "advance wapas", "refund nahi", "रिफंड नहीं", "hisab nahi",
        "हिसाब नहीं", "baki hai paise", "पैसे बाकी", "dena hai", "देना है", "rok rakhe", "रोक रखे", "pagar dila nahi",
-       "पगार दिला नाही", "payment nahi kiya", "पेमेंट नहीं किया"]
+       "पगार दिला नाही", "payment nahi kiya", "पेमेंट नहीं किया",
+    "ಸಂಬಳ", "ಕೂಲಿ", "ಹಣ ಕೊಟ್ಟಿಲ್ಲ", "ದುಡ್ಡು ಕೊಟ್ಟಿಲ್ಲ", "ಕೊಟ್ಟಿಲ್ಲ", "జీతం", "కూలి", "డబ్బు ఇవ్వలేదు", "ఇవ్వలేదు"]
 THREAT = ["drugs", "ड्रग्स", "narcotics", "नारकोटिक्स", "money laundering", "मनी लॉन्ड्रिंग", "customs", "कस्टम",
           "police will", "police aayegi", "पुलिस आएगी", "police case", "पुलिस केस", "illegal parcel", "dhamki", "धमकी", "threat", "blackmail", "ब्लैकमेल", "arrest", "अरेस्ट", "गिरफ्तार", "giraftar", "jail", "जेल",
           "video call", "वीडियो कॉल", "digital arrest", "डिजिटल अरेस्ट", "cbi", "सीबीआई", "police wala", "पुलिस वाला",
           "maar denge", "मार देंगे", "viral kar", "वायरल कर", "photo viral", "nude", "न्यूड", "kidnap", "अपहरण",
-          "case darj", "केस दर्ज", "fir hoga", "warrant", "वॉरंट", "वारंट", "dhamkaya", "धमकाया", "धमकी दिली", "डर लग"]
+          "case darj", "केस दर्ज", "fir hoga", "warrant", "वॉरंट", "वारंट", "dhamkaya", "धमकाया", "धमकी दिली", "डर लग",
+    "ಬೆದರಿಕೆ", "ಬೆದರಿಸು", "ಅರೆಸ್ಟ್", "ಬಂಧಿಸ", "ಜೈಲು", "ವಿಡಿಯೋ ಕಾಲ್", "ಡ್ರಗ್ಸ್", "ಪೊಲೀಸ್ ಬರು", "ಸಾಯಿಸ್ತ", "ಕೊಲ್ಲುತ್ತ", "బెదిరింపు", "బెదిరిస్త", "అరెస్ట్", "జైలు", "వీడియో కాల్", "డ్రగ్స్", "పోలీసులు వస్తా", "చంపేస్త"]
 UNKNOWN = rules.UNKNOWN + ["nahi pata", "नहीं पता", "पता नहीं", "nahi maloom", "maloom nahi", "माहीत नाही", "no idea",
                            "माहित नाही", "माहिती नाही", "ठाऊक नाही", "mahit nahi", "maahit nahi", "mahiti nahi", "thauk nahi",
                            "pata nahin", "nahin pata", "yaad nahi", "याद नहीं", "i don't remember", "don't remember"]
@@ -58,23 +62,29 @@ META = ["kaun bol raha", "कौन बोल रहा", "aap kaun", "आप �
         "who is this", "who's this", "who is speaking", "bot ho", "बॉट हो", "robot", "रोबोट", "ai ho", "एआई हो", "insaan ho",
         "इंसान हो", "machine ho", "मशीन हो", "are you a bot", "are you human", "are you a human", "are you real", "are you ai",
         "are you a robot", "kya kar sakte", "क्या कर सकते", "kya karte ho", "क्या करते हो", "what can you do", "how can you help",
-        "what do you do", "kaise madad", "कैसे मदद", "तुम्ही कोण", "कोण बोलतंय", "कोण बोलत", "काय करू शकता", "तुम्ही बॉट"]
+        "what do you do", "kaise madad", "कैसे मदद", "तुम्ही कोण", "कोण बोलतंय", "कोण बोलत", "काय करू शकता", "तुम्ही बॉट",
+    "ಯಾರು ಮಾತಾಡ್ತಿರೋದು", "ಯಾರು ಮಾತನಾಡುತ್ತಿರುವುದು", "ಯಾರು ಮಾತಾಡ್ತಿರುವುದು", "ನೀವು ಯಾರು", "ನೀನು ಯಾರು", "ರೋಬೋಟ್", "ಬಾಟ್", "ಮನುಷ್ಯರಾ", "ಏನು ಮಾಡಬಲ್ಲಿರಿ", "ಏನು ಮಾಡ್ತೀರಾ", "ఎవరు మాట్లాడుతున్నారు", "మీరు ఎవరు", "నువ్వు ఎవరు", "రోబో", "బాట్", "మనిషా", "ఏం చేయగలరు", "ఏం చేస్తారు"]
 # A prize or job that wants money first: a scam by rule, whoever sent it.
 PRIZE = ["lottery", "लॉटरी", "inaam", "इनाम", "prize", "जीता", "jeeta", "jeete", "won ", "you have won", "kbc", "केबीसी",
-         "lucky draw", "लकी ड्रॉ", "gift", "गिफ्ट", "job offer", "नौकरी", "naukri", "बक्षीस", "लॉटरी लागली"]
+         "lucky draw", "लकी ड्रॉ", "gift", "गिफ्ट", "job offer", "नौकरी", "naukri", "बक्षीस", "लॉटरी लागली",
+    "ಲಾಟರಿ", "ಬಹುಮಾನ", "ಗೆದ್ದಿ", "ಗಿಫ್ಟ್", "ಉದ್ಯೋಗ", "లాటరీ", "బహుమతి", "గెలిచారు", "గెలుచుకున్నారు", "గిఫ్ట్", "ఉద్యోగం"]
 PAY_FIRST = ["pehle", "पहले", "fee", "फीस", "charge", "चार्ज", "processing", "registration", "tax", "टैक्स", "bhejo", "भेजो",
-             "bhejne", "भेजने", "pay ", "deposit", "जमा", "आधी पैसे", "भरा", "transfer"]
+             "bhejne", "भेजने", "pay ", "deposit", "जमा", "आधी पैसे", "भरा", "transfer",
+    "ಮೊದಲು", "ಫೀಸ್", "ಶುಲ್ಕ", "ಕಟ್ಟಿ", "ಕಳುಹಿಸಿ", "ಟ್ಯಾಕ್ಸ್", "ముందు", "ఫీజు", "కట్టండి", "పంపండి", "ట్యాక్స్", "చార్జ్"]
 NAME_STOP = {"mera", "मेरा", "naam", "नाम", "hai", "है", "my", "name", "is", "i'm", "im", "i", "am", "main", "मैं", "mai",
              "maza", "माझं", "माझे", "nav", "नाव", "aahe", "आहे", "ji", "जी", "call", "me", "mujhe", "मुझे", "bolo", "बोलो",
              "boliye", "बोलिए", "ka", "ki", "को", "ko", "the", "it's", "its", "this", "बोलते", "कहिए", "कहते", "hun", "hoon",
              "हूँ", "हूं", "sir", "madam", "haan", "han", "ha", "हाँ", "हां", "हा", "हो", "होय", "ho", "hoy", "yes", "no",
-             "nahi", "नहीं", "नाही", "ok", "okay", "ओके", "theek", "ठीक", "achha", "अच्छा", "ruko", "रुको"}
+             "nahi", "नहीं", "नाही", "ok", "okay", "ओके", "theek", "ठीक", "achha", "अच्छा", "ruko", "रुको",
+             "ನನ್ನ", "ಹೆಸರು", "ನಾನು", "ಅಂತ", "ಎಂದು", "ಹೌದು", "ಬೇಡ", "ಇಲ್ಲ", "ಸರಿ", "ಅವರು", "ಹೇಳಿ",
+             "నా", "పేరు", "నేను", "అని", "అవును", "వద్దు", "లేదు", "సరే", "గారు", "చెప్పండి"}
 
 
 # "No, that's all", "bas", "thank you": the person is done.
 DONE_WORDS = ["bas", "बस", "that's all", "thats all", "nothing else", "kuch nahi", "कुछ नहीं", "thank", "thanks", "shukriya",
               "शुक्रिया", "dhanyavad", "धन्यवाद", "bye", "बाय", "theek hai", "ठीक है", "ok", "okay", "ओके", "चालेल", "धन्यवाद",
-              "काही नाही", "बस्स"]
+              "काही नाही", "बस्स",
+    "ಧನ್ಯವಾದ", "ಥ್ಯಾಂಕ್ಸ್", "ಅಷ್ಟೇ", "ಏನೂ ಇಲ್ಲ", "ಸಾಕು", "ಸರಿ", "ధన్యవాదాలు", "థాంక్స్", "అంతే", "ఏమీ లేదు", "చాలు", "సరే"]
 
 
 def is_meta(text: str) -> bool:
@@ -131,7 +141,8 @@ def situation_of(text: str) -> Optional[str]:
         return "threatened"
     if _has(s, OWE):
         return "owe_me"
-    if _has(s, MONEY_GONE) and (parse_amount(text) or "account" in s or "खाते" in s or "खात्या" in s):
+    if _has(s, MONEY_GONE) and (parse_amount(text) or "account" in s or "खाते" in s or "खात्या" in s
+                                       or "ಖಾತೆ" in s or "ಅಕೌಂಟ್" in s or "ఖాతా" in s or "అకౌంట్" in s):
         return "money_gone"
     if _has(s, REAL_Q) or directory.find(text) or directory.kind_of(text):
         return "is_this_real"
@@ -139,7 +150,7 @@ def situation_of(text: str) -> Optional[str]:
 
 
 def first_name(text: str) -> Optional[str]:
-    words = re.findall(r"[A-Za-zऀ-ॿ]+", text)
+    words = re.findall(r"[A-Za-zऀ-ॿఀ-౿ಀ-೿]+", text)
     cand = [w for w in words if norm(w) not in NAME_STOP and len(w) >= 2]
     if not cand:
         return None
@@ -207,7 +218,7 @@ def parse(text: str, *, expecting: Optional[str]) -> Said:
 
 # ---------- optional model reader ----------
 
-SYSTEM = """You are the understanding step of Roko, an AI assistant on a phone line in India that helps people check whether a message or call is real, chase money owed to them, or get help when threatened. You never talk to the caller. Read one utterance (Hindi, Marathi, English or a mix) and call record once.
+SYSTEM = """You are the understanding step of Roko, an AI assistant on a phone line in India that helps people check whether a message or call is real, chase money owed to them, or get help when threatened. You never talk to the caller. Read one utterance (Hindi, Marathi, Kannada, Telugu, English or a mix) and call record once.
 - situation: "is_this_real" (unsure if a message/call is genuine), "money_gone" (money already left their account), "owe_me" (someone owes them wages, a deposit or a refund), "threatened" (threats, fake police, extortion), or "none".
 - organisation: the organisation the message claims to be from, as said (e.g. "MSEDCL", "SBI", "TRAI"), or "".
 - digits: an account, consumer or tracking number they read out, digits only, exactly as said.
@@ -252,7 +263,7 @@ def check_model(data: dict, text: str, base: Said, source: str = "haiku") -> Sai
         out.month = str(data["month"]).lower()
     if not base.yes_no and data.get("yes_no") in ("yes", "no"):
         out.yes_no = data["yes_no"]
-    if not base.name and data.get("name") and re.fullmatch(r"[A-Za-zऀ-ॿ]{2,20}", str(data["name"])):
+    if not base.name and data.get("name") and re.fullmatch(r"[A-Za-zऀ-ॿఀ-౿ಀ-೿]{2,20}", str(data["name"])):
         n = str(data["name"])
         if n.lower() in norm(text) or n in text:
             out.name = n

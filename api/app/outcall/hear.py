@@ -57,7 +57,8 @@ NEGATIVE = ["no dues", "no pending", "nothing pending", "nothing is pending", "n
             "we don't", "we do not", "we never", "never send", "don't send", "do not send", "nahi bhejte", "नहीं भेजते",
             "kabhi nahi", "कभी नहीं", "fake", "फ़ेक", "फेक", "fraud", "फ्रॉड", "धोखा", "scam", "स्कैम", "no such",
             "aisa kuch nahi", "ऐसा कुछ नहीं", "nothing like that", "not from us", "हमारा नहीं", "humara nahi",
-            "थकबाकी नाही", "काही बाकी नाही", "आम्ही पाठवत नाही", "baaki nahi", "baaki nahin", "बाक़ी नहीं", "baki nahin",
+            "थकबाकी नाही", "काही बाकी नाही", "आम्ही पाठवत नाही", "not pending", "not due", "no outstanding",
+            "nothing outstanding", "nothing due", "no kyc", "baaki nahi", "baaki nahin", "बाक़ी नहीं", "baki nahin",
             "nahi bheja", "nahin bheja", "नहीं भेजा", "didn't send", "did not send", "not sent by", "humne nahi", "hamne nahi",
             "हमने नहीं", "aisa koi sms nahi", "aisa koi message nahi", "ऐसा कोई मैसेज नहीं", "kuch baaki nahi", "कुछ बाकी नहीं"]
 NEED_PERSON = ["account holder", "खाताधारक", "khatadharak", "registered mobile", "रजिस्टर्ड", "verify", "verification",
@@ -105,8 +106,21 @@ def _has(s: str, words: list[str]) -> bool:
     return False
 
 
+NEGATORS = {"no", "not", "nothing", "never", "without", "isn't", "aren't", "koi", "कोई", "zero"}
+
+
+def _has_unnegated(s: str, words: list[str]) -> bool:
+    """Like _has, but "no KYC pending" or "nothing outstanding" doesn't count as the phrase."""
+    for w in words:
+        for m in re.finditer(re.escape(w), s):
+            before = _words(s[:m.start()])[-3:]
+            if not any(b in NEGATORS for b in before):
+                return True
+    return False
+
+
 def _words(s: str) -> list[str]:
-    return re.findall(r"[\wऀ-ॿ']+", s)
+    return re.findall(r"[\wऀ-ॿఀ-౿ಀ-೿']+", s)
 
 
 def _head_yes_no(s: str) -> Optional[str]:
@@ -175,7 +189,7 @@ def hear_rules(text: str, purpose: str, now: datetime) -> Heard:
     amt = parse_amount(text)
     if amt and not (h.reference and str(amt) in h.reference):
         h.amount_inr = amt
-    if re.search(r"[ऀ-ॿ]", s):
+    if re.search(r"[ऀ-ॿ]", s):  # Devanagari
         h.language = "mr" if _has(s, ["आहे", "नाही", "आम्ही"]) else "hi"
     elif re.search(r"\b(hai|nahi|ji|haan|kya|aap)\b", s):
         h.language = "hi"
@@ -219,7 +233,7 @@ def hear_rules(text: str, purpose: str, now: datetime) -> Heard:
     # verify
     if _has(s, NEED_PERSON):
         h.answer = "need_person"
-    elif _has(s, POSITIVE_DUES):
+    elif _has_unnegated(s, POSITIVE_DUES):
         h.answer = "yes"
     elif _has(s, NEGATIVE):
         h.answer = "no"
@@ -257,7 +271,7 @@ ALLOWED = {"verify": {"no", "yes", "need_person", "unclear"}, "wages": {"promise
 
 def check_model(data: dict, text: str, purpose: str, now: datetime, base: Heard, source: str) -> Heard:
     spoken = re.sub(r"\D", "", norm(text)) + " " + digit_string(text)
-    h = Heard(source=source, language=data.get("language") if data.get("language") in ("hi", "mr", "en") else base.language)
+    h = Heard(source=source, language=data.get("language") if data.get("language") in ("hi", "mr", "en", "kn", "te") else base.language)
     ans = data.get("answer")
     h.answer = ans if ans in ALLOWED[purpose] else "unclear"
     act = data.get("act")

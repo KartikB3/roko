@@ -57,7 +57,7 @@ async def synthesize(text: str, lang: str, fmt: str = "mp3", slow: bool = False)
         return None, 0.0, ""
     bcp47 = LANG_BCP47.get(lang, "hi-IN")
     rate = 0.85 if slow else 1.0
-    for voice in (settings.tts_voice, settings.tts_fallback_voice):
+    for voice in (settings.tts_voice, settings.tts_fallback_voice, "Standard-A"):   # Standard-A exists for every language
         key = hashlib.sha1(f"{voice}|{bcp47}|{fmt}|{rate}|{text}".encode()).hexdigest()
         if key in _mem:
             _mem.move_to_end(key)

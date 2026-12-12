@@ -6,7 +6,7 @@ import HeroCheck from "@/components/HeroCheck";
 import { getReplayIndex, ReplayIndexItem } from "@/lib/api";
 import { fmtClock } from "@/lib/reducer";
 
-const LANG: Record<string, string> = { hi: "Hindi", en: "English", mr: "Marathi" };
+const LANG: Record<string, string> = { hi: "Hindi", en: "English", mr: "Marathi", kn: "Kannada", te: "Telugu" };
 
 function language(code: string) {
   const base = (code || "").split("-")[0];
@@ -23,7 +23,7 @@ export default function Home() {
         <div className="hero-copy">
           <h1>Not sure a message is real? Roko calls the real office and asks.</h1>
           <p className="lede">
-            Tell Roko what happened, in Hindi, Marathi or English. It finds the office&apos;s official number in a checked
+            Tell Roko what happened, in Hindi, Marathi, Kannada, Telugu or English. It finds the office&apos;s official number in a checked
             list, calls only after you say yes, says it&apos;s an AI, asks one question, and tells you what the office said.
           </p>
           <div className="cta">

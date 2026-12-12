@@ -347,6 +347,9 @@ def test_outgoing_line_check(line, ok):
     ("Koi bill baaki nahi hai", "verify", "no"),            # the finale's own office line, double a
     ("Humne aisa koi SMS nahi bheja", "verify", "no"),
     ("We did not send that message", "verify", "no"),
+    ("No, there is no KYC pending, we never send such links", "verify", "no"),
+    ("Nothing outstanding on this account", "verify", "no"),
+    ("Yes, KYC is pending on this account", "verify", "yes"),
     ("Haan, 2,340 baaki hai", "verify", "yes"),
     ("2,340 rupaye ka bill abhi tak bhara nahi hai", "verify", "yes"),
     ("Hum aise SMS nahi bhejte, fake hai", "verify", "no"),

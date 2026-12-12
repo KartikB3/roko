@@ -18,10 +18,12 @@ PATH = Path(__file__).parent / "data" / "directory.json"
 # Words that point at a kind of organisation when no name is said ("bijli ka message").
 KIND_WORDS = {
     "electricity": ["bijli", "बिजली", "light bill", "electricity", "power cut", "बिल", "वीज", "lights", "light cut",
-                    "बत्ती", "connection kat", "कनेक्शन कट", "disconnect"],
-    "bank": ["kyc", "केवाईसी", "bank account band", "account block", "खाता बंद", "account freeze", "debit card band"],
-    "telecom": ["sim", "सिम", "number band", "नंबर बंद"],
-    "post": ["parcel", "पार्सल", "courier", "कूरियर"],
+                    "बत्ती", "connection kat", "कनेक्शन कट", "disconnect", "ಕರೆಂಟ್", "ವಿದ್ಯುತ್", "ಬಿಲ್", "ಲೈಟ್",
+                    "కరెంట్", "కరెంటు", "విద్యుత్", "బిల్లు"],
+    "bank": ["kyc", "केवाईसी", "bank account band", "account block", "खाता बंद", "account freeze", "debit card band",
+             "ಕೆವೈಸಿ", "ಖಾತೆ ಬ್ಲಾಕ್", "కేవైసీ", "ఖాతా బ్లాక్"],
+    "telecom": ["sim", "सिम", "number band", "नंबर बंद", "ಸಿಮ್", "సిమ్"],
+    "post": ["parcel", "पार्सल", "courier", "कूरियर", "ಪಾರ್ಸೆಲ್", "ಕೊರಿಯರ್", "పార్సిల్", "కొరియర్"],
 }
 
 

@@ -56,10 +56,11 @@ def masked_phone(p: str) -> str:
 
 
 def fmt_date(d: date, lang: str) -> str:
-    months_hi = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
     if lang == "en":
         return d.strftime("%-d %B")
-    return f"{d.day} {months_hi[d.month - 1]}"
+    if lang in L.SOUTH_LANGS:
+        return f"{L.month_name(d.month, lang)} {d.day}"
+    return f"{d.day} {L.month_name(d.month, lang)}"
 
 
 RETRY_TASKS: set[asyncio.Task] = set()   # keeps scheduled retries alive until they run
@@ -117,7 +118,7 @@ class HelpFlow:
 
     async def say(self, key: str, ask: bool = False, **kw) -> None:
         gloss_kw = {k: (v.get("en") if isinstance(v, dict) else v) for k, v in kw.items()}
-        kw_local = {k: (v.get(self.lang) or v.get("hi") if isinstance(v, dict) else v) for k, v in kw.items()}
+        kw_local = {k: (L.pick(v, self.lang) if isinstance(v, dict) else v) for k, v in kw.items()}
         text = L.line(key, self.lang, **kw_local)
         gloss = L.line(key, "en", **gloss_kw) if self.lang != "en" else None
         if ask:
@@ -146,7 +147,7 @@ class HelpFlow:
             return
         # Names, numbers and company names ("Sharma Construction") say nothing about the language.
         free_talk = self.expecting_for_nlu() not in ("name", "employer", "employer_phone", "family", "fact")
-        if (said.language in ("hi", "en", "mr") and free_talk and len(text.split()) >= 3
+        if (said.language in L.LANGS and free_talk and len(text.split()) >= 3
                 and said.language != self.case.language):
             self.case.language = said.language
             await self.emit("language", {"language": said.language})
@@ -325,7 +326,7 @@ class HelpFlow:
             self.case.details["sender_said"] = text[:120]
             words = text.split()
             named = (1 <= len(words) <= 6 and not said.yes_no and not text.strip().endswith("?")
-                     and re.search(r"[A-Za-zऀ-ॿ]{3,}", text))
+                     and re.search(r"[A-Za-zऀ-ॿఀ-౿ಀ-೿]{3,}", text))
             if named:
                 # A name Roko can't find in the checked list: never called, queued for checking.
                 self.tries["sender"] = 2
@@ -355,8 +356,7 @@ class HelpFlow:
             self.case.verdict = {"answer": "no", "known": True, "office": entry["name"], "source": known.get("source")}
             self.case.status = "answered"
             self.case.log(f"Known answer from {site_of(known.get('source'))}: {known['en']}")
-            await self.say("P_KNOWN_SCAM", answer={"hi": known.get("hi") or known["en"], "en": known["en"],
-                                                   "mr": known.get("hi") or known["en"]})
+            await self.say("P_KNOWN_SCAM", answer=L.known_answer(entry["id"], known))
             await self.say("P_SCAM_NEXT")
             await self.push_case()
             await self.after()
@@ -370,7 +370,7 @@ class HelpFlow:
         fact = entry.get("account_fact")
         if fact:
             await self.say("P_ASK_FACT", ask=True, office=entry["name"],
-                           label={lng: L.label(fact["key"], lng) for lng in ("hi", "en", "mr")})
+                           label={lng: L.label(fact["key"], lng) for lng in L.LANGS})
             await self.set_state("R_FACT")
             return
         await self.ask_name("R_NAME")
@@ -432,15 +432,16 @@ class HelpFlow:
         fkey = (fact or {}).get("key") or "consumer_number"
         fval = (fact or {}).get("value") or ""
         q = {lng: L.question(qkind, lng, office=e.get("name", ""), fact=" ".join(fval) if fkey == "account_last4" else fval,
-                             label_hi=L.label(fkey, "hi"), label_en=L.label(fkey, "en"), label_mr=L.label(fkey, "mr"))
-             for lng in ("hi", "en", "mr")}
+                             label_hi=L.label(fkey, "hi"), label_en=L.label(fkey, "en"), label_mr=L.label(fkey, "mr"),
+                             label_kn=L.label(fkey, "kn"), label_te=L.label(fkey, "te"))
+             for lng in L.LANGS}
         plan = C.Plan(purpose="verify", qkind=qkind, office_id=e.get("id"), office_name=e.get("name", ""),
                       number_display=num.get("display", ""), dial=num.get("dial"), source=e.get("source"),
                       checked=e.get("checked"), first_name=name, facts={fkey: fval} if fval else {},
-                      question_en=q["en"], question_hi=q["hi"], question_local=q.get(self.lang) or q["hi"],
+                      question_en=q["en"], question_hi=q["hi"], question_local=L.pick(q, self.lang),
                       person_lang=self.lang)
         await self.propose(plan, "P_PLAN", office=e.get("name", ""), number=num.get("display", ""),
-                           site=site_of(e.get("source")), name=name or {"hi": "आप", "en": "you", "mr": "तुम्ही"},
+                           site=site_of(e.get("source")), name=name or {"hi": "आप", "en": "you", "mr": "तुम्ही", "kn": L.word("you", "kn"), "te": L.word("you", "te")},
                            question={lng: q[lng][:1].upper() + q[lng][1:] for lng in q})
 
     # ---------- shared: approve, call, answer ----------
@@ -495,7 +496,7 @@ class HelpFlow:
         office: Any = plan.office_name
         if plan.purpose == "family":
             rel = self.case.details.get("relation")
-            office = {lng: L.relation_word(rel, lng) for lng in ("hi", "en", "mr")} if rel in L.RELATIONS else office
+            office = {lng: L.relation_word(rel, lng) for lng in L.LANGS} if rel in L.RELATIONS else office
         await self.say("P_CALLING", office=office)
         await self.set_state("CALLING")
 
@@ -664,8 +665,9 @@ class HelpFlow:
         oc, c = self.office_call, self.case
         if purpose == "family":
             rel = c.details.get("relation") or "family"
-            words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else {"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती"}[lng])
-                     for lng in ("hi", "en", "mr")}
+            words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else L.pick({"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती",
+                                                       "kn": L.word("family_member", "kn"), "te": L.word("family_member", "te")}, lng))
+                     for lng in L.LANGS}
             await self.say("T_JOINING", relation=words)
         else:
             await self.say("P_JOIN_OFFICE", office=c.plan.office_name if c.plan else "")
@@ -685,7 +687,7 @@ class HelpFlow:
         return True
 
     async def call_back_with(self, keys: list[tuple[str, dict]]) -> None:
-        texts = [L.line(k, self.lang, **{kk: (vv.get(self.lang) or vv.get("hi") if isinstance(vv, dict) else vv)
+        texts = [L.line(k, self.lang, **{kk: (L.pick(vv, self.lang) if isinstance(vv, dict) else vv)
                                          for kk, vv in kw.items()}) for k, kw in keys]
         body = " ".join(texts)
         self.case.details["callback"] = {"text": body, "lang": self.lang, "at": self.case.now().isoformat(timespec="minutes")}
@@ -713,8 +715,10 @@ class HelpFlow:
         elif a == "yes":
             amt = v.get("amount_inr")
             due = ({"hi": f"₹{fmt_inr(amt)} का बिल बाकी है।", "en": f"a bill of ₹{fmt_inr(amt)} is unpaid.",
-                    "mr": f"₹{fmt_inr(amt)} चं बिल बाकी आहे."} if amt else
-                   {"hi": "एक बिल बाकी है।", "en": "a bill is unpaid.", "mr": "एक बिल बाकी आहे."})
+                    "mr": f"₹{fmt_inr(amt)} चं बिल बाकी आहे.",
+                    **{lng: L.word("bill_due", lng, amount=fmt_inr(amt)) for lng in L.SOUTH_LANGS}} if amt else
+                   {"hi": "एक बिल बाकी है।", "en": "a bill is unpaid.", "mr": "एक बिल बाकी आहे.",
+                    **{lng: L.word("a_bill_due", lng) for lng in L.SOUTH_LANGS}})
             out.append(("P_VERDICT_DUE", {"office": office, "due": due}))
         elif a == "need_person":
             out.append(("P_VERDICT_PERSON", {"office": office, "number": p.number_display if p else ""}))
@@ -798,10 +802,13 @@ class HelpFlow:
         m = self.case.details.get("month")
         if m and m in L.MONTHS:
             hi, en = L.MONTHS[m]
-            return {"hi": f"{hi} ", "en": f"{hi} ", "mr": f"{hi} "}, f" for {en}"
+            i = list(L.MONTHS).index(m) + 1
+            return ({"hi": f"{hi} ", "en": f"{hi} ", "mr": f"{hi} ",
+                     **{lng: L.word("month_of", lng, m=L.month_name(i, lng)) for lng in L.SOUTH_LANGS}}, f" for {en}")
         if m == "last_month":
-            return {"hi": "पिछले महीने ", "en": "पिछले महीने ", "mr": "मागच्या महिन्या"}, " for last month"
-        return {"hi": "", "en": "", "mr": ""}, ""
+            return ({"hi": "पिछले महीने ", "en": "पिछले महीने ", "mr": "मागच्या महिन्या",
+                     **{lng: L.word("last_month", lng) for lng in L.SOUTH_LANGS}}, " for last month")
+        return {lng: "" for lng in L.LANGS}, ""
 
     async def plan_wages(self) -> None:
         d = self.case.details
@@ -810,14 +817,14 @@ class HelpFlow:
         emp = d.get("employer") or ""
         phone = d.get("employer_phone") or ""
         per, per_en = self.period()
-        q = {lng: L.question("wages", lng, name=name or ("the worker" if lng == "en" else "कर्मचारी"),
-                             amount=fmt_inr(amount), period=per.get(lng, ""), period_en=per_en) for lng in ("hi", "en", "mr")}
+        q = {lng: L.question("wages", lng, name=name or ("the worker" if lng == "en" else L.word("worker", lng) if lng in L.SOUTH_LANGS else "कर्मचारी"),
+                             amount=fmt_inr(amount), period=per.get(lng, ""), period_en=per_en) for lng in L.LANGS}
         plan = C.Plan(purpose="wages", qkind="wages", office_id=None, office_name=emp, number_display=masked_phone(phone),
                       dial=phone, source=None, checked=None, first_name=name,
                       facts={"amount_inr": amount, "month": d.get("month") or ""},
-                      question_en=q["en"], question_hi=q["hi"], question_local=q.get(self.lang) or q["hi"],
+                      question_en=q["en"], question_hi=q["hi"], question_local=L.pick(q, self.lang),
                       person_lang=self.lang)
-        await self.propose(plan, "W_PLAN", employer=emp, phone=spoken_phone(phone), name=name or {"hi": "आप", "en": "you", "mr": "तुम्ही"},
+        await self.propose(plan, "W_PLAN", employer=emp, phone=spoken_phone(phone), name=name or {"hi": "आप", "en": "you", "mr": "तुम्ही", "kn": L.word("you", "kn"), "te": L.word("you", "te")},
                            amount=fmt_inr(amount), period=per, period_en=per_en)
 
     def wage_lines(self, v: dict) -> list[tuple[str, dict]]:
@@ -831,8 +838,8 @@ class HelpFlow:
             c.status, c.ladder_step = "chasing", 1
             c.next_action_at = nxt.isoformat()
             c.log(f"{emp} promised to pay by {pd.isoformat()}; next check {nxt.isoformat()}")
-            return [("W_PROMISED", {"employer": emp, "date": {l: fmt_date(pd, l) for l in ("hi", "en", "mr")},
-                                    "next": {l: fmt_date(nxt, l) for l in ("hi", "en", "mr")}})]
+            return [("W_PROMISED", {"employer": emp, "date": {l: fmt_date(pd, l) for l in L.LANGS},
+                                    "next": {l: fmt_date(nxt, l) for l in L.LANGS}})]
         if a == "paid":
             c.status, c.next_action_at = "closed", None
             c.log(f"{emp} says the wages were paid")
@@ -851,7 +858,7 @@ class HelpFlow:
             return [("W_NO_ANSWER", {"employer": emp})]
         nxt = today + timedelta(days=3)
         c.status, c.next_action_at = "chasing", nxt.isoformat()
-        return [("W_UNCLEAR", {"employer": emp, "next": {l: fmt_date(nxt, l) for l in ("hi", "en", "mr")}})]
+        return [("W_UNCLEAR", {"employer": emp, "next": {l: fmt_date(nxt, l) for l in L.LANGS}})]
 
     async def claim_only(self) -> None:
         self.case.claim_draft = claim_text(self.case)
@@ -866,11 +873,12 @@ class HelpFlow:
     async def start_threat(self, text: str, said: Said) -> None:
         da = directory.get("digital_arrest")
         police_words = ("cbi", "सीबीआई", "police", "पुलिस", "arrest", "अरेस्ट", "गिरफ्तार", "ed ", "customs", "कस्टम",
-                        "warrant", "वारंट", "वॉरंट")
+                        "warrant", "वारंट", "वॉरंट", "ಪೊಲೀಸ್", "ಸಿಬಿಐ", "ಅರೆಸ್ಟ್", "ಬಂಧನ", "ಕಸ್ಟಮ್ಸ್",
+                        "పోలీస్", "సీబీఐ", "అరెస్ట్", "కస్టమ్స్")
         self.case.details["fake_police"] = any(w in text.lower() for w in police_words)
         if da and self.case.details["fake_police"]:
             known = da["known_answer"]
-            await self.say("P_KNOWN_SCAM", answer={"hi": known["hi"], "en": known["en"], "mr": known["hi"]})
+            await self.say("P_KNOWN_SCAM", answer=L.known_answer("digital_arrest", known))
         if said.relation:
             self.case.details["relation"] = said.relation
         if said.phone:
@@ -933,22 +941,25 @@ class HelpFlow:
         phone = d.get("family_phone") or ""
         name = d.get("first_name") or ""
         police = bool(d.get("fake_police"))
-        q = {lng: L.question("family", lng, name=name or ("someone in your family" if lng == "en" else "आपके परिवार के सदस्य"),
+        q = {lng: L.question("family", lng, name=name or ("someone in your family" if lng == "en" else L.word("someone_in_family", lng) if lng in L.SOUTH_LANGS else "आपके परिवार के सदस्य"),
                              who_hi="पुलिस बनकर " if police else "", who_en="from someone pretending to be police " if police else "",
-                             who_mr="पोलीस असल्याचं भासवून " if police else "")
-             for lng in ("hi", "en", "mr")}
-        rel_words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else {"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती"}[lng])
-                     for lng in ("hi", "en", "mr")}
+                             who_mr="पोलीस असल्याचं भासवून " if police else "",
+                             who_kn=L.word("fake_police", "kn") if police else "", who_te=L.word("fake_police", "te") if police else "")
+             for lng in L.LANGS}
+        rel_words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else L.pick({"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती",
+                                                       "kn": L.word("family_member", "kn"), "te": L.word("family_member", "te")}, lng))
+                     for lng in L.LANGS}
         plan = C.Plan(purpose="family", qkind="family", office_id=None, office_name=rel_words["en"],
                       number_display=masked_phone(phone), dial=phone, first_name=name, facts={},
-                      question_en=q["en"], question_hi=q["hi"], question_local=q.get(self.lang) or q["hi"],
+                      question_en=q["en"], question_hi=q["hi"], question_local=L.pick(q, self.lang),
                       person_lang=self.lang)
         await self.propose(plan, "T_PLAN", relation=rel_words, phone=spoken_phone(phone))
 
     def family_lines(self, v: dict) -> list[tuple[str, dict]]:
         rel = self.case.details.get("relation") or "family"
-        words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else {"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती"}[lng])
-                 for lng in ("hi", "en", "mr")}
+        words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else L.pick({"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती",
+                                                       "kn": L.word("family_member", "kn"), "te": L.word("family_member", "te")}, lng))
+                 for lng in L.LANGS}
         if v.get("answer") == "yes":
             self.case.status = "closed"
             return [("T_COMING", {"relation": words})]

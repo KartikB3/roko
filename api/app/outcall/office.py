@@ -26,6 +26,7 @@ from typing import Any, Awaitable, Callable, Optional
 from .. import access
 from ..bus import bus
 from ..config import settings
+from ..translit import to_latin
 from ..help import cases as C
 from ..help import lines as L
 from ..speech import stt, tts
@@ -52,7 +53,8 @@ class OfficeCall:
         self.on_done = on_done
         self.state = "RINGING"
         self.leg: str = "none"                 # browser | phone
-        self.lang = "hi" if plan.person_lang != "en" else "en"
+        # Office lines exist in Hindi and English only: a Kannada or Telugu speaker's calls go out in English.
+        self.lang = "en" if plan.person_lang in ("en", "kn", "te") else "hi"
         self.transcript: list[dict] = []
         self.heard: list[dict] = []
         self.clarify = 0
@@ -120,12 +122,14 @@ class OfficeCall:
 
     def _q(self, lang: Optional[str] = None) -> str:
         lang = lang or self.lang
-        q = self.plan.question_en if lang == "en" else self.plan.question_hi
+        q = to_latin(self.plan.question_en) if lang == "en" else self.plan.question_hi
         return q[:1].upper() + q[1:] if q else q
 
     async def say(self, key: str, **kw) -> None:
         kw.setdefault("name", self.plan.first_name or ("the caller" if self.lang == "en" else "कॉलर"))
         text = L.line(key, self.lang, **kw)
+        if self.lang == "en":
+            text = to_latin(text)    # a Kannada or Telugu name, said by an English voice
         gloss = L.line(key, "en", **{**kw, "question": self.plan.question_en}) if self.lang != "en" else None
         chk = check_line(text, self.plan.approved_digits())
         if not chk.ok:

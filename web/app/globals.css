@@ -704,3 +704,31 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; }
 .draft { margin-top: 10px; }
 .draft summary { cursor: pointer; font-weight: 600; }
 pre.complaint-text { white-space: pre-wrap; font: inherit; }
+
+/* /judge: the mentor card */
+.judge { max-width: 1100px; margin: 0 auto; padding: 36px 32px 60px; }
+.judge-head { display: flex; justify-content: space-between; gap: 32px; align-items: center; padding-bottom: 24px; border-bottom: 2px solid var(--ink); }
+.judge-head h1 { font-size: clamp(44px, 5vw, 68px); font-stretch: 74%; line-height: 0.95; }
+.judge-head .lede { margin: 12px 0 0; max-width: 40ch; }
+.judge-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--carbon); }
+.judge-qr .qr { width: 132px; height: 132px; }
+.judge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 8px; }
+.judge-box { padding: 22px 24px 22px 0; border-bottom: 1px solid var(--rule); }
+.judge-box:nth-child(even) { padding-left: 24px; padding-right: 0; border-left: 1px solid var(--rule); }
+.judge-box h2 { font-size: 24px; font-stretch: 80%; margin-bottom: 10px; }
+.judge-box ul, .judge-box ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.judge-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.judge-table td { padding: 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.judge-table td:last-child { text-align: right; font-weight: 600; padding-left: 12px; }
+.judge-proof { margin-top: 20px; font-size: 15px; color: #33405c; }
+@media (max-width: 760px) {
+  .judge { padding: 24px 18px 48px; }
+  .judge-head { flex-direction: column; align-items: flex-start; }
+  .judge-grid { grid-template-columns: 1fr; }
+  .judge-box, .judge-box:nth-child(even) { padding: 18px 0; border-left: 0; }
+}
+@media print {
+  .nav, nextjs-portal { display: none !important; }
+  .judge { padding: 0; }
+  body { background: #fff; }
+}

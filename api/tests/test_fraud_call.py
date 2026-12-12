@@ -46,7 +46,20 @@ async def test_axis_plan_uses_the_official_landline_and_shows_the_complaint(tmp_
     complaint = next(pl["text"] for k, pl in h.events if k == "complaint")
     assert "15,000" in complaint and "fraud.pay@ybl" in complaint and "Axis Bank" in complaint
     assert "OTP" in h.texts()[-2] and "6798 7700" in h.texts()[-2]
+    d = h.case.details
+    assert d["liability"]["band"] == "zero" and d["liability"]["source"].startswith("https://rbi.org.in")
+    assert "Rs 15,000" in d["dispute_letter"] and "Axis Bank" in d["dispute_letter"] and "cms.rbi.org.in" in d["ombudsman"]
     assert "Sent to UPI ID fraud.pay@ybl" in complaint
+
+
+async def test_a_read_out_debit_alert_fills_amount_and_bank(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("I got this SMS and I didn't make this payment: Rs 8,500.00 debited from A/c XX4821 by UPI to "
+                       "quick.cash@ybl, UPI Ref 634512345678 -Axis Bank")
+    assert out[0] == "P_MONEY_GONE" and "P_FRAUD_ASK_BANK" not in out and "P_FRAUD_ASK_AMOUNT" not in out
+    d = h.case.details
+    assert d["amount_inr"] == 8500 and d["office_id"] == "axis" and d["debit"]["ref"] == "634512345678"
 
 
 async def test_phone_call_gets_through_the_menu_reports_and_joins_the_customer(tmp_path):

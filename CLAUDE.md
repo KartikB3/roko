@@ -2,13 +2,13 @@
 
 Roko is a voice AI for India that calls the real office for you ("Is this real?", unpaid wages, threats). Finale: Sunday 13 December 2026, Bengaluru. Owner: Kartik.
 
-**Start here:** `docs/RUNBOOK.md` (stages, commands, pass criteria, current status). Also `docs/FEATURES.md` (what's built and the demo script), `docs/DEPLOY.md`, `docs/SAFETY.md`.
+**Start here:** `docs/HANDOFF.md` (state as of Sat 12 Dec 15:10, Kartik's to-do, open decisions, API contracts), then `docs/RUNBOOK.md` (stages, commands, pass criteria, current status). Also `docs/FEATURES.md` (what's built and the demo script), `docs/DEPLOY.md`, `docs/SAFETY.md`.
 
 ## Work rules
 
 - Branch `v2-calls-the-real-office`. Don't push to `main` or open a PR unless Kartik says so.
 - Never commit `.env`, never print, log or paste a key or token. `api/scripts/check_keys.py` masks everything; use it to check keys.
-- Before any commit: `cd api && .venv/bin/python -m pytest -q` (174 pass) and `cd web && npm run typecheck && npm run build`.
+- Before any commit: `cd api && .venv/bin/python -m pytest -q` (335 pass) and `.venv/bin/python scripts/offscript.py` (23/23) and `cd web && npm run typecheck && npm run build`.
 - `web/AGENTS.md`: this Next.js version differs from older ones; read `web/node_modules/next/dist/docs/` before changing web code.
 
 ## Don't loosen these without Kartik asking
@@ -26,4 +26,6 @@ Roko is a voice AI for India that calls the real office for you ("Is this real?"
 - Cloud Run keeps data in `/tmp`: any redeploy or env change clears cases and `/proof` counts.
 - The Gemini API key is on the free tier (Google's $300 credit doesn't cover it). Gemini 2.5 models answer 404 for new projects; the defaults are `gemini-3.5-flash-lite` and `gemini-3.8-flash`.
 - The Wispr Flow API is for approved organisations only; `WISPR_API_KEY` stays empty. The hackathon expects building *with* the Wispr Flow app, by voice.
-- The Twilio number is US (+1 984 333 5620): calls show as international; it can't dial Indian short codes or toll-free numbers.
+- The Twilio number is US (+1 984 333 5620): calls show as international; it can't dial Indian short codes or toll-free numbers. Company landlines it can (SBI, HDFC, ICICI abroad lines, Flipkart are in the directory); `directory.first_number()` picks the dialable one.
+- Kannada, Telugu and Marathi lines are machine-written: a native speaker should listen before the stage.
+- The message checker never says "safe"; shared scam memory can only add an amber, never a red.

@@ -142,7 +142,7 @@ async def transcribe(audio: bytes, mime: str = "audio/wav", rate: int = 16000, l
                 tr = await asyncio.wait_for(_cloud_speech(pcm, mime, rate, lang_hint), timeout=settings.stt_timeout_s + 0.5)
             if provider != "wispr":
                 budget.add(provider, tr.cost_usd)
-            if kind == "cloud" and settings.gemini_api_key and tr.text:
+            if kind == "cloud" and settings.stt_rehear and settings.gemini_api_key and tr.text:
                 from ..help.langask import english_in_devanagari
                 if english_in_devanagari(tr.text):
                     # Cloud's Hindi model writes English as "हेलो माय सैलरी": let Gemini hear this turn again.

@@ -44,6 +44,7 @@ class Settings:
 
     # Speech-to-text order, first to last: any of wispr, gemini, cloud (Google Speech-to-Text).
     stt_order: str = field(default_factory=lambda: _env("STT_ORDER", "wispr,cloud,gemini"))
+    stt_rehear: bool = field(default_factory=lambda: _env("STT_REHEAR", "") == "1")   # Gemini audio hangs on our key (13 Dec)
     stt_timeout_s: float = field(default_factory=lambda: _float("STT_TIMEOUT_S", 4.0))
     # "Is this real?" checks: live lookups give up after this long and say they couldn't check.
     check_timeout_s: float = field(default_factory=lambda: _float("CHECK_TIMEOUT_S", 2.5))

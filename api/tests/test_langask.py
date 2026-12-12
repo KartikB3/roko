@@ -44,6 +44,7 @@ async def test_cloud_english_in_devanagari_is_heard_again_by_gemini(monkeypatch)
     monkeypatch.setattr(settings, "google_tts_api_key", "x")
     monkeypatch.setattr(settings, "wispr_api_key", "")
     monkeypatch.setattr(settings, "stt_order", "cloud,gemini")
+    monkeypatch.setattr(settings, "stt_rehear", True)
 
     async def cloud(*a, **k):
         return stt.Transcript("हेलो माय सैलरी इज नॉट पेड", "hi", 0.9, "cloud-speech", 300)

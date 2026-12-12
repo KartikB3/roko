@@ -426,7 +426,9 @@ class CallSession:
             return
         self.busy = True
         try:
-            tr = await stt.transcribe(audio, mime, rate, lang_hint=self.complaint.language)
+            # The help flow keeps the language on the case ("English mein baat karo" switches it there).
+            hint = self.case.language if self.case and self.case.language else self.complaint.language
+            tr = await stt.transcribe(audio, mime, rate, lang_hint=hint)
         finally:
             self.busy = False
         if tr:

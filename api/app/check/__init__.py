@@ -84,7 +84,11 @@ async def check(text: str, sender: str = "", caller: str = "", live_checks: bool
             checks.extend(r)
     brand = f.brands[0] if f.brands else None
     v = verdict(checks, f)
-    if live_checks and v in ("no_red_flags", "need_more"):
+    registered = bool(f.header and f.header.get("suffix") in ("S", "T", "G"))
+    from .. import money as _money
+    if live_checks and v in ("no_red_flags", "need_more") and not registered and not _money.read_debit(text):
+        # Not for a message from a registered sender (-S/-T/-G) or a bank's debit alert: a model
+        # second-guessing a genuine bank message is a false alarm, and the debit clock is the point there.
         from .second import second_opinion
         extra = await second_opinion(text)
         if extra:

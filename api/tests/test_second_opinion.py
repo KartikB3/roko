@@ -46,3 +46,12 @@ async def test_it_never_runs_on_a_red_verdict(model):
     seen = model({"looks_like_scam": False, "pattern": "", "confidence": 0.99})
     r = await C.check("Tell me the OTP you just received or your account will be blocked", caller="9876501234", live_checks=True)
     assert r.verdict == "scam" and "text" not in seen
+
+
+async def test_no_second_opinion_on_a_registered_sender_or_a_debit_alert(model):
+    seen = model({"looks_like_scam": True, "pattern": "anything", "confidence": 0.99})
+    r = await C.check("Rs 15,000.00 debited from A/c XX4821 by UPI to fraud.pay@ybl. UPI Ref 634512345678 -Axis Bank",
+                      sender="AX-AXISBK-S", live_checks=True)
+    assert r.verdict == "no_red_flags" and "text" not in seen
+    r = await C.check("Rs 15,000.00 debited from A/c XX4821 by UPI to fraud.pay@ybl. UPI Ref 634512345678 -Axis Bank", live_checks=True)
+    assert r.verdict != "suspicious" and "text" not in seen

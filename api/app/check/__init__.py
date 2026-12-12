@@ -84,6 +84,12 @@ async def check(text: str, sender: str = "", caller: str = "", live_checks: bool
             checks.extend(r)
     brand = f.brands[0] if f.brands else None
     v = verdict(checks, f)
+    if live_checks and v in ("no_red_flags", "need_more"):
+        from .second import second_opinion
+        extra = await second_opinion(text)
+        if extra:
+            checks.append(extra)
+            v = "suspicious"           # a model can add caution; it can never make a verdict red or lower one
     if visitor:
         from . import memory
         try:

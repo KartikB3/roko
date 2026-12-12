@@ -377,8 +377,11 @@ async def test_the_number_in_the_message_is_flagged(tmp_path):
     h = Help(tmp_path)
     await h.flow.start()
     out = await h.turn("MSEDCL ka message aaya, aaj raat bijli kat jayegi, officer ko 98765 12345 pe call karo")
-    assert out[:2] == ["P_FLAG_NUMBER", "P_ASK_FACT"]
-    assert "98765 12345" in h.texts()[-2] and h.case.details["message_number_official"] is False
+    # The rules call it a scam (personal number, overnight cut-off), then offer proof from the office itself.
+    assert out == ["P_CHECK_SCAM", "P_CHECK_CONFIRM", "P_ASK_FACT"]
+    assert "निजी मोबाइल" in h.texts()[-3]
+    assert h.case.details["message_number_official"] is False
+    assert h.case.details["check"]["verdict"] == "scam"
     assert any(k == "flag" and p.get("kind") == "scam_number" for k, p in h.events)
 
 
@@ -618,8 +621,8 @@ async def test_prize_that_wants_money_first_is_a_scam_without_a_call(tmp_path):
     h = Help(tmp_path)
     await h.flow.start()
     out = await h.turn("KBC se call aaya, 25 lakh ki lottery jeeti hai, pehle 5000 processing fee bhejo")
-    assert out[:2] == ["P_PAY_FIRST", "P_SCAM_NEXT"] and h.flow.office_call is None
-    assert h.case.verdict["answer"] == "no" and h.case.verdict["source"] is None   # a rule, not a sourced fact
+    assert out[:2] == ["P_CHECK_SCAM", "P_SCAM_NEXT"] and h.flow.office_call is None
+    assert h.case.verdict["answer"] == "no" and "pay_first" in h.case.verdict["rules"]   # a rule, said as one
 
 
 async def test_courier_drugs_and_police_is_a_threat_not_a_call_to_112(tmp_path):

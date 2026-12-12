@@ -454,6 +454,9 @@ from .lines_south import (KNOWN_SOUTH, LABELS_SOUTH, MONTHS_SOUTH, QUESTIONS_SOU
                           RELATIONS_SOUTH, SAID_NO_SOUTH, SOUTH, WORDS_SOUTH)
 
 LANGS = ("hi", "en", "mr", "kn", "te")
+
+from ..check.lines import CHECK_LINES  # noqa: E402
+LINES.update(CHECK_LINES)
 SOUTH_LANGS = ("kn", "te")   # fall back to English: Hindi is no help to a Kannada or Telugu speaker
 
 for _table, _extra in ((LINES, SOUTH), (QUESTIONS, QUESTIONS_SOUTH), (LABELS, LABELS_SOUTH), (SAID_NO, SAID_NO_SOUTH)):

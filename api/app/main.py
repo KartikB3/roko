@@ -9,6 +9,7 @@ import re
 import secrets
 import time
 from contextlib import asynccontextmanager
+from datetime import datetime
 from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
@@ -517,6 +518,52 @@ class DemoPay(BaseModel):
     bank: str = "SBI"
     amount_inr: int
     to: str = "refund.help@ybl"
+
+
+# ---------- Is this real? ----------
+
+class CheckIn(BaseModel):
+    text: str = ""          # the message as pasted or spoken (spoken "dot" / "slash" are understood)
+    sender: str = ""        # what the SMS showed as sender: AX-SBIBNK-S, or a phone number
+    caller: str = ""        # the number that called, for a phone call
+    lang: str = "en"        # language of the spoken summary
+
+
+_check_hits: dict[str, tuple[str, int]] = {}
+
+
+@app.post("/api/check")
+async def check_message(body: CheckIn, request: Request) -> JSONResponse:
+    """Runs a message through India's rules and live lookups; free, no phone call, no keys needed."""
+    from .check import check as run_check
+    from .help import lines as HL
+    ip = client_ip(request) or "?"
+    hour = datetime.now().strftime("%Y%m%d%H")
+    h, n = _check_hits.get(ip, (hour, 0))
+    n = n + 1 if h == hour else 1
+    _check_hits[ip] = (hour, n)
+    if n > settings.checks_per_hour:
+        return JSONResponse({"error": "limit", "message": "That's a lot of checks this hour. Try again in a bit."}, 429)
+    if not (body.text.strip() or body.sender.strip() or body.caller.strip()):
+        return JSONResponse({"error": "empty", "message": "Paste the message, or the number that called."}, 400)
+    lang = body.lang if body.lang in HL.LANGS else "en"
+    r = await run_check(body.text[:3000], body.sender[:40], body.caller[:20])
+    out = r.public()
+    reds = [c for c in r.checks if c.status == "fail" and f"C_{c.id}" in HL.LINES][:2]
+    if r.verdict == "scam":
+        reasons = " ".join(HL.line(f"C_{c.id}", lang, **{k: str(v) for k, v in c.data.items()}) for c in reds)
+        say = [HL.line("P_CHECK_SCAM", lang, reasons=reasons), HL.line("P_SCAM_NEXT", lang)]
+    elif r.verdict == "suspicious":
+        say = [HL.line("P_CHECK_SUSPICIOUS", lang)]
+    elif r.verdict == "no_red_flags":
+        say = [HL.line("P_CHECK_CLEAN", lang), HL.line("P_CHECK_SAFE_HABITS", lang)]
+    else:
+        say = [HL.line("P_CHECK_NEED_MORE", lang)]
+    if r.call:
+        say.append(HL.line("P_CHECK_CONFIRM", lang, office=r.call["name"]))
+    out["say"] = " ".join(say)
+    out["lang"] = lang
+    return JSONResponse(out)
 
 
 @app.post("/api/demo-pay")

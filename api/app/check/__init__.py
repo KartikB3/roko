@@ -1,0 +1,80 @@
+"""Is this real? A message, link, sender or caller checked against India's rules, in code.
+
+    report = await check(text, sender="", caller="")
+
+rules.py holds the rules and their sources; live.py the lookups that need the internet.
+"""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+from typing import Optional
+
+from .. import directory
+from . import live
+from .rules import BRANDS, Check, Found, extract, official_for, run, verdict
+
+
+@dataclass
+class Report:
+    verdict: str                      # scam | suspicious | no_red_flags | need_more
+    checks: list[Check]
+    found: Found
+    brand: Optional[str] = None       # who the message claims to be from
+    call: Optional[dict] = None       # the official number Roko could call, if there is one
+    links_followed: list[dict] = field(default_factory=list)
+
+    def public(self) -> dict:
+        f = self.found
+        return {
+            "verdict": self.verdict,
+            "checks": [c.public() for c in self.checks],
+            "red": sum(1 for c in self.checks if c.status == "fail"),
+            "amber": sum(1 for c in self.checks if c.status == "warn"),
+            "brand": {"id": self.brand, "name": BRANDS[self.brand]["name"]} if self.brand else None,
+            "found": {"links": [l["url"] for l in f.links], "header": f.header, "sender_phone": f.sender_phone,
+                      "caller": f.caller, "phones": f.phones, "upi": f.upi},
+            "links_followed": self.links_followed,
+            "call": self.call,
+        }
+
+
+def _call_for(brand: Optional[str]) -> Optional[dict]:
+    if not brand or not BRANDS[brand].get("dir"):
+        return None
+    e = directory.get(BRANDS[brand]["dir"])
+    if not e or not directory.dialable(e):
+        return None
+    n = directory.first_number(e) or {}
+    return {"office_id": e["id"], "name": e["name"], "number": n.get("display"), "source": e.get("source")}
+
+
+async def check(text: str, sender: str = "", caller: str = "", live_checks: bool = True) -> Report:
+    f = extract(text, sender, caller)
+    followed: list[dict] = []
+    if live_checks:
+        # Short links: ask the shortener where they go, then check the destination like any other link.
+        for l in list(f.links):
+            if l["domain"] in live.SHORTENERS:
+                dest, err = await live._safe(live.expand(l["url"]))
+                if dest:
+                    followed.append({"from": l["url"], "to": dest})
+                    f2 = extract(dest)
+                    f.links.extend(x for x in f2.links if x["domain"] != l["domain"])
+    checks = run(f)
+    if live_checks:
+        doms = []
+        for l in f.links:
+            if l["domain"] not in doms and l["domain"] not in live.SHORTENERS and not official_for(l["domain"]) \
+                    and not l["tld"] in ("bank.in", "gov.in", "nic.in"):
+                doms.append(l["domain"])
+        claims = bool(f.brands or f.claims_bank or f.claims_gov or f.claims_utility)
+        results = await asyncio.gather(*(live.domain_checks(d, next(x["url"] for x in f.links if x["domain"] == d), claims)
+                                         for d in doms[:3]))
+        for r in results:
+            checks.extend(r)
+    brand = f.brands[0] if f.brands else None
+    v = verdict(checks, f)
+    order = {"fail": 0, "warn": 1, "pass": 2, "skip": 3}
+    checks.sort(key=lambda c: order[c.status])
+    return Report(v, checks, f, brand, _call_for(brand) if v in ("suspicious", "no_red_flags") else None, followed)

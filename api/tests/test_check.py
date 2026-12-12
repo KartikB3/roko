@@ -1,0 +1,160 @@
+"""Is this real? The rules on messages Indians actually get, and the live lookups' fallbacks."""
+from datetime import datetime, timedelta, timezone
+
+import httpx
+import pytest
+
+from app.check import check, live
+from app.check.rules import extract, lookalike_of, registrable
+
+
+async def _v(text, sender="", caller=""):
+    r = await check(text, sender, caller, live_checks=False)
+    return r.verdict, {c.id for c in r.checks if c.status == "fail"}, r
+
+
+@pytest.mark.parametrize("text,sender,caller,verdict,flag", [
+    ("SBI: your YONO account will be blocked today. Update KYC at http://sbi-kyc-update.top/login", "VM-SBIINB", "", "scam", "lookalike"),
+    ("Dear customer your electricity will be disconnected tonight at 9:30 pm. Contact officer 9876512345", "+919876500000", "", "scam", "call_mobile"),
+    ("India Post: parcel held, update address in 24 hours https://indiapost.gov.in.id-track.top/in", "", "", "scam", "subdomain_trick"),
+    ("You have won Rs 25 lakh in KBC lottery. Pay Rs 5000 processing fee", "+923001234567", "", "scam", "pay_first"),
+    ("Hello sir calling from SBI, your card will be blocked, tell me the OTP", "", "9123456789", "scam", "caller_mobile"),
+    ("Your e-challan of Rs 500 is pending. Pay at https://echallan-parivahan.in/pay", "", "", "scam", "lookalike"),
+    ("Install SBI rewards app sbi-rewards.apk now", "", "", "scam", "apk"),
+    ("Dear customer, update your HDFC net banking at https://hdfc-netbanking.com/login", "", "", "scam", "lookalike"),
+    ("Your account KYC is pending, update at https://kyc-verify-now.com", "", "", "scam", "bank_in"),
+    ("CBI officer on video call says digital arrest, transfer money to RBI account", "", "", "scam", "digital_arrest"),
+    ("Enter your UPI PIN to receive Rs 5000 cashback", "", "", "scam", "upi_pin_receive"),
+    ("TRAI: your SIM will be blocked in 2 hours, press 9", "", "", "scam", "trai_sim"),
+    ("Earn Rs 3000 daily, part time job, like YouTube videos task", "", "", "scam", "task_job"),
+    ("Your HDFC Bank a/c XX1234 debited by Rs.2,000.00. Not you? Call 18002586161", "AX-HDFCBK-T", "", "no_red_flags", None),
+    ("Log in at https://www.onlinesbi.sbi.bank.in/", "AX-SBIBNK-S", "", "no_red_flags", None),
+    ("SBI ka message aaya hai, KYC update karna hai", "", "", "need_more", None),
+])
+async def test_messages_indians_get(text, sender, caller, verdict, flag):
+    v, flags, _ = await _v(text, sender, caller)
+    assert v == verdict, flags
+    if flag:
+        assert flag in flags
+
+
+def test_domains():
+    assert registrable("netbanking.hdfc.bank.in") == ("hdfc.bank.in", "bank.in")
+    assert registrable("www.sbi-kyc.co.in") == ("sbi-kyc.co.in", "co.in")
+    assert lookalike_of("flipkarrt.com") == "flipkart"
+    assert lookalike_of("arnazon.in") == "amazon"
+    assert lookalike_of("amaz0n-offers.shop") == "amazon"
+    assert lookalike_of("amazon.in") is None and lookalike_of("hdfc.bank.in") is None
+    assert lookalike_of("pm-kisan-gov.online") == "gov"
+
+
+def test_spoken_links_are_read():
+    f = extract("link hai sbi dash kyc dot top slash login")
+    assert f.links and f.links[0]["domain"] == "sbi-kyc.top"
+
+
+def test_short_numbers_and_amounts_are_not_links():
+    f = extract("Rs. 2,340 due. A/c no. 1234. Pay by 15.12.2026")
+    assert not f.links
+
+
+async def test_live_new_domain_and_google_list(monkeypatch):
+    now = datetime.now(timezone.utc)
+
+    async def reg(d):
+        return now - timedelta(days=3)
+
+    async def wr(u):
+        return ["SOCIAL_ENGINEERING"]
+    monkeypatch.setattr(live, "registered", reg)
+    monkeypatch.setattr(live, "web_risk", wr)
+    r = await check("Your parcel is waiting, pay Rs 25 at https://dlvry-update.com/pay to India Post")
+    ids = {c.id: c for c in r.checks}
+    assert r.verdict == "scam"
+    assert ids["domain_age"].status == "fail" and ids["domain_age"].data["days"] == 3
+    assert ids["web_risk"].status == "fail" and "phishing" in ids["web_risk"].detail
+
+
+async def test_live_lookups_that_fail_say_so(monkeypatch):
+    async def boom(*a):
+        raise httpx.ConnectError("no network")
+    monkeypatch.setattr(live, "registered", boom)
+    monkeypatch.setattr(live, "web_risk", boom)
+    r = await check("check this https://some-new-site.com/offer")
+    ids = {c.id: c for c in r.checks}
+    assert ids["domain_age"].status == "skip" and ids["web_risk"].status == "skip"
+    assert r.verdict == "no_red_flags"          # a lookup that didn't answer never counts against a site
+
+
+async def test_old_domain_passes(monkeypatch):
+    async def reg(d):
+        return datetime(2009, 5, 1, tzinfo=timezone.utc)
+
+    async def wr(u):
+        return []
+    monkeypatch.setattr(live, "registered", reg)
+    monkeypatch.setattr(live, "web_risk", wr)
+    r = await check("Your order is shipped https://www.myntra.com/orders")
+    ids = {c.id: c for c in r.checks}
+    assert ids["domain_age"].status == "pass" and "2009" in ids["domain_age"].detail
+    assert ids["web_risk"].status == "pass" and "proves nothing" in ids["web_risk"].detail
+
+
+async def test_short_link_is_followed_to_its_destination(monkeypatch):
+    async def exp(u):
+        return "https://sbi-rewards-points.top/claim"
+    monkeypatch.setattr(live, "expand", exp)
+    monkeypatch.setattr(live, "registered", lambda d: _none())
+    monkeypatch.setattr(live, "web_risk", lambda u: _none())
+    r = await check("Redeem your SBI reward points now bit.ly/3xYz")
+    assert r.links_followed and r.links_followed[0]["to"].startswith("https://sbi-rewards-points.top")
+    assert r.verdict == "scam" and any(c.id == "lookalike" for c in r.checks)
+
+
+async def _none():
+    return None
+
+
+async def test_rdap_record_is_read():
+    def handler(req):
+        assert req.url.host == "rdap.org"
+        return httpx.Response(200, json={"events": [{"eventAction": "registration", "eventDate": "2026-12-09T10:00:00Z"}]})
+    import app.check.live as L
+    orig = L.client
+    L.client = lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    try:
+        when = await L.registered("brand-new-scam.com")
+    finally:
+        L.client = orig
+    assert when and when.year == 2026 and when.month == 12
+
+
+async def test_expand_never_opens_the_destination():
+    seen = []
+
+    def handler(req):
+        seen.append(req.url.host)
+        return httpx.Response(301, headers={"location": "http://169.254.169.254/latest/meta-data"})
+    import app.check.live as L
+    orig = L.client
+    L.client = lambda: httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    try:
+        dest = await L.expand("https://bit.ly/abc")
+    finally:
+        L.client = orig
+    assert seen == ["bit.ly"] and dest.startswith("http://169.254.169.254")   # reported, never fetched
+
+
+def test_check_endpoint(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    monkeypatch.setattr(live, "registered", lambda d: _none())
+    monkeypatch.setattr(live, "web_risk", lambda u: _none())
+    c = TestClient(app)
+    r = c.post("/api/check", json={"text": "Update KYC now at http://sbi-kyc-update.top", "sender": "+919812345678", "lang": "kn"})
+    assert r.status_code == 200
+    j = r.json()
+    assert j["verdict"] == "scam" and j["red"] >= 2 and j["brand"]["id"] == "sbi"
+    assert any(ch["id"] == "lookalike" and ch["status"] == "fail" for ch in j["checks"])
+    assert "ಮೋಸ" in j["say"]                         # said in Kannada
+    assert c.post("/api/check", json={"text": " "}).status_code == 400

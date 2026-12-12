@@ -281,18 +281,66 @@ class HelpFlow:
         if sit == "owe_me":
             await self.start_wages(text, said)
             return
-        if pay_first(self.case.details["story"]) and not said.office_id:
-            # A prize, lottery or job that wants money first is a scam by rule: nobody needs calling.
-            self.case.verdict = {"answer": "no", "known": True, "office": "rule: pays first", "source": None}
+        entry = directory.get(said.office_id) if said.office_id else None
+        if not (entry and entry.get("known_answer")):        # a sourced known answer says it better
+            if await self.check_message(self.case.details["story"], said):
+                return
+        await self.start_verify(said)
+
+    async def check_message(self, text: str, said: Said) -> bool:
+        """Run the message through India's rules (check/). True if that settled it (a scam)."""
+        from ..check import check as run_checks
+        from ..check.rules import extract
+        has_link = bool(extract(text).links)
+        if has_link:
+            await self.say("P_CHECK_INTRO")
+        try:
+            report = await run_checks(text, live_checks=has_link)
+        except Exception:
+            log.exception("message check failed")
+            return False
+        pub = report.public()
+        self.case.details["check"] = pub
+        await self.emit("check", {"report": pub})
+        await self.decide(f"Checked the message against {len(report.checks)} rules: {report.verdict} "
+                          f"({pub['red']} red, {pub['amber']} amber)")
+        if report.verdict == "scam":
+            reds = [c for c in report.checks if c.status == "fail" and f"C_{c.id}" in L.LINES][:2]
+            reasons = " ".join(L.line(f"C_{c.id}", self.lang, **{k: str(v) for k, v in c.data.items()}) for c in reds)
+            self.case.verdict = {"answer": "no", "known": True, "office": "Roko's checks", "source": None,
+                                 "rules": [c.id for c in report.checks if c.status == "fail"]}
             self.case.status = "answered"
-            self.case.log("Rule: a prize, lottery or job that asks for money first is a scam")
-            await self.decide("Asked to pay first for a prize or job: a scam by rule, no call needed")
-            await self.say("P_PAY_FIRST")
+            self.case.log("Scam by rule: " + "; ".join(c.detail for c in report.checks if c.status == "fail"))
+            await self.say("P_CHECK_SCAM", reasons=reasons or L.line("P_SCAM_NEXT", self.lang))
+            if any(c.id == "call_mobile" for c in reds):
+                self.case.details["number_said"] = True
+            entry = self._entry_for(report, said)
+            if entry and directory.dialable(entry):
+                # The rules are sure; the office itself is proof. The plan still asks before any call.
+                said.office_id = entry["id"]
+                await self.say("P_CHECK_CONFIRM", office=entry["name"])
+                await self.push_case()
+                return False
             await self.say("P_SCAM_NEXT")
             await self.push_case()
             await self.after()
-            return
-        await self.start_verify(said)
+            return True
+        if report.verdict in ("suspicious", "no_red_flags"):
+            await self.say("P_CHECK_SUSPICIOUS" if report.verdict == "suspicious" else "P_CHECK_CLEAN")
+            entry = self._entry_for(report, said)
+            if entry:
+                said.office_id = entry["id"]
+            else:
+                await self.say("P_CHECK_SAFE_HABITS")
+        return False
+
+    def _entry_for(self, report, said: Said) -> Optional[dict]:
+        """The directory entry for whoever the message claims to be from."""
+        if said.office_id:
+            return directory.get(said.office_id)
+        from ..check.rules import BRANDS
+        dir_id = BRANDS[report.brand].get("dir") if report.brand else None
+        return directory.get(dir_id) if dir_id else None
 
     async def _in_after(self, text: str, said: Said) -> None:
         if said.situation or pay_first(text):
@@ -388,7 +436,8 @@ class HelpFlow:
         self.case.log(f"Number in the message ({num[:2]}••••••{num[-2:]}) is not in {entry['name']}'s official list")
         await self.emit("flag", {"kind": "scam_number", "number": num, "office": entry["name"]})
         await self.decide(f"Number in the message is not {entry['name']}'s: do not call it")
-        await self.say("P_FLAG_NUMBER", number=spoken_phone(num), office=entry["name"])
+        if not self.case.details.get("number_said"):     # the message check may have said it already
+            await self.say("P_FLAG_NUMBER", number=spoken_phone(num), office=entry["name"])
         await self.push_case()
 
     async def _in_r_fact(self, text: str, said: Said) -> None:

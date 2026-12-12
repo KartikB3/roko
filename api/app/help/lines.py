@@ -12,19 +12,19 @@ from __future__ import annotations
 LINES: dict[str, dict[str, str]] = {
     # ---------- to the person ----------
     "P_GREET": {
-        "hi": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है। कोई मैसेज या कॉल असली है या नहीं, किसी से अपने पैसे निकलवाने हैं, या धमकी मिली है, किसी भी भाषा में बताइए, क्या हुआ?",
-        "en": "Hello, I'm Roko, an AI assistant. This is an independent demo service. Tell me in any language what happened: a message or call you're not sure about, money someone owes you, or a threat.",
-        "mr": "नमस्कार, मी रोको, एक AI सहाय्यक. ही एक स्वतंत्र डेमो सेवा आहे. एखादा मेसेज किंवा कॉल खरा आहे का, कोणाकडून पैसे घ्यायचे आहेत, किंवा धमकी आली आहे, कोणत्याही भाषेत सांगा, काय झालं?",
+        "hi": "नमस्ते, मैं रोको हूँ, एक AI सहायक। यह एक स्वतंत्र डेमो सेवा है। किसी भी भाषा में बताइए क्या हुआ, मैं सही दफ़्तर को आपके लिए फ़ोन करूँगा: पैसे गए हों तो आपका बैंक, मैसेज नकली लगे तो असली दफ़्तर, पैसे न देने वाला मालिक, या कोई धमका रहा हो तो आपका परिवार।",
+        "en": "Hello, I'm Roko, an AI assistant. This is an independent demo service. Tell me in any language what happened, and I'll call the right office for you: your bank if money has gone, the real office if a message looks fake, an employer who hasn't paid, or your family if someone is threatening you.",
+        "mr": "नमस्कार, मी रोको, एक AI सहाय्यक. ही एक स्वतंत्र डेमो सेवा आहे. कोणत्याही भाषेत सांगा काय झालं, मी योग्य कार्यालयाला तुमच्यासाठी फोन करेन: पैसे गेले असतील तर तुमची बँक, मेसेज खोटा वाटला तर खरं कार्यालय, पैसे न देणारा मालक, किंवा कोणी धमकी देत असेल तर तुमचं कुटुंब.",
     },
     "P_WHAT": {
-        "hi": "मैं तीन चीज़ों में मदद कर सकता हूँ: कोई मैसेज या कॉल असली है या नहीं, किसी से अपने पैसे निकलवाने में, या धमकी मिली हो तो। बताइए, क्या हुआ?",
-        "en": "I can help with three things: checking whether a message or call is real, getting money someone owes you, or a threat. What happened?",
-        "mr": "मी तीन गोष्टींमध्ये मदत करू शकतो: मेसेज किंवा कॉल खरा आहे का, कोणाकडून पैसे घ्यायचे असतील तर, किंवा धमकी आली असेल तर. सांगा, काय झालं?",
+        "hi": "बताइए क्या हुआ, मैं सही दफ़्तर ढूँढकर फ़ोन करूँगा। खाते से पैसे कटे हों, कोई मैसेज या कॉल शक वाला लगे, तनख़्वाह न मिली हो, या कोई धमका रहा हो: जहाँ से शुरू हुआ, वहीं से बताइए। क्या हुआ?",
+        "en": "Tell me what happened, and I'll find the right office to call. Money taken from your account, a message or call you're not sure about, wages not paid, someone threatening you: start wherever it began. What happened?",
+        "mr": "सांगा काय झालं, मी योग्य कार्यालय शोधून फोन करेन. खात्यातून पैसे गेले, एखादा मेसेज किंवा कॉल संशयास्पद वाटला, पगार मिळाला नाही, किंवा कोणी धमकी देतंय: जिथून सुरू झालं तिथून सांगा. काय झालं?",
     },
     "P_ABOUT": {
-        "hi": "मैं रोको हूँ, एक AI सहायक, इंसान नहीं। मैं आपकी तरफ़ से असली दफ़्तर को कॉल करके पूछ सकता हूँ कि कोई मैसेज असली है या नहीं, आपके रुके हुए पैसों के लिए पीछा कर सकता हूँ, और धमकी मिले तो आपके परिवार को बुला सकता हूँ। मैं कभी पैसे या OTP नहीं माँगता।",
-        "en": "I'm Roko, an AI assistant, not a person. I can call the real office for you to check whether a message is real, chase money someone owes you, and bring in your family if you're being threatened. I never ask for money or an OTP.",
-        "mr": "मी रोको, एक AI सहाय्यक, माणूस नाही. मी तुमच्या वतीने खऱ्या ऑफिसला फोन करून मेसेज खरा आहे का ते विचारू शकतो, अडकलेल्या पैशांसाठी पाठपुरावा करू शकतो, आणि धमकी आली तर तुमच्या कुटुंबाला बोलावू शकतो. मी कधीही पैसे किंवा OTP मागत नाही.",
+        "hi": "मैं रोको हूँ, एक AI सहायक, इंसान नहीं। मैं आपके लिए सही दफ़्तर को फ़ोन करता हूँ: पैसे गए हों तो आपका बैंक, मैसेज जाँचने के लिए असली दफ़्तर, पैसे न देने वाला मालिक, धमकी मिले तो आपका परिवार। मैं कभी पैसे या OTP नहीं माँगता।",
+        "en": "I'm Roko, an AI assistant, not a person. I call the right office for you: your bank when money has gone, the real office to check a message, an employer who owes you, your family if you're being threatened. I never ask for money or an OTP.",
+        "mr": "मी रोको, एक AI सहाय्यक, माणूस नाही. मी तुमच्यासाठी योग्य कार्यालयाला फोन करतो: पैसे गेले तर तुमची बँक, मेसेज तपासायला खरं कार्यालय, पैसे न देणारा मालक, धमकी आली तर तुमचं कुटुंब. मी कधीही पैसे किंवा OTP मागत नाही.",
     },
     "P_EXAMPLES": {
         "hi": "जैसे: \"बिजली कटने का मैसेज आया है\", \"मालिक ने तनख़्वाह नहीं दी\", या \"कोई पुलिस बनकर धमका रहा है\"। आपके साथ क्या हुआ?",
@@ -32,9 +32,9 @@ LINES: dict[str, dict[str, str]] = {
         "mr": "जसं: \"वीज कापण्याचा मेसेज आला\", \"मालकाने पगार दिला नाही\", किंवा \"कोणी पोलीस बनून धमकावतंय\". तुमच्यासोबत काय झालं?",
     },
     "P_STORY_BYE": {
-        "hi": "अभी मैं इन्हीं तीन चीज़ों में मदद कर सकता हूँ। जब भी ज़रूरत हो, दोबारा बताइए। ध्यान रखिए।",
-        "en": "For now I can help with just those three things. Tell me again whenever you need. Take care.",
-        "mr": "सध्या मी याच तीन गोष्टींमध्ये मदत करू शकतो. गरज लागेल तेव्हा पुन्हा सांगा. काळजी घ्या.",
+        "hi": "इस बारे में अभी मैं किसी को फ़ोन नहीं कर सकता; नए दफ़्तर जुड़ रहे हैं। पैसे गए हों, कोई मैसेज शक वाला हो, तनख़्वाह न मिली हो या कोई धमका रहा हो, तो बताइए, मैं फ़ोन करूँगा। ध्यान रखिए।",
+        "en": "I can't call anyone about that one yet; new offices are being added. If money has gone, a message looks suspicious, wages are unpaid or someone is threatening you, tell me and I'll make the call. Take care.",
+        "mr": "याबद्दल मी अजून कोणालाही फोन करू शकत नाही; नवी कार्यालयं जोडली जात आहेत. पैसे गेले, एखादा मेसेज संशयास्पद वाटला, पगार मिळाला नाही किंवा कोणी धमकी देतंय, तर सांगा, मी फोन करेन. काळजी घ्या.",
     },
     "P_AFTER_HELP": {
         "hi": "अगर कुछ और हुआ है, कोई और मैसेज, पैसे या धमकी, तो बताइए। नहीं तो ध्यान रखिए।",

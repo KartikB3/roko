@@ -47,7 +47,7 @@ class Heard:
         return asdict(self)
 
 
-POSITIVE_DUES = ["बकाया है", "बाकी है", "pending hai", "due hai", "baki hai", "bakaya hai", "outstanding", "is pending",
+POSITIVE_DUES = ["बकाया है", "बाकी है", "बाक़ी है", "baaki hai", "pending hai", "due hai", "baki hai", "bakaya hai", "outstanding", "is pending",
                  "is due", "are due", "unpaid", "not paid", "nahi bhara", "नहीं भरा", "भरा नहीं", "bhara nahi",
                  "पेंडिंग है", "ड्यू है", "there is a bill", "there is an unpaid", "yes there is", "haan pending",
                  "हाँ बकाया", "notice hai", "नोटिस है", "kyc pending", "केवाईसी पेंडिंग", "थकबाकी आहे", "बाकी आहे"]
@@ -57,7 +57,9 @@ NEGATIVE = ["no dues", "no pending", "nothing pending", "nothing is pending", "n
             "we don't", "we do not", "we never", "never send", "don't send", "do not send", "nahi bhejte", "नहीं भेजते",
             "kabhi nahi", "कभी नहीं", "fake", "फ़ेक", "फेक", "fraud", "फ्रॉड", "धोखा", "scam", "स्कैम", "no such",
             "aisa kuch nahi", "ऐसा कुछ नहीं", "nothing like that", "not from us", "हमारा नहीं", "humara nahi",
-            "थकबाकी नाही", "काही बाकी नाही", "आम्ही पाठवत नाही"]
+            "थकबाकी नाही", "काही बाकी नाही", "आम्ही पाठवत नाही", "baaki nahi", "baaki nahin", "बाक़ी नहीं", "baki nahin",
+            "nahi bheja", "nahin bheja", "नहीं भेजा", "didn't send", "did not send", "not sent by", "humne nahi", "hamne nahi",
+            "हमने नहीं", "aisa koi sms nahi", "aisa koi message nahi", "ऐसा कोई मैसेज नहीं", "kuch baaki nahi", "कुछ बाकी नहीं"]
 NEED_PERSON = ["account holder", "खाताधारक", "khatadharak", "registered mobile", "रजिस्टर्ड", "verify", "verification",
                "वेरिफ", "date of birth", "जन्म तिथि", "khud call", "ख़ुद कॉल", "खुद कॉल", "customer ko", "ग्राहक को ख़ुद",
                "can't share", "cannot share", "can not share", "privacy", "nahi bata sakte", "नहीं बता सकते",

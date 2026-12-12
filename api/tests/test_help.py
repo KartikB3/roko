@@ -250,8 +250,7 @@ async def test_unlisted_organisation_is_never_called(tmp_path):
     out = await h.turn("Ek message aaya hai, pata nahi asli hai ya nahi")
     assert out == ["P_ASK_SENDER"]
     out = await h.turn("Kisi Sharma Finance wale ka hai")
-    out += await h.turn("pata nahi")
-    assert "P_NOT_LISTED" in out and h.flow.office_call is None
+    assert out[:2] == ["P_NOT_LISTED", "P_SCAM_NEXT"] and h.flow.office_call is None   # a name: no second ask
     # every case adds to the list: the name is queued for checking, without filler or digits
     assert C.wanted()[0]["name"] == "sharma finance" and C.wanted()[0]["asks"] == 1
     assert C.wanted_name("SMS aaya tha, Sharma Finance 98765 43210 se") == "Sharma Finance"
@@ -345,6 +344,10 @@ def test_outgoing_line_check(line, ok):
 
 @pytest.mark.parametrize("text,purpose,answer", [
     ("Koi bakaya nahi hai sir", "verify", "no"),
+    ("Koi bill baaki nahi hai", "verify", "no"),            # the finale's own office line, double a
+    ("Humne aisa koi SMS nahi bheja", "verify", "no"),
+    ("We did not send that message", "verify", "no"),
+    ("Haan, 2,340 baaki hai", "verify", "yes"),
     ("2,340 rupaye ka bill abhi tak bhara nahi hai", "verify", "yes"),
     ("Hum aise SMS nahi bhejte, fake hai", "verify", "no"),
     ("Account holder ko khud call karna padega", "verify", "need_person"),
@@ -582,3 +585,57 @@ async def test_without_an_anthropic_key_gemini_reads_people_and_offices(monkeypa
     # an OTP never leaves the server, whichever model is set
     otp = await U.understand("mera OTP 482913 hai", expecting=None)
     assert otp.source != "gemini" and len(seen) == 2
+
+
+# --- Off-script: what a mentor says when they don't follow the script (scripts/offscript.py runs the long version)
+
+async def test_who_are_you_is_answered_then_the_question_comes_back(tmp_path):
+    h = Help(tmp_path, lang="en")
+    await h.flow.start()
+    for q in ("Who is this?", "Are you a bot?", "What can you do?"):
+        out = await h.turn(q)
+        assert out[0] == "P_ABOUT" and len(out) == 2, (q, out)
+    hi = Help(tmp_path / "hi")
+    await hi.flow.start()
+    assert (await hi.turn("Kaun bol raha hai?"))[0] == "P_ABOUT"
+    assert (await hi.turn("Aap bot ho kya?"))[0] == "P_ABOUT"
+
+
+async def test_mumbling_gets_examples_before_any_goodbye(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    assert await h.turn("hmm") == ["P_WHAT"]
+    assert await h.turn("haan") == ["P_EXAMPLES"]
+    assert await h.turn("kya?") == ["P_UNCLEAR"]
+    out = await h.turn("MSEDCL ka message aaya bijli katne ka")
+    assert out and out[0] in ("P_ASK_FACT", "P_ASK_NAME") and not h.flow.ended
+
+
+async def test_prize_that_wants_money_first_is_a_scam_without_a_call(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("KBC se call aaya, 25 lakh ki lottery jeeti hai, pehle 5000 processing fee bhejo")
+    assert out[:2] == ["P_PAY_FIRST", "P_SCAM_NEXT"] and h.flow.office_call is None
+    assert h.case.verdict["answer"] == "no" and h.case.verdict["source"] is None   # a rule, not a sourced fact
+
+
+async def test_courier_drugs_and_police_is_a_threat_not_a_call_to_112(tmp_path):
+    h = Help(tmp_path, lang="en")
+    await h.flow.start()
+    out = await h.turn("FedEx called, they say my parcel has drugs and police will come")
+    assert "T_SAFETY" in out and "P_UNVERIFIED" not in out and h.flow.office_call is None
+
+
+async def test_after_a_verdict_one_unclear_line_is_not_a_hang_up(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    await h.turn("KBC lottery jeeti hai, pehle fee bhejo")
+    assert await h.turn("Achha par mera beta bhi pooch raha tha") == ["P_AFTER_HELP"]
+    assert await h.turn("theek hai, dhanyavad") == ["P_GOODBYE"]
+
+
+async def test_marathi_dont_know_and_ho(tmp_path):
+    from app.help.understand import parse
+    assert parse("माहित नाही", expecting="fact").unknown
+    said = parse("हो", expecting="name")
+    assert not said.name

@@ -45,15 +45,50 @@ OWE = ["paise nahi diye", "पैसे नहीं दिए", "salary nahi", 
        "owes me", "owe me", "deposit wapas", "डिपॉजिट वापस", "advance wapas", "refund nahi", "रिफंड नहीं", "hisab nahi",
        "हिसाब नहीं", "baki hai paise", "पैसे बाकी", "dena hai", "देना है", "rok rakhe", "रोक रखे", "pagar dila nahi",
        "पगार दिला नाही", "payment nahi kiya", "पेमेंट नहीं किया"]
-THREAT = ["dhamki", "धमकी", "threat", "blackmail", "ब्लैकमेल", "arrest", "अरेस्ट", "गिरफ्तार", "giraftar", "jail", "जेल",
+THREAT = ["drugs", "ड्रग्स", "narcotics", "नारकोटिक्स", "money laundering", "मनी लॉन्ड्रिंग", "customs", "कस्टम",
+          "police will", "police aayegi", "पुलिस आएगी", "police case", "पुलिस केस", "illegal parcel", "dhamki", "धमकी", "threat", "blackmail", "ब्लैकमेल", "arrest", "अरेस्ट", "गिरफ्तार", "giraftar", "jail", "जेल",
           "video call", "वीडियो कॉल", "digital arrest", "डिजिटल अरेस्ट", "cbi", "सीबीआई", "police wala", "पुलिस वाला",
           "maar denge", "मार देंगे", "viral kar", "वायरल कर", "photo viral", "nude", "न्यूड", "kidnap", "अपहरण",
           "case darj", "केस दर्ज", "fir hoga", "warrant", "वॉरंट", "वारंट", "dhamkaya", "धमकाया", "धमकी दिली", "डर लग"]
-UNKNOWN = rules.UNKNOWN + ["nahi pata", "नहीं पता", "पता नहीं", "nahi maloom", "maloom nahi", "माहीत नाही", "no idea"]
+UNKNOWN = rules.UNKNOWN + ["nahi pata", "नहीं पता", "पता नहीं", "nahi maloom", "maloom nahi", "माहीत नाही", "no idea",
+                           "माहित नाही", "माहिती नाही", "ठाऊक नाही", "mahit nahi", "maahit nahi", "mahiti nahi", "thauk nahi",
+                           "pata nahin", "nahin pata", "yaad nahi", "याद नहीं", "i don't remember", "don't remember"]
+# "Who are you?", "Are you a bot?", "What can you do?": answered, then the question again.
+META = ["kaun bol raha", "कौन बोल रहा", "aap kaun", "आप कौन", "tum kaun", "तुम कौन", "kaun ho", "कौन हो", "who are you",
+        "who is this", "who's this", "who is speaking", "bot ho", "बॉट हो", "robot", "रोबोट", "ai ho", "एआई हो", "insaan ho",
+        "इंसान हो", "machine ho", "मशीन हो", "are you a bot", "are you human", "are you a human", "are you real", "are you ai",
+        "are you a robot", "kya kar sakte", "क्या कर सकते", "kya karte ho", "क्या करते हो", "what can you do", "how can you help",
+        "what do you do", "kaise madad", "कैसे मदद", "तुम्ही कोण", "कोण बोलतंय", "कोण बोलत", "काय करू शकता", "तुम्ही बॉट"]
+# A prize or job that wants money first: a scam by rule, whoever sent it.
+PRIZE = ["lottery", "लॉटरी", "inaam", "इनाम", "prize", "जीता", "jeeta", "jeete", "won ", "you have won", "kbc", "केबीसी",
+         "lucky draw", "लकी ड्रॉ", "gift", "गिफ्ट", "job offer", "नौकरी", "naukri", "बक्षीस", "लॉटरी लागली"]
+PAY_FIRST = ["pehle", "पहले", "fee", "फीस", "charge", "चार्ज", "processing", "registration", "tax", "टैक्स", "bhejo", "भेजो",
+             "bhejne", "भेजने", "pay ", "deposit", "जमा", "आधी पैसे", "भरा", "transfer"]
 NAME_STOP = {"mera", "मेरा", "naam", "नाम", "hai", "है", "my", "name", "is", "i'm", "im", "i", "am", "main", "मैं", "mai",
              "maza", "माझं", "माझे", "nav", "नाव", "aahe", "आहे", "ji", "जी", "call", "me", "mujhe", "मुझे", "bolo", "बोलो",
              "boliye", "बोलिए", "ka", "ki", "को", "ko", "the", "it's", "its", "this", "बोलते", "कहिए", "कहते", "hun", "hoon",
-             "हूँ", "हूं", "sir", "madam"}
+             "हूँ", "हूं", "sir", "madam", "haan", "han", "ha", "हाँ", "हां", "हा", "हो", "होय", "ho", "hoy", "yes", "no",
+             "nahi", "नहीं", "नाही", "ok", "okay", "ओके", "theek", "ठीक", "achha", "अच्छा", "ruko", "रुको"}
+
+
+# "No, that's all", "bas", "thank you": the person is done.
+DONE_WORDS = ["bas", "बस", "that's all", "thats all", "nothing else", "kuch nahi", "कुछ नहीं", "thank", "thanks", "shukriya",
+              "शुक्रिया", "dhanyavad", "धन्यवाद", "bye", "बाय", "theek hai", "ठीक है", "ok", "okay", "ओके", "चालेल", "धन्यवाद",
+              "काही नाही", "बस्स"]
+
+
+def is_meta(text: str) -> bool:
+    """A question about Roko itself, short enough not to be part of a story."""
+    if len(text.split()) > 8:
+        return False
+    s = norm(text)
+    # whole words only: "ai ho" must not fire inside "kai hours"
+    return any(re.search(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])", s) if w.isascii() else w in s for w in META)
+
+
+def pay_first(text: str) -> bool:
+    s = norm(text)
+    return _has(s, PRIZE) and _has(s, PAY_FIRST)
 
 
 @dataclass

@@ -12,6 +12,7 @@ here comes from help/lines.py; code decides every step.
 from __future__ import annotations
 
 import asyncio
+import re
 import logging
 from datetime import date, datetime, timedelta
 from typing import Any, Awaitable, Callable, Optional
@@ -24,7 +25,7 @@ from ..validators import fmt_inr
 from . import cases as C
 from ..nlu import rules
 from . import lines as L
-from .understand import Said
+from .understand import DONE_WORDS, Said, _has, is_meta, norm, pay_first
 
 log = logging.getLogger("roko.help")
 
@@ -161,6 +162,11 @@ class HelpFlow:
                 and rules.asks_for_human(text.lower())):
             await self.handoff("caller_asked_for_person")
             return
+        if (self.state != "CALLING" and is_meta(text) and not (said.office_id or said.kind)
+                and said.situation in (None, "is_this_real")):
+            await self.say("P_ABOUT")
+            await self.repeat_question()
+            return
         handler = getattr(self, f"_in_{self.state.lower()}", None)
         if handler:
             await handler(text, said)
@@ -242,18 +248,18 @@ class HelpFlow:
     async def _in_story(self, text: str, said: Said) -> None:
         self.case.details["story"] = (self.case.details.get("story", "") + " " + text).strip()[:1000]
         sit = said.situation
+        if not sit and pay_first(text):
+            sit = "is_this_real"
         if not sit:
-            n = self._try("story")
-            if n == 1:
-                await self.say("P_WHAT", ask=True)
-                return
             if said.office_id or said.kind:
                 sit = "is_this_real"
-            elif n == 2:
-                await self.say("P_UNCLEAR", ask=True)
-                return
             else:
-                await self.say("P_ANYTHING_ELSE")
+                # Open-ended: what Roko does, then examples, then once more; only then a polite goodbye.
+                n = self._try("story")
+                if n <= 3:
+                    await self.say(("P_WHAT", "P_EXAMPLES", "P_UNCLEAR")[n - 1], ask=True)
+                    return
+                await self.say("P_STORY_BYE")
                 await self.end("unclear")
                 return
         self.case.situation = sit
@@ -274,13 +280,29 @@ class HelpFlow:
         if sit == "owe_me":
             await self.start_wages(text, said)
             return
+        if pay_first(self.case.details["story"]) and not said.office_id:
+            # A prize, lottery or job that wants money first is a scam by rule: nobody needs calling.
+            self.case.verdict = {"answer": "no", "known": True, "office": "rule: pays first", "source": None}
+            self.case.status = "answered"
+            self.case.log("Rule: a prize, lottery or job that asks for money first is a scam")
+            await self.decide("Asked to pay first for a prize or job: a scam by rule, no call needed")
+            await self.say("P_PAY_FIRST")
+            await self.say("P_SCAM_NEXT")
+            await self.push_case()
+            await self.after()
+            return
         await self.start_verify(said)
 
     async def _in_after(self, text: str, said: Said) -> None:
-        if said.situation:
+        if said.situation or pay_first(text):
             self.state = "STORY"
             self.tries.pop("story", None)
             await self._in_story(text, said)
+            return
+        done = said.yes_no == "no" or _has(norm(text), DONE_WORDS) or said.unknown
+        if not done and self._try("after") == 1 and len(text.split()) >= 2:
+            # Not a goodbye and not a new case: say once what Roko can still do.
+            await self.say("P_AFTER_HELP", ask=True)
             return
         await self.say("P_GOODBYE")
         await self.end("done")
@@ -301,6 +323,12 @@ class HelpFlow:
             return
         if not said.unknown:
             self.case.details["sender_said"] = text[:120]
+            words = text.split()
+            named = (1 <= len(words) <= 6 and not said.yes_no and not text.strip().endswith("?")
+                     and re.search(r"[A-Za-zऀ-ॿ]{3,}", text))
+            if named:
+                # A name Roko can't find in the checked list: never called, queued for checking.
+                self.tries["sender"] = 2
         if self._try("sender") < 2 and not said.unknown:
             await self.say("P_UNCLEAR", ask=True)
             return

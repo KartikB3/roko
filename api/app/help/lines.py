@@ -20,6 +20,31 @@ LINES: dict[str, dict[str, str]] = {
         "en": "I can help with three things: checking whether a message or call is real, getting money someone owes you, or a threat. What happened?",
         "mr": "मी तीन गोष्टींमध्ये मदत करू शकतो: मेसेज किंवा कॉल खरा आहे का, कोणाकडून पैसे घ्यायचे असतील तर, किंवा धमकी आली असेल तर. सांगा, काय झालं?",
     },
+    "P_ABOUT": {
+        "hi": "मैं रोको हूँ, एक AI सहायक, इंसान नहीं। मैं आपकी तरफ़ से असली दफ़्तर को कॉल करके पूछ सकता हूँ कि कोई मैसेज असली है या नहीं, आपके रुके हुए पैसों के लिए पीछा कर सकता हूँ, और धमकी मिले तो आपके परिवार को बुला सकता हूँ। मैं कभी पैसे या OTP नहीं माँगता।",
+        "en": "I'm Roko, an AI assistant, not a person. I can call the real office for you to check whether a message is real, chase money someone owes you, and bring in your family if you're being threatened. I never ask for money or an OTP.",
+        "mr": "मी रोको, एक AI सहाय्यक, माणूस नाही. मी तुमच्या वतीने खऱ्या ऑफिसला फोन करून मेसेज खरा आहे का ते विचारू शकतो, अडकलेल्या पैशांसाठी पाठपुरावा करू शकतो, आणि धमकी आली तर तुमच्या कुटुंबाला बोलावू शकतो. मी कधीही पैसे किंवा OTP मागत नाही.",
+    },
+    "P_EXAMPLES": {
+        "hi": "जैसे: \"बिजली कटने का मैसेज आया है\", \"मालिक ने तनख़्वाह नहीं दी\", या \"कोई पुलिस बनकर धमका रहा है\"। आपके साथ क्या हुआ?",
+        "en": "For example: \"I got a message that my power will be cut\", \"my employer hasn't paid me\", or \"someone posing as police is threatening me\". What happened to you?",
+        "mr": "जसं: \"वीज कापण्याचा मेसेज आला\", \"मालकाने पगार दिला नाही\", किंवा \"कोणी पोलीस बनून धमकावतंय\". तुमच्यासोबत काय झालं?",
+    },
+    "P_STORY_BYE": {
+        "hi": "अभी मैं इन्हीं तीन चीज़ों में मदद कर सकता हूँ। जब भी ज़रूरत हो, दोबारा बताइए। ध्यान रखिए।",
+        "en": "For now I can help with just those three things. Tell me again whenever you need. Take care.",
+        "mr": "सध्या मी याच तीन गोष्टींमध्ये मदत करू शकतो. गरज लागेल तेव्हा पुन्हा सांगा. काळजी घ्या.",
+    },
+    "P_AFTER_HELP": {
+        "hi": "अगर कुछ और हुआ है, कोई और मैसेज, पैसे या धमकी, तो बताइए। नहीं तो ध्यान रखिए।",
+        "en": "If anything else has happened, another message, money or a threat, tell me. If not, take care.",
+        "mr": "आणखी काही झालं असेल, दुसरा मेसेज, पैसे किंवा धमकी, तर सांगा. नाहीतर काळजी घ्या.",
+    },
+    "P_PAY_FIRST": {
+        "hi": "कोई असली इनाम, लॉटरी या नौकरी पहले पैसे नहीं माँगती। पैसे पहले माँगना ही धोखे की पहचान है। कुछ मत भेजिए।",
+        "en": "No real prize, lottery or job asks you to pay first. Asking for money up front is the sign of a scam. Don't send anything.",
+        "mr": "खरं बक्षीस, लॉटरी किंवा नोकरी आधी पैसे मागत नाही. आधी पैसे मागणं हीच फसवणुकीची खूण आहे. काहीही पाठवू नका.",
+    },
     "P_UNCLEAR": {
         "hi": "माफ़ कीजिए, ठीक से समझ नहीं आया। एक बार फिर बताइए?",
         "en": "Sorry, I didn't catch that. Could you say it again?",

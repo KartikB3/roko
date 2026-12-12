@@ -736,3 +736,6 @@ pre.complaint-text { white-space: pre-wrap; font: inherit; }
 .office-pick { display: flex; flex-direction: column; gap: 10px; }
 .agent-call { margin-top: 16px; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 10px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
 .agent-call h3 { font-size: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.callme label.toggle { display: flex; flex-direction: row; align-items: baseline; gap: 8px; font-weight: 600; }
+.callme label.toggle input { width: auto; flex: none; margin: 0; }
+.callme label.toggle .muted { font-weight: 400; }

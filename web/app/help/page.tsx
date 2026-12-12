@@ -75,7 +75,10 @@ export default function HelpPage() {
   const [lang, setLang] = useState("hi");
   const { lang: siteLang } = useLang();
   useEffect(() => { if (siteLang !== "en") setLang(siteLang); }, [siteLang]);
-  const [judgeCode, setJudgeCode] = useState("");
+  const [judgeCode, setJudgeCodeRaw] = useState("");
+  // Kept for this browser tab, so a reload on stage doesn't drop the judge code.
+  useEffect(() => { const c = sessionStorage.getItem("roko-judge"); if (c) setJudgeCodeRaw(c); }, []);
+  const setJudgeCode = (c: string) => { setJudgeCodeRaw(c); try { sessionStorage.setItem("roko-judge", c); } catch { /* private mode */ } };
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [step, setStep] = useState(0);
   const [autoOffice, setAutoOffice] = useState(true);

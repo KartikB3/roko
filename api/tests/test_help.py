@@ -317,6 +317,7 @@ async def test_dialer_never_calls_emergency_or_unchecked_numbers(tmp_path, monke
     oc, why = await dialer.place(case, p, on_event=None, on_done=None)
     assert oc is None and why == "emergency_line"
     monkeypatch.setattr(settings, "outcall_mode", "live")
+    case.details["live"] = "all"
     best = C.Plan(purpose="verify", qkind="pending_dues", office_id="best_mumbai", office_name="BEST",
                   number_display="1800 227 550", dial="+911800227550")
     oc, why = await dialer.place(case, best, on_event=None, on_done=None)
@@ -325,6 +326,40 @@ async def test_dialer_never_calls_emergency_or_unchecked_numbers(tmp_path, monke
                 number_display="1912", dial="1912")
     oc, why = await dialer.place(case, ms, on_event=None, on_done=None)
     assert oc is None and why == "needs_indian_carrier"
+
+
+def test_live_calls_need_a_trusted_session(tmp_path, monkeypatch):
+    """Live mode on the server isn't enough: a plain browser visitor, a scripted demo and a judge's
+    second phone all stay on the demo leg; a call into Roko's number reaches only the directory."""
+    C.init(DB(tmp_path / "t.db"))
+    case = C.new_case(None, "en", None)
+    assert not C.calls_live(case)                       # demo mode
+    monkeypatch.setattr(settings, "outcall_mode", "live")
+    assert not C.calls_live(case)                       # untrusted browser visitor
+    case.details["live"] = "offices"                    # rang Roko's number
+    assert C.calls_live(case, office=True) and not C.calls_live(case, office=False)
+    case.details["live"] = "all"                        # Call me after a code, or the judge code
+    assert C.calls_live(case, office=False)
+    case.details["scripted"] = True
+    assert not C.calls_live(case)
+    case.details.pop("scripted")
+    case.details["demo_office_phone"] = "+919812300000"
+    assert not C.calls_live(case)
+
+
+async def test_untrusted_visitor_never_dials_a_given_number(tmp_path, monkeypatch):
+    C.init(DB(tmp_path / "u.db"))
+    monkeypatch.setattr(settings, "outcall_mode", "live")
+    rang = []
+
+    async def fake_call(oc, to):
+        rang.append(to)
+    monkeypatch.setattr(dialer, "twilio_call", fake_call)
+    case = C.new_case(None, "hi", None)
+    p = C.Plan(purpose="wages", qkind="wages", office_id=None, office_name="Sharma Construction",
+               number_display="98765 43210", dial="9876543210")
+    oc, why = await dialer.place(case, p, on_event=None, on_done=None)
+    assert rang == [] and oc is not None and oc.leg == "browser"
 
 
 @pytest.mark.parametrize("line,ok", [

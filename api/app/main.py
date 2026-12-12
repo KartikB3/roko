@@ -141,6 +141,7 @@ class StartCall(BaseModel):
     language: str = "hi"
     code: Optional[str] = None      # judge code: lifts the per-visitor limit
     flow: str = "report"            # report (the 1930-style complaint) | help (Roko calls the office for you)
+    scripted: bool = False          # the /help scripted demo: its calls always ring the office page
 
 
 @app.post("/api/calls")
@@ -157,7 +158,8 @@ async def start_call(body: StartCall, request: Request) -> JSONResponse:
     stt_mode = "server" if (settings.has_stt and body.mode == "voice") else ("browser" if body.mode == "voice" else "text")
     _created[call_id] = {"at": time.time(), "visitor": body.visitor_id, "mode": body.mode, "stt": stt_mode,
                          "language": body.language if body.language in LANGS else "hi",
-                         "flow": body.flow if body.flow in ("help", "shield") else "report", "name": body.name[:30]}
+                         "flow": body.flow if body.flow in ("help", "shield") else "report", "name": body.name[:30],
+                         "judge": judge, "scripted": body.scripted}
     return JSONResponse({"ok": True, "call_id": call_id, "ws_path": f"/ws/call/{call_id}", "stt": stt_mode,
                          "tts": "server" if settings.has_tts else "browser", "nlu": S.CallSession.nlu_name(),
                          "max_call_seconds": settings.max_call_seconds,
@@ -182,6 +184,12 @@ async def call_ws(ws: WebSocket, call_id: str) -> None:
     sess = S.CallSession(call_id=call_id, channel="web", language=opts["language"], visitor=opts["visitor"],
                          msisdn="+919812345678", stt_mode=opts["stt"], silence=opts["mode"] == "voice", send=send,
                          flow_kind=opts.get("flow", "report"), shield_name=opts.get("name", ""))
+    if sess.case:
+        # Live calls only for the judge code; a plain browser visitor's calls ring the office page.
+        if opts.get("judge"):
+            sess.case.details["live"] = "all"
+        if opts.get("scripted"):
+            sess.case.details["scripted"] = True
     tasks: set[asyncio.Task] = set()
 
     def done(t: asyncio.Task) -> None:
@@ -356,7 +364,7 @@ def _case_or_404(case_id: str, request: Request) -> help_cases.Case:
 @app.get("/api/cases/{case_id}")
 async def get_case(case_id: str, request: Request) -> dict:
     c = _case_or_404(case_id, request)
-    demo = settings.outcall_mode != "live"
+    demo = not help_cases.calls_live(c)
     live = [{**oc.public(), "join": f"/office?id={oc.id}&token={oc.token()}" if demo and oc.leg == "browser" else None}
             for oc in OFFICE_CALLS.values() if oc.case.id == case_id and not oc.ended]
     return {"case": c.public(), "live_calls": live}
@@ -365,9 +373,9 @@ async def get_case(case_id: str, request: Request) -> dict:
 @app.post("/api/cases/{case_id}/advance")
 async def advance_case(case_id: str, request: Request, days: int = 0) -> dict:
     """Demo only: move this case's clock forward and run any follow-up that falls due."""
-    if settings.outcall_mode == "live":
-        raise HTTPException(400, "the demo clock is off in live mode")
     c = _case_or_404(case_id, request)
+    if help_cases.calls_live(c):
+        raise HTTPException(400, "the demo clock is off for live calls")
     return await followup.advance(c, days)
 
 

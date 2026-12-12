@@ -71,7 +71,7 @@ export function useLiveCall() {
   }, [cleanup]);
 
   const start = useCallback(async (opts: { mode: "voice" | "text"; language?: string; flow?: "report" | "help" | "shield";
-                                          code?: string; name?: string }) => {
+                                          code?: string; name?: string; scripted?: boolean }) => {
     const shield = opts.flow === "shield";   // listening in: the call next to the mic must never cut Roko off
     setMessage(null);
     setStatus("connecting");
@@ -85,7 +85,8 @@ export function useLiveCall() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: opts.mode, visitor_id: visitorId(), language: opts.language || "hi",
-                               flow: opts.flow || "report", code: opts.code || undefined, name: opts.name || undefined }),
+                               flow: opts.flow || "report", code: opts.code || undefined, name: opts.name || undefined,
+                               scripted: opts.scripted || undefined }),
       });
     } catch {
       setStatus("error");

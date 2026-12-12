@@ -160,7 +160,7 @@ export default function HelpPage() {
     setStep(0);
     setPolled(null);
     officeSocks.current.clear();
-    call.start({ mode, language: sc?.lang || lang, flow: "help", code: judgeCode || undefined });
+    call.start({ mode, language: sc?.lang || lang, flow: "help", code: judgeCode || undefined, scripted: !!sc });
   };
   const yes = () => call.sendText(s.language === "en" ? "yes" : "haan");
   const no = () => call.sendText(s.language === "en" ? "no" : "nahi");

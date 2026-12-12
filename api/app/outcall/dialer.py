@@ -5,7 +5,8 @@ demo mode (default, OUTCALL_MODE=demo):
     set, it rings that phone: a judge's phone plays the office;
   - otherwise it rings the demo office page in a browser (/office), where anyone with the
     join link plays the office.
-live mode (OUTCALL_MODE=live):
+live mode (OUTCALL_MODE=live), for a trusted session only (help/cases.py calls_live;
+anyone else, and every scripted demo, gets the demo behaviour above):
   - an office is dialled only if it is a checked directory entry Roko may dial;
   - an employer or family member only on the number the person gave on this call;
   - never 112, 1930 or any emergency line; at most CALLS_PER_NUMBER_PER_DAY calls a number.
@@ -69,7 +70,7 @@ async def place(case: C.Case, plan: C.Plan, *, on_event, on_done) -> tuple[Optio
     for n in [plan.dial or "", plan.number_display]:
         if _digits(n) in NEVER:
             return None, "emergency_line"
-    if settings.outcall_mode == "live":
+    if C.calls_live(case, office=bool(plan.office_id)):
         target, why = live_target(plan)
         if not target:
             return None, why

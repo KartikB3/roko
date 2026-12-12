@@ -119,6 +119,10 @@ async def media_stream(ws: WebSocket) -> None:
                                       "help" if (extra.get("callme") or settings.phone_flow == "help") else "report")
                 session.on_end = on_end
                 session.call_sid = start.get("callSid")
+                if session.case:
+                    # Call me came after a one-time code (or the judge code): real numbers, incl. ones the
+                    # person gives. A call into Roko's number: only the checked directory.
+                    session.case.details["live"] = "all" if extra.get("callme") else "offices"
                 if extra.get("office_phone") and session.case:
                     session.case.details["demo_office_phone"] = extra["office_phone"]
                 ref = extra.get("ref")

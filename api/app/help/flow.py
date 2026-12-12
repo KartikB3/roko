@@ -524,7 +524,7 @@ class HelpFlow:
         await self.emit("plan", {"plan": {**C.asdict(plan), "dial": None}})
         await self.push_case()
         await self.say(key, ask=True, **kw)
-        if settings.outcall_mode != "live" and plan.purpose in ("verify", "fraud"):
+        if not C.calls_live(self.case, office=bool(plan.office_id)) and plan.purpose in ("verify", "fraud"):
             await self.say("P_PLAN_DEMO")
         await self.set_state("CONSENT")
 

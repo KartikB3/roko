@@ -20,6 +20,17 @@ _db: Optional[DB] = None
 CASES: dict[str, "Case"] = {}
 
 
+def calls_live(case: "Case", office: bool = True) -> bool:
+    """Whether this case's calls go to real numbers. Live mode alone isn't enough: the session must be
+    trusted (Call me after a one-time code, or the judge code: "all"; a call into Roko's number:
+    "offices", the checked directory only), and a scripted demo never dials anyone real."""
+    from ..config import settings
+    if settings.outcall_mode != "live" or case.details.get("scripted") or case.details.get("demo_office_phone"):
+        return False   # a scripted demo, or a second phone the judge gave to play the office
+    trust = case.details.get("live")
+    return trust == "all" or (trust == "offices" and office)
+
+
 def init(db: DB) -> None:
     global _db
     _db = db

@@ -123,6 +123,9 @@ async def media_stream(ws: WebSocket) -> None:
                     # Call me came after a one-time code (or the judge code): real numbers, incl. ones the
                     # person gives. A call into Roko's number: only the checked directory.
                     session.case.details["live"] = "all" if extra.get("callme") else "offices"
+                if session.case and extra.get("callme") and extra.get("language", "hi") != "hi":
+                    # The person picked this language: keep it, don't follow the transcriber's guesses.
+                    session.case.details["lang_locked"] = True
                 if extra.get("office_browser") and session.case:
                     session.case.details["office_browser"] = True   # the office side is played on /office
                 if extra.get("office_phone") and session.case:

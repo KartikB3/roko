@@ -55,3 +55,30 @@ async def test_cloud_english_in_devanagari_is_heard_again_by_gemini(monkeypatch)
     monkeypatch.setattr(stt, "_gemini", gem)
     tr = await stt.transcribe(b"RIFF" + b"\0" * 100, "audio/wav", 8000, "hi")
     assert tr.text == "Hello, my salary is not paid" and tr.language == "en"
+
+
+async def test_a_chosen_language_is_kept(tmp_path):
+    from app.help.understand import Said
+    h = Help(tmp_path, lang="en")
+    h.case.details["lang_locked"] = True
+    await h.flow.start()
+    await h.flow.on_said("mera paisa account se chala gaya", Said(language="hi"))
+    assert h.case.language == "en"
+
+
+async def test_english_calls_listen_for_english_only(monkeypatch):
+    seen = {}
+
+    class R:
+        status_code = 200
+        text = ""
+        def raise_for_status(self): pass
+        def json(self): return {"results": [{"alternatives": [{"transcript": "fifteen thousand", "confidence": 0.9}], "languageCode": "en-in"}]}
+
+    class Client:
+        async def post(self, url, json=None, headers=None, timeout=None):
+            seen.update(json["config"]); return R()
+    monkeypatch.setattr(stt, "client", lambda: Client())
+    monkeypatch.setattr(settings, "google_tts_api_key", "x")
+    tr = await stt._cloud_speech(b"\0" * 3200, "audio/wav", 8000, "en")
+    assert seen["languageCode"] == "en-IN" and seen["alternativeLanguageCodes"] == [] and tr.language == "en"

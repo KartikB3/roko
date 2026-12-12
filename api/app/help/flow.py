@@ -149,7 +149,7 @@ class HelpFlow:
         # Names, numbers and company names ("Sharma Construction") say nothing about the language.
         free_talk = self.expecting_for_nlu() not in ("name", "employer", "employer_phone", "family", "fact")
         if (said.language in L.LANGS and free_talk and len(text.split()) >= 3
-                and said.language != self.case.language):
+                and said.language != self.case.language and not self.case.details.get("lang_locked")):
             self.case.language = said.language
             await self.emit("language", {"language": said.language})
         if not said.sensitive:
@@ -157,6 +157,7 @@ class HelpFlow:
             want = asked_language(text)
             if want and want in L.LANGS:
                 self.case.language = want
+                self.case.details["lang_locked"] = True     # asked for: keep it until asked again
                 await self.emit("language", {"language": want})
                 await self.decide(f"Person asked to talk in {want}")
                 await self.say("P_LANG_OK")

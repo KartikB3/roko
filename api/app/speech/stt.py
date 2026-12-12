@@ -89,7 +89,8 @@ async def _cloud_speech(audio: bytes, mime: str, rate: int, lang_hint: str) -> T
     primary = BCP47.get(lang_hint, "hi-IN")
     # Kannada and Telugu speakers mix in English more than Hindi; the rest keep Hindi/Marathi/English.
     pool = ("en-IN", "hi-IN") if lang_hint in ("kn", "te") else ("hi-IN", "mr-IN", "en-IN")
-    alts = [c for c in pool if c != primary]
+    # English: Indian English only. With Hindi allowed too, accented English is often "heard" as Hindi.
+    alts = [] if lang_hint == "en" else [c for c in pool if c != primary]
     body = {"config": {"encoding": "LINEAR16", "sampleRateHertz": rate, "languageCode": primary,
                        "alternativeLanguageCodes": alts, "model": "latest_short"},
             "audio": {"content": base64.b64encode(audio).decode()}}

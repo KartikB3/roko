@@ -28,6 +28,7 @@ This is the end-to-end checklist for getting Roko onto real phones. Each stage h
 | Speech-to-text | Google Speech-to-Text first (exact in ~1.5 s), then Gemini 3.5 Flash-Lite | `STT_ORDER=wispr,cloud,gemini` (default). Wispr API: not available (organisations only) |
 | Understanding | Gemini 3.5 Flash-Lite (~1 s), then the built-in rules | Gemini key on the **free tier**, in its own AI Studio project (the $300 credit doesn't cover the Gemini API). No Anthropic key; add one any time and Haiku takes over |
 | One-time codes | Twilio Verify, service "Roko" made automatically | `TWILIO_VERIFY_SID` left empty |
+| "Is this real?" checker | Rules in code (no keys), plus domain age (RDAP, no key) and Google Web Risk | Web Risk uses `GOOGLE_TTS_API_KEY`: **enable the Web Risk API** in that project and **add it to the key's API restrictions**. `check_keys.py` tests both lookups. `WEB_RISK=0` turns it off |
 | Server | Cloud Run, `asia-south1`, 1 warm instance | Data lives in `/tmp`: a redeploy or restart clears cases and `/proof` counts |
 | Website | Vercel, root `web/`, `NEXT_PUBLIC_API_URL` = the Cloud Run URL | |
 

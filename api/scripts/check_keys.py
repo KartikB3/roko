@@ -135,6 +135,27 @@ async def main() -> int:
             except Exception as e:
                 report(f"{lang} speech-to-text", False, f"refused: {repr(e)[:90]}", needed=False)
 
+    print("\nIs this real? (live lookups the message checker uses)")
+    from app.check import live as CL
+    try:
+        when = await asyncio.wait_for(CL.registered("google.com"), timeout=8)
+        report("Domain age (RDAP)", bool(when), f"google.com registered {when.year}" if when else "no record returned", needed=False)
+    except Exception as e:
+        report("Domain age (RDAP)", False, f"unreachable: {repr(e)[:80]}", needed=False)
+    if not settings.web_risk_api_key:
+        report("Google Web Risk", False, "off (WEB_RISK=0 or no Google key)", needed=False)
+    else:
+        try:
+            threats = await asyncio.wait_for(CL.web_risk("http://testsafebrowsing.appspot.com/s/phishing.html"), timeout=8)
+            if threats is None:
+                report("Google Web Risk", False, "refused: enable the Web Risk API in the key's project AND add it to the key's "
+                       "API restrictions (Credentials > the key > API restrictions)", needed=False)
+            else:
+                report("Google Web Risk", bool(threats), f"Google's test phishing page is listed as {threats}" if threats
+                       else "answered, but didn't list Google's own test page", needed=False)
+        except Exception as e:
+            report("Google Web Risk", False, f"unreachable: {repr(e)[:80]}", needed=False)
+
     print("\nUnderstanding")
     if settings.gemini_api_key:
         from app.help import understand as U

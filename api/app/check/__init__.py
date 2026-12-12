@@ -77,4 +77,4 @@ async def check(text: str, sender: str = "", caller: str = "", live_checks: bool
     v = verdict(checks, f)
     order = {"fail": 0, "warn": 1, "pass": 2, "skip": 3}
     checks.sort(key=lambda c: order[c.status])
-    return Report(v, checks, f, brand, _call_for(brand) if v in ("suspicious", "no_red_flags") else None, followed)
+    return Report(v, checks, f, brand, _call_for(brand) if v != "need_more" else None, followed)

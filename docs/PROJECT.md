@@ -34,7 +34,7 @@ Around those, there's a set of tools:
 | **Message checker** | `/check` | Paste, speak or screenshot a message; verdict with sources. Also decodes a **payment QR** and says who it really pays |
 | **Shield** | `/shield` | While you're on a suspicious call, Roko rings you; merge the calls and Roko listens to both sides, speaking up when the caller follows a scam script |
 | **Family alert** | `/check` | Save one family number (they confirm with a code). When a check finds a scam aimed at you, Roko rings them |
-| **WhatsApp** | Twilio sandbox | Forward a message, screenshot or voice note and get the verdict back as text and a voice note (built; needs the sandbox joined to use) |
+| **WhatsApp** | (not available) | Code exists (forward a message, get the verdict back), but Twilio only offers its WhatsApp sandbox to trial accounts, so it can't be used with our account. Don't demo it |
 | **Mentor card** | `/judge` | One page for judges: how to reach Roko, three things to try, how to try to break it, what's real |
 | **Proof** | `/proof` | Live counts from real use: calls, checks, failures |
 | **Checked numbers** | `/directory` | All 26 offices, each number with the page it was read from and the date checked |
@@ -167,6 +167,8 @@ What happens to it:
 | Phone calls to you (Call me), call joining, one-time codes | **Real** (Twilio) |
 | Speech in and out, five languages | **Real** (Google Cloud) |
 | Message checks, link lookups, QR reading, debit-alert reading | **Real** |
+| Shield: scam-script detection and Roko's warnings | **Real**, tested by typing (13 Dec). The phone merge has never been tried on real phones; it needs a carrier that allows merging calls |
+| Family alert, family joining a call, handing off to a person | Built and tested with a fake Twilio; **never tried on real phones** |
 | Calls to a real bank in live mode (Axis, SBI, HDFC, ICICI, Flipkart) | **Real**, only with the judge code or a verified Call me, and only if "the bank answers on this page" is unticked |
 | RBI liability clock and the letters | **Real rules**; the letters are drafts you send yourself |
 | The practice bank agent, the demo bank's ledger, the SMS summary | **Simulated**, and labelled so |

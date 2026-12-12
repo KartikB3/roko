@@ -158,6 +158,23 @@ CHECK_LINES: dict[str, dict[str, str]] = {
     },
 }
 CHECK_LINES["C_gov_link"] = CHECK_LINES["C_fake_gov"]
+
+# ---------- family alert: said to the family member on a short call ----------
+CHECK_LINES["FAMILY_ALERT"] = {
+    "en": "Hello, this is Roko, an AI assistant. {name} just checked a message that pretended to be from {brand}. It was a scam. {reason} {name} has been told not to click, call back or pay. You may want to call them now.",
+    "hi": "नमस्ते, मैं रोको हूँ, एक AI सहायक। {name} ने अभी एक मैसेज जाँचा जो {brand} का होने का दिखावा कर रहा था। वो धोखा था। {reason} {name} को बता दिया गया है कि न लिंक खोलें, न वापस कॉल करें, न पैसे दें। आप चाहें तो उन्हें अभी कॉल कर लीजिए।",
+    "mr": "नमस्कार, मी रोको, एक AI सहाय्यक. {name} यांनी आत्ताच एक मेसेज तपासला जो {brand} कडून असल्याचा आव आणत होता. तो फसवणुकीचा होता. {reason} {name} यांना लिंक उघडू नका, परत फोन करू नका, पैसे देऊ नका असं सांगितलं आहे. शक्य असल्यास त्यांना आत्ता फोन करा.",
+    "kn": "ನಮಸ್ಕಾರ, ನಾನು ರೋಕೋ, ಒಬ್ಬ AI ಸಹಾಯಕ. {name} ಈಗಷ್ಟೇ {brand} ಹೆಸರಿನಲ್ಲಿ ಬಂದ ಒಂದು ಮೆಸೇಜ್ ಪರಿಶೀಲಿಸಿದರು. ಅದು ಮೋಸ. {reason} ಲಿಂಕ್ ತೆರೆಯಬೇಡಿ, ವಾಪಸ್ ಕರೆ ಮಾಡಬೇಡಿ, ಹಣ ಕೊಡಬೇಡಿ ಎಂದು {name} ಅವರಿಗೆ ಹೇಳಲಾಗಿದೆ. ಸಾಧ್ಯವಾದರೆ ಅವರಿಗೆ ಈಗಲೇ ಕರೆ ಮಾಡಿ.",
+    "te": "నమస్కారం, నేను రోకో, ఒక AI సహాయకుడిని. {name} ఇప్పుడే {brand} పేరుతో వచ్చిన ఒక మెసేజ్ చెక్ చేశారు. అది మోసం. {reason} లింక్ తెరవవద్దని, తిరిగి కాల్ చేయవద్దని, డబ్బు ఇవ్వవద్దని {name} కి చెప్పాను. వీలైతే వారికి ఇప్పుడే కాల్ చేయండి.",
+}
+CHECK_LINES["FAMILY_SOMEONE"] = {"en": "someone in your family", "hi": "आपके परिवार के एक सदस्य", "mr": "तुमच्या कुटुंबातील एक व्यक्ती",
+                                 "kn": "ನಿಮ್ಮ ಮನೆಯವರೊಬ್ಬರು", "te": "మీ కుటుంబ సభ్యుల్లో ఒకరు"}
+CHECK_LINES["FAMILY_A_COMPANY"] = {"en": "a company", "hi": "किसी कंपनी", "mr": "एखाद्या कंपनी", "kn": "ಒಂದು ಕಂಪನಿ", "te": "ఒక కంపెనీ"}
+# ---------- said to the person ----------
+CHECK_LINES["P_FAMILY_TOLD"] = {
+    "en": "I'm also letting your {relation} know.", "hi": "मैं आपके घरवालों को भी बता रहा हूँ।", "mr": "मी तुमच्या घरच्यांनाही कळवतो.",
+    "kn": "ನಿಮ್ಮ {relation} ಅವರಿಗೂ ತಿಳಿಸುತ್ತಿದ್ದೇನೆ.", "te": "మీ {relation} కి కూడా తెలియజేస్తున్నాను.",
+}
 CHECK_LINES["C_courier_drugs"] = {
     "hi": "'पार्सल में ड्रग्स हैं, पुलिस कॉल करेगी', ऐसे ही डिजिटल अरेस्ट वाला धोखा शुरू होता है।",
     "en": "'Your parcel has drugs and the police will call' is how digital-arrest scams begin.",

@@ -490,6 +490,9 @@ async def call_me(body: CallMe, request: Request) -> JSONResponse:
     help_cases.add_outcall("callme:" + phone, day)
     if not judge:
         guard.record(client_ip(request), body.visitor_id)
+    if body.visitor_id:
+        from .check import family
+        family.link_phone(phone, body.visitor_id)
     return JSONResponse({"ref": ref, "token": access.token("callme", ref)})
 
 
@@ -530,6 +533,7 @@ class CheckIn(BaseModel):
     image: str = ""         # a screenshot instead of (or as well as) text: base64 or a data: URL, up to 4 MB
     mime: str = ""          # image/png, image/jpeg or image/webp when image isn't a data: URL
     visitor_id: str = ""    # the browser's visitor id, so the shared memory counts people, not clicks
+    alert_family: bool = True   # ring the saved family member if this is a scam
 
 
 _check_hits: dict[str, tuple[str, int]] = {}
@@ -579,9 +583,72 @@ async def check_message(body: CheckIn, request: Request) -> JSONResponse:
         say = [HL.line("P_CHECK_NEED_MORE", lang)]
     if r.call:
         say.append(HL.line("P_CHECK_CONFIRM", lang, office=r.call["name"]))
+    fam = None
+    if r.verdict == "scam" and body.visitor_id and body.alert_family:
+        from .check import family
+        fam = await family.maybe_alert("v:" + body.visitor_id[:64], r, " ".join(
+            HL.line(f"C_{c.id}", lang, **{k: str(v) for k, v in c.data.items()}) for c in reds[:1]))
+        if fam and fam["status"] == "calling":
+            say.append(HL.line("P_FAMILY_TOLD", lang, relation=_relation_word(fam["relation"], lang)))
+    out["family_alert"] = fam
     out["say"] = " ".join(say)
     out["lang"] = lang
     return JSONResponse(out)
+
+
+def _relation_word(rel: str, lang: str) -> str:
+    from .help import lines as HL
+    return HL.relation_word(rel, lang) if rel in HL.RELATIONS else HL.word("family_member", lang) if lang in HL.SOUTH_LANGS \
+        else {"hi": "परिवार", "mr": "कुटुंब"}.get(lang, "family")
+
+
+class FamilyIn(BaseModel):
+    visitor_id: str
+    phone: str = ""
+    relation: str = "family"
+    owner_name: str = ""
+    lang: str = "en"
+    code: str = ""          # the one-time code the family member got, or the judge code
+
+
+@app.post("/api/family/code")
+async def family_code(body: FamilyIn, request: Request) -> JSONResponse:
+    """Step 1: send the family member a one-time code, so only a phone whose owner agrees gets alerts."""
+    if access.is_judge_code(body.code):
+        return JSONResponse({"sent": False, "judge": True})
+    return await call_me_code(SendCode(phone=body.phone, channel="sms"), request)
+
+
+@app.post("/api/family")
+async def family_save(body: FamilyIn) -> JSONResponse:
+    """Step 2: save the family member once their code (or the judge code) checks out."""
+    from .check import family
+    phone = _indian_mobile(body.phone)
+    if not phone or not body.visitor_id:
+        return JSONResponse({"error": "bad_number", "message": "Enter a 10-digit Indian mobile number."}, 400)
+    if not access.is_judge_code(body.code):
+        try:
+            ok = await verify.check(phone, body.code)
+        except Exception:
+            ok = False
+        if not ok:
+            return JSONResponse({"error": "code_wrong", "message": "That code isn't right, or it expired."}, 401)
+    from .help.lines import LANGS as _L
+    family.save("v:" + body.visitor_id[:64], phone, body.relation, body.owner_name, body.lang if body.lang in _L else "en")
+    return JSONResponse({"saved": True, "family": family.public(family.get("v:" + body.visitor_id[:64]))})
+
+
+@app.get("/api/family")
+async def family_get(visitor_id: str) -> dict:
+    from .check import family
+    return {"family": family.public(family.get("v:" + visitor_id[:64]))}
+
+
+@app.delete("/api/family")
+async def family_remove(visitor_id: str) -> dict:
+    from .check import family
+    family.remove("v:" + visitor_id[:64])
+    return {"removed": True}
 
 
 @app.post("/api/demo-pay")

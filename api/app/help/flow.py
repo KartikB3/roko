@@ -295,8 +295,7 @@ class HelpFlow:
         if has_link:
             await self.say("P_CHECK_INTRO")
         try:
-            report = await run_checks(text, live_checks=has_link, visitor="p:" + (self.case.msisdn or self.case.id),
-                                      source="voice")
+            report = await run_checks(text, live_checks=has_link, visitor=self.who(), source="voice")
         except Exception:
             log.exception("message check failed")
             return False
@@ -313,6 +312,7 @@ class HelpFlow:
             self.case.status = "answered"
             self.case.log("Scam by rule: " + "; ".join(c.detail for c in report.checks if c.status == "fail"))
             await self.say("P_CHECK_SCAM", reasons=reasons or L.line("P_SCAM_NEXT", self.lang))
+            await self.tell_family(report, reds)
             if any(c.id == "call_mobile" for c in reds):
                 self.case.details["number_said"] = True
             entry = self._entry_for(report, said)
@@ -334,6 +334,23 @@ class HelpFlow:
             else:
                 await self.say("P_CHECK_SAFE_HABITS")
         return False
+
+    def who(self) -> str:
+        """Whose check this is: the browser that started it, else the phone that's talking."""
+        v = getattr(self, "visitor", None)
+        return "v:" + v[:64] if v else "p:" + (self.case.msisdn or self.case.id)
+
+    async def tell_family(self, report, reds) -> None:
+        from ..check import family
+        reason = L.line(f"C_{reds[0].id}", self.lang, **{k: str(v) for k, v in reds[0].data.items()}) if reds else ""
+        fam = await family.maybe_alert(self.who(), report, reason)
+        if fam and fam["status"] == "calling":
+            rel = fam["relation"]
+            word = L.relation_word(rel, self.lang) if rel in L.RELATIONS else L.pick(
+                {"hi": "परिवार", "en": "family", "mr": "कुटुंब", "kn": L.word("family_member", "kn"), "te": L.word("family_member", "te")}, self.lang)
+            await self.decide(f"Family alert: ringing the saved {rel}")
+            self.case.log(f"Told the saved {rel} about the scam")
+            await self.say("P_FAMILY_TOLD", relation=word)
 
     def _entry_for(self, report, said: Said) -> Optional[dict]:
         """The directory entry for whoever the message claims to be from."""

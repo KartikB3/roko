@@ -245,3 +245,48 @@ def test_check_stats_endpoint():
     c.post("/api/check", json={"text": "Earn Rs 5000 daily liking YouTube videos, task job", "visitor_id": "stats-test"})
     j = c.get("/api/check/stats").json()
     assert j["today"].get("scam", 0) >= 1 and "nothing is seeded" in j["note"]
+
+
+def test_family_alert_rings_once_after_a_scam(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.config import settings
+    from app.main import app
+    from app.outcall import dialer
+    monkeypatch.setattr(live, "registered", lambda d: _none())
+    monkeypatch.setattr(live, "web_risk", lambda u: _none())
+    monkeypatch.setattr(settings, "judge_code", "JUDGE-123", raising=False)
+    monkeypatch.setattr(settings, "twilio_account_sid", "AC_test")
+    monkeypatch.setattr(settings, "twilio_number", "+19840000000")
+    rang = []
+
+    async def fake_say_call(to, text, lang):
+        rang.append((to, text, lang))
+    monkeypatch.setattr(dialer, "twilio_say_call", fake_say_call)
+    c = TestClient(app)
+    from app import access, verify
+    monkeypatch.setattr(access, "is_judge_code", lambda code: code == "JUDGE-123")
+
+    async def wrong(phone, code):
+        return False
+    monkeypatch.setattr(verify, "check", wrong)
+    # Without a code (or with a wrong one), nobody can be saved as family.
+    assert c.post("/api/family", json={"visitor_id": "fam-1", "phone": "9876500011", "code": "0000"}).status_code == 401
+    r = c.post("/api/family", json={"visitor_id": "fam-1", "phone": "9876500011", "relation": "son", "owner_name": "Kamala",
+                                    "lang": "hi", "code": "JUDGE-123"})
+    assert r.status_code == 200 and r.json()["family"]["phone"] == "98••••••11"
+    scam = {"text": "Your SBI YONO is blocked, update KYC at http://sbi-yono-kyc.top", "sender": "+919812312345",
+            "visitor_id": "fam-1", "lang": "hi"}
+    j = c.post("/api/check", json=scam).json()
+    assert j["verdict"] == "scam" and j["family_alert"]["status"] == "calling"
+    assert "घरवालों" in j["say"]
+    import time; time.sleep(0.05)
+    assert rang and rang[0][0] == "+919876500011" and "Kamala" in rang[0][1] and rang[0][2] == "hi"
+    # The same scam again: told already, no second call.
+    j = c.post("/api/check", json=scam).json()
+    assert j["family_alert"]["status"] == "already_told_or_limit" and len(rang) == 1
+    # Not a scam: nobody is rung.
+    j = c.post("/api/check", json={"text": "Your order shipped https://www.amazon.in/track", "sender": "JD-AMAZON-S",
+                                   "visitor_id": "fam-1"}).json()
+    assert j["family_alert"] is None
+    assert c.delete("/api/family", params={"visitor_id": "fam-1"}).json()["removed"]
+    assert c.get("/api/family", params={"visitor_id": "fam-1"}).json()["family"] is None

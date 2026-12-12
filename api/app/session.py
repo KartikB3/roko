@@ -108,6 +108,7 @@ class CallSession:
             self.case = help_cases.new_case(call_id, language, msisdn)
             self.flow = HelpFlow(self.case, self._on_flow_event, lock=self.lock, dial=dialer.place,
                                  on_switch=self.switch_to_report, sms=self._sms, call_back=self._call_back)
+            self.flow.visitor = visitor
         else:
             self.flow = CallFlow(self.complaint, _gov, self._on_flow_event, now=now_ist)
         self._ticker_task: Optional[asyncio.Task] = None

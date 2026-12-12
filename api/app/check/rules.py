@@ -81,6 +81,12 @@ SHORTENERS = {"bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "t.ly", "rb.gy", "sho
               "t.co", "goo.su", "u.to", "s.id", "bitly.ws", "short.gy"}
 RISKY_TLDS = {"top", "xyz", "icu", "click", "live", "shop", "buzz", "rest", "cyou", "vip", "sbs", "cfd", "monster", "quest",
               "lol", "bond", "work", "support", "help", "info", "online", "site", "website", "win", "loan"}
+def real_site(brand: str) -> str:
+    """The site to name for a brand: a bank's .bank.in address (RBI's rule) when it has one."""
+    official = BRANDS[brand]["official"]
+    return next((d for d in official if d.endswith(".bank.in")), official[0])
+
+
 TWO_PART = {"co.in", "gov.in", "nic.in", "bank.in", "fin.in", "org.in", "net.in", "ac.in", "edu.in", "res.in", "firm.in",
             "gen.in", "ind.in", "co.uk", "com.au", "co.za", "com.sg", "com.br"}
 
@@ -295,7 +301,7 @@ def run(f: Found) -> list[Check]:
             fake = None
         if fake and fake != "gov" and not is_file and not hidden:
             out.append(Check("lookalike", f"Link {dom}", "fail",
-                             f"The link only looks like {BRANDS[fake]['name']}: its real site is {BRANDS[fake]['official'][0]}, not {dom}.", weight=2,
+                             f"The link only looks like {BRANDS[fake]['name']}: its real site is {real_site(fake)}, not {dom}.", weight=2,
                              data={"brand": BRANDS[fake]["name"]}))
         elif fake == "gov":
             out.append(Check("fake_gov", f"Link {dom}", "fail", f"{dom} pretends to be a government site. Indian government sites end in .gov.in or .nic.in.", weight=2))

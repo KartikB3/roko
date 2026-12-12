@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import CheckCard from "@/components/CheckCard";
 import HeroCheck from "@/components/HeroCheck";
 import { getReplayIndex, ReplayIndexItem } from "@/lib/api";
 import { fmtClock } from "@/lib/reducer";
@@ -35,6 +36,12 @@ export default function Home() {
           </p>
         </div>
         <HeroCheck />
+      </section>
+
+      <section className="band checker" id="check">
+        <h2>Got a message you&apos;re not sure about?</h2>
+        <p className="muted">Paste it here. Roko checks it against India&apos;s own rules and says why, with a source for each rule. No call needed.</p>
+        <CheckCard compact />
       </section>
 
       <section className="band">

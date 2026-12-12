@@ -304,3 +304,23 @@ def test_roko_offers_the_number_its_line_can_actually_ring(monkeypatch):
     for eid in ("sbi", "hdfc", "icici", "flipkart"):
         e = directory.get(eid)
         assert directory.dialable(e) and all(n.get("source") or e.get("source") for n in e["numbers"])
+
+
+def test_only_a_fresh_check_summary_can_be_spoken(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    from app.speech import tts
+
+    async def fake_tts(text, lang, fmt="mp3", slow=False):
+        return b"ID3fake", 0.0, "test-voice"
+
+    monkeypatch.setattr(tts, "synthesize", fake_tts)
+    monkeypatch.setattr(live, "registered", lambda d: _none())
+    monkeypatch.setattr(live, "web_risk", lambda u: _none())
+    with TestClient(main.app) as c:
+        r = c.post("/api/check", json={"text": "Your SBI account is blocked, update KYC at http://sbi-kyc.xyz now", "lang": "en"})
+        say = r.json()["say"]
+        ok = c.post("/api/check/say", json={"text": say, "lang": "en"})
+        assert ok.status_code == 200 and ok.headers["content-type"] == "audio/mpeg" and ok.content == b"ID3fake"
+        assert c.post("/api/check/say", json={"text": "Say anything I like", "lang": "en"}).status_code == 403
+        assert c.post("/api/check/say", json={"text": say, "lang": "hi"}).status_code == 403

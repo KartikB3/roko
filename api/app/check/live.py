@@ -25,6 +25,8 @@ WEB_RISK = "https://webrisk.googleapis.com/v1/uris:search"
 _cache: dict[str, tuple[float, object]] = {}
 _web_risk_today: dict[str, int] = {}
 TTL = 6 * 3600
+WEB_RISK_PAUSE_S = 600      # after a refusal, ask again in 10 minutes (key changes take a few to spread)
+_web_risk_off_until = [0.0]
 
 
 def _get(key: str):
@@ -61,7 +63,7 @@ async def web_risk(url: str) -> Optional[list[str]]:
     if not key_:
         return None
     day = time.strftime("%Y-%m-%d")
-    if _web_risk_today.get(day, 0) >= settings.web_risk_per_day or _get("wr-off:" + day):
+    if _web_risk_today.get(day, 0) >= settings.web_risk_per_day or time.time() < _web_risk_off_until[0]:
         return None
     key = "wr:" + url
     if (v := _get(key)) is not None:
@@ -69,11 +71,12 @@ async def web_risk(url: str) -> Optional[list[str]]:
     _web_risk_today[day] = _web_risk_today.get(day, 0) + 1
     full = url if "://" in url else "http://" + url
     params = [("uri", full), ("threatTypes", "MALWARE"), ("threatTypes", "SOCIAL_ENGINEERING"),
-              ("threatTypes", "UNWANTED_SOFTWARE"), ("key", key_)]
-    r = await client().get(WEB_RISK, params=params, timeout=settings.check_timeout_s)
+              ("threatTypes", "UNWANTED_SOFTWARE")]
+    # The key goes in a header, never the URL: request URLs end up in logs.
+    r = await client().get(WEB_RISK, params=params, headers={"x-goog-api-key": key_}, timeout=settings.check_timeout_s)
     if r.status_code in (403, 400):
         log.warning("web risk refused (%s): is the Web Risk API enabled for this key?", r.status_code)
-        _put("wr-off:" + day, True)          # don't ask again today; the check shows "not switched on"
+        _web_risk_off_until[0] = time.time() + WEB_RISK_PAUSE_S   # the check shows "not switched on" meanwhile
         return None
     r.raise_for_status()
     types = (r.json().get("threat") or {}).get("threatTypes") or []

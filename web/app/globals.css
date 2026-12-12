@@ -523,3 +523,72 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; }
 }
 .shield-page .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .shield-way .callme { border: 0; padding: 0; background: transparent; box-shadow: none; }
+
+/* ---------- Check card: "Is this real?" ---------- */
+.checkcard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: start; }
+.checkcard-in { display: flex; flex-direction: column; gap: 14px; }
+.checkcard-in label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.checkcard-msg textarea { width: 100%; resize: vertical; min-height: 120px; font: 17px/1.45 var(--font); padding: 12px 14px; border-radius: 6px; border: 1.5px solid var(--rule); background: var(--sheet); color: var(--ink); }
+.checkcard-msg textarea:focus { border-color: var(--ink-2); outline: none; }
+.checkcard-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+.checkcard-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.checkcard-actions .btn.on { border-color: var(--fraud); color: var(--fraud); }
+.checkcard-actions .btn.file { position: relative; }
+.checkcard-actions .btn.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.checkcard-actions .btn.file:focus-within { outline: 2px solid var(--stamp); outline-offset: 2px; }
+.checkcard-examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 999px; padding: 5px 12px; font: 500 14px var(--font); cursor: pointer; }
+.chip:hover:not(:disabled) { border-color: var(--ink); }
+.checkcard-error { margin: 0; color: var(--fraud); font-weight: 600; }
+
+.checkcard-out { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 22px; min-height: 100%; }
+.checkcard-empty p { margin: 0 0 10px; max-width: 52ch; }
+.verdict { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--rule); }
+.vstamp { --c: var(--stamp); display: flex; flex-direction: column; align-items: center; padding: 8px 16px 6px; color: var(--c); border: 3px solid var(--c); border-radius: 10px; box-shadow: 0 0 0 3px var(--sheet), 0 0 0 5px var(--c); transform: rotate(-7deg); animation: vstamp-land 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both; mix-blend-mode: multiply; white-space: nowrap; }
+.v-scam .vstamp { --c: var(--fraud); }
+.v-suspicious .vstamp { --c: #a86a00; }
+.v-no_red_flags .vstamp { --c: var(--cleared); }
+.v-need_more .vstamp { --c: var(--carbon); }
+.vstamp-top { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+.vstamp-main { font-size: 34px; font-weight: 800; font-stretch: 72%; line-height: 1; margin: 2px 0; }
+.vstamp-sub { font-size: 12px; font-weight: 600; }
+@keyframes vstamp-land { from { opacity: 0; transform: rotate(-7deg) scale(1.7); } to { opacity: 0.95; transform: rotate(-7deg) scale(1); } }
+.verdict-say p { margin: 0 0 6px; font-size: 17px; line-height: 1.45; }
+
+.checks { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; }
+.ck { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); animation: rise 0.3s ease both; }
+.ck:last-child { border-bottom: 0; }
+.ck p { margin: 2px 0 0; color: var(--ink-2); }
+.ck-mark { width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; border: 1.5px solid currentColor; }
+.ck-fail .ck-mark { color: #fff; background: var(--fraud); border-color: var(--fraud); }
+.ck-warn .ck-mark { color: #a86a00; }
+.ck-pass .ck-mark { color: var(--cleared); }
+.ck-skip { opacity: 0.7; }
+.ck-skip .ck-mark { color: var(--carbon); }
+.ck-src { display: inline-block; margin-top: 4px; font-size: 14px; color: var(--stamp); text-underline-offset: 3px; }
+.checkcard-read { margin: 14px 0 0; font-size: 15px; }
+.checkcard-read summary { cursor: pointer; font-weight: 600; }
+.checkcard-call { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 14px 16px; border: 1.5px dashed var(--stamp); border-radius: 6px; }
+.checkcard-call p { margin: 4px 0 0; }
+.checkcard-family { margin: 12px 0 0; color: var(--stamp); font-weight: 600; }
+
+.band.checker > h2 { margin-bottom: 6px; }
+.band.checker > .muted { margin: 0 0 22px; max-width: 64ch; }
+.check-page { max-width: 1180px; margin: 0 auto; padding: 28px 32px 64px; }
+.check-page h1 { font-size: clamp(36px, 4vw, 52px); font-stretch: 86%; margin: 0; }
+.check-page .lede { margin: 10px 0 24px; max-width: 62ch; }
+.check-stats { margin-top: 28px; }
+
+@media (max-width: 900px) {
+  .checkcard { grid-template-columns: 1fr; }
+  .check-page { padding: 20px 16px 48px; }
+  .checkcard-call { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 520px) {
+  .checkcard-row { grid-template-columns: 1fr; }
+  .verdict { grid-template-columns: 1fr; justify-items: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vstamp, .ck { animation: none; }
+  .vstamp { opacity: 0.95; }
+}

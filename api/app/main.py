@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import os
@@ -10,6 +11,7 @@ import secrets
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime
+from collections import OrderedDict
 from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
@@ -49,6 +51,8 @@ class _MaskPasscode(logging.Filter):
 
 
 logging.getLogger("uvicorn.access").addFilter(_MaskPasscode())
+# httpx logs every request URL at INFO; some providers' URLs carry ids we don't want in logs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 VERSION = "1.0.0"
 
 db: DB
@@ -597,7 +601,39 @@ async def check_message(body: CheckIn, request: Request) -> JSONResponse:
     out["family_alert"] = fam
     out["say"] = " ".join(say)
     out["lang"] = lang
+    _remember_say(out["say"], lang)
     return JSONResponse(out)
+
+
+# Only summaries the checker itself just wrote can be spoken, so this can't be used to make
+# Roko's voice say anything else on our key.
+_recent_says: "OrderedDict[str, None]" = OrderedDict()
+
+
+def _say_key(text: str, lang: str) -> str:
+    return hashlib.sha256(f"{lang}|{text}".encode()).hexdigest()
+
+
+def _remember_say(text: str, lang: str) -> None:
+    _recent_says[_say_key(text, lang)] = None
+    while len(_recent_says) > 500:
+        _recent_says.popitem(last=False)
+
+
+class SayIn(BaseModel):
+    text: str
+    lang: str = "en"
+
+
+@app.post("/api/check/say")
+async def check_say(body: SayIn) -> Response:
+    """Roko's voice reading a verdict the checker produced (mp3)."""
+    if _say_key(body.text, body.lang) not in _recent_says:
+        return JSONResponse({"error": "unknown", "message": "Only a fresh check's summary can be spoken."}, 403)
+    audio, _cost, _voice = await tts.synthesize(body.text, body.lang, "mp3")
+    if not audio:
+        return JSONResponse({"error": "no_voice", "message": "The voice isn't available right now."}, 503)
+    return Response(content=audio, media_type="audio/mpeg")
 
 
 def _relation_word(rel: str, lang: str) -> str:

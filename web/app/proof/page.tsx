@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { apiBase } from "@/lib/api";
+import CheckStats from "@/components/CheckStats";
 
 // Proof from real use: what happened on Roko's calls, counted by the server, failures included.
 
@@ -75,6 +76,7 @@ export default function ProofPage() {
           <p className="muted small">{s.note} Reply time runs from the end of the caller&apos;s speech to Roko&apos;s voice being ready: speech-to-text, understanding, the decision and voice synthesis.</p>
         </>
       ) : null}
+      <CheckStats />
     </main>
   );
 }

@@ -527,6 +527,8 @@ class CheckIn(BaseModel):
     sender: str = ""        # what the SMS showed as sender: AX-SBIBNK-S, or a phone number
     caller: str = ""        # the number that called, for a phone call
     lang: str = "en"        # language of the spoken summary
+    image: str = ""         # a screenshot instead of (or as well as) text: base64 or a data: URL, up to 4 MB
+    mime: str = ""          # image/png, image/jpeg or image/webp when image isn't a data: URL
 
 
 _check_hits: dict[str, tuple[str, int]] = {}
@@ -544,11 +546,25 @@ async def check_message(body: CheckIn, request: Request) -> JSONResponse:
     _check_hits[ip] = (hour, n)
     if n > settings.checks_per_hour:
         return JSONResponse({"error": "limit", "message": "That's a lot of checks this hour. Try again in a bit."}, 429)
-    if not (body.text.strip() or body.sender.strip() or body.caller.strip()):
+    if not (body.text.strip() or body.sender.strip() or body.caller.strip() or body.image):
         return JSONResponse({"error": "empty", "message": "Paste the message, or the number that called."}, 400)
     lang = body.lang if body.lang in HL.LANGS else "en"
-    r = await run_check(body.text[:3000], body.sender[:40], body.caller[:20])
+    text, sender, seen = body.text[:3000], body.sender[:40], None
+    if body.image:
+        from .check import screenshot as SS
+        try:
+            raw, mime = SS.decode(body.image, body.mime)
+            seen = await SS.read(raw, mime)
+        except SS.CantRead as e:
+            status = 400 if e.code in ("bad_image", "too_big", "not_a_message") else 503
+            return JSONResponse({"error": e.code, "message": e.reason}, status)
+        t2, s2 = SS.as_check_input(seen)
+        text = (text + "\n" + t2).strip() if text else t2
+        sender = sender or s2
+    r = await run_check(text, sender, body.caller[:20])
     out = r.public()
+    if seen is not None:
+        out["read_from_image"] = seen    # shown so the person can see what Roko read
     reds = [c for c in r.checks if c.status == "fail" and f"C_{c.id}" in HL.LINES][:2]
     if r.verdict == "scam":
         reasons = " ".join(HL.line(f"C_{c.id}", lang, **{k: str(v) for k, v in c.data.items()}) for c in reds)

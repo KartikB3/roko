@@ -53,6 +53,9 @@ class Settings:
                                   else (_env("WEB_RISK_API_KEY") or _env("GOOGLE_TTS_API_KEY")))
     web_risk_per_day: int = field(default_factory=lambda: int(_float("WEB_RISK_PER_DAY", 3000)))
     checks_per_hour: int = field(default_factory=lambda: int(_float("CHECKS_PER_HOUR", 120)))
+    # Screenshots are read (copied into fields, never judged) by this Gemini model.
+    vision_model: str = field(default_factory=lambda: _env("VISION_MODEL", "gemini-3.5-flash-lite"))
+    vision_timeout_s: float = field(default_factory=lambda: _float("VISION_TIMEOUT_S", 9.0))
     nlu_timeout_s: float = field(default_factory=lambda: _float("NLU_TIMEOUT_S", 3.0))
     tts_timeout_s: float = field(default_factory=lambda: _float("TTS_TIMEOUT_S", 4.0))
 

@@ -593,3 +593,7 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; }
   .vstamp, .ck { animation: none; }
   .vstamp { opacity: 0.95; }
 }
+
+/* "Money gone": the complaint to give 1930 / cybercrime.gov.in */
+.card.complaint { border-left: 4px solid var(--fraud); }
+.card.complaint .complaint-text { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; font-size: 16px; line-height: 1.45; }

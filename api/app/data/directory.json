@@ -141,9 +141,9 @@
     {
       "id": "axis", "name": "Axis Bank", "kind": "bank", "region": "India",
       "aliases": ["axis", "एक्सिस", "ಆಕ್ಸಿಸ್", "యాక్సిస్"],
-      "numbers": [{"display": "1800 209 5577", "dial": "+9118002095577", "type": "toll_free"}, {"display": "1800 103 5577", "dial": "+9118001035577", "type": "toll_free"}],
+      "numbers": [{"display": "1800 209 5577", "dial": "+9118002095577", "type": "toll_free"}, {"display": "1800 103 5577", "dial": "+9118001035577", "type": "toll_free"}, {"display": "+91 22 6798 7700", "dial": "+912267987700", "type": "landline", "note": "Axis Bank phone banking from outside India; also for emergency card blocking", "source": "https://www.axis.bank.in/bank-smart/phone-banking"}],
       "hours": "24x7",
-      "source": "https://axis.bank.in/contact-us", "status": "checked", "checked": "2026-12-10",
+      "source": "https://axis.bank.in/contact-us", "status": "checked", "checked": "2026-12-12",
       "can_check": ["kyc_pending", "account_block_notice", "message_genuine"],
       "account_fact": {"key": "account_last4", "label": "last 4 digits of the account", "digits": 4},
       "facts": [],

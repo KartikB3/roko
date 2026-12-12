@@ -266,7 +266,7 @@ SCHEMA = {"type": "object", "properties": {
     "required": ["answer", "act", "language", "gloss_en"]}
 
 ALLOWED = {"verify": {"no", "yes", "need_person", "unclear"}, "wages": {"promised", "refused", "paid", "unclear"},
-           "family": {"yes", "no", "unclear"}}
+           "family": {"yes", "no", "unclear"}, "fraud": {"need_person", "unclear"}}
 
 
 def check_model(data: dict, text: str, purpose: str, now: datetime, base: Heard, source: str) -> Heard:

@@ -35,6 +35,10 @@ MONEY_GONE = ["kat gaye", "kat gaya", "कट गए", "कट गये", "क�
               "debit ho", "डेबिट हो", "gaye account se", "lost money", "money was taken", "money taken", "was debited",
               "got debited", "गेले", "उडाले", "paise gaye", "पैसे गए", "bhej diye", "भेज दिए", "transfer kar diye",
               "ट्रांसफर कर दिए", "de diye", "दे दिए", "loot", "लूट",
+              # everyday English ("15,000 went from my account", "someone took 15000", "I lost 20,000 to a scam")
+              "went from my", "gone from my", "taken from my", "took", "stole", "stolen", "lost", "deducted",
+              "withdrawn", "withdrew", "cheated", "scammed", "unauthorised", "unauthorized", "i didn't make",
+              "i did not make", "i sent", "i paid", "i transferred",
     "ಹಣ ಹೋಯಿತು", "ಹಣ ಹೋಗಿದೆ", "ದುಡ್ಡು ಹೋಯ್ತು", "ಕಟ್ ಆಗಿದೆ", "ಡೆಬಿಟ್ ಆಗಿದೆ", "ಕಳುಹಿಸಿಬಿಟ್ಟೆ", "డబ్బు పోయింది", "డబ్బులు పోయాయి", "కట్ అయింది", "డెబిట్ అయింది", "పంపేశాను"]
 REAL_Q = ["message aaya", "मैसेज आया", "sms aaya", "एसएमएस आया", "call aaya", "कॉल आया", "is this real", "is it real",
           "asli hai", "असली है", "sach hai", "सच है", "fake hai", "फ़ेक है", "फेक है", "real hai", "khara aahe", "खरा आहे",

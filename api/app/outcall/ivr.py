@@ -58,6 +58,10 @@ GOALS = [  # (score, pattern) for what Roko wants to reach
 ]
 AVOID = re.compile(r"block|hotlist|balance|statement|loan|offer|new (card|account)|pin (generation|change)|green pin|"
                    r"cheque|mini statement|activate|deactivate|limit|emi|insurance|invest|बैलेंस|ब्लॉक|लोन|ऑफर")
+# Money already gone: the card/UPI block desk is exactly where the customer needs to be.
+AVOID_FRAUD = re.compile(r"balance|statement|loan|offer|new (card|account)|pin (generation|change)|green pin|"
+                         r"cheque|mini statement|activate|limit|emi|insurance|invest|बैलेंस|लोन|ऑफर")
+FRAUD_GOALS = [(3, re.compile(r"block|hotlist|lost|stolen|ब्लॉक|खो गया|चोरी"))] + GOALS
 LANG_WORDS = {"en": re.compile(r"english|इंग्लिश|अंग्रेज़ी|अंग्रेजी"), "hi": re.compile(r"hindi|हिंदी|हिन्दी")}
 
 
@@ -94,7 +98,7 @@ def read(text: str) -> Prompt:
     return Prompt("other")
 
 
-def choose(p: Prompt, lang: str, done: set[str]) -> Optional[tuple[str, str]]:
+def choose(p: Prompt, lang: str, done: set[str], purpose: str = "verify") -> Optional[tuple[str, str]]:
     """The key to press for this menu, or None to wait for more. `done` holds what was already chosen
     (e.g. "lang"), so a language menu isn't answered twice."""
     if p.kind != "menu":
@@ -103,11 +107,12 @@ def choose(p: Prompt, lang: str, done: set[str]) -> Optional[tuple[str, str]]:
         for key, what in p.options:
             if LANG_WORDS.get(lang, LANG_WORDS["en"]).search(what):
                 return key, "lang"
+    avoid, goals = (AVOID_FRAUD, FRAUD_GOALS) if purpose == "fraud" else (AVOID, GOALS)
     best: Optional[tuple[int, str, str]] = None
     for key, what in p.options:
-        if AVOID.search(what):
+        if avoid.search(what):
             continue
-        for score, pat in GOALS:
+        for score, pat in goals:
             if pat.search(what) and (best is None or score > best[0]):
                 best = (score, key, what)
     if best:

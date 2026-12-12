@@ -105,6 +105,9 @@ class Settings:
     # "Is this real?": when the office doesn't pick up and the person agrees, Roko tries once
     # more after this long, then calls them back with the answer.
     office_retry_after_s: float = field(default_factory=lambda: _float("OFFICE_RETRY_AFTER_S", 600))
+    # "Money already gone": call (Roko rings the bank's official line and joins the person in) or
+    # practice (the older report flow against a simulated bank, labelled as simulated).
+    money_gone_flow: str = field(default_factory=lambda: _env("MONEY_GONE_FLOW", "call"))
 
     # A provider counts as available only while it is under its spending cap.
     @property

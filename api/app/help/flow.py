@@ -105,7 +105,7 @@ class HelpFlow:
     def expecting_for_nlu(self) -> Optional[str]:
         return {"R_FACT": "fact", "R_NAME": "name", "W_NAME": "name", "T_NAME": "name", "W_EMPLOYER": "employer",
                 "W_PHONE": "employer_phone", "T_FAMILY": "family", "T_NUMBER": "family", "T_SAFETY": "ongoing",
-                "CONSENT": "consent", "RETRY_CONSENT": "consent"}.get(self.state)
+                "CONSENT": "consent", "RETRY_CONSENT": "consent", "F_NAME": "name"}.get(self.state)
 
     async def emit(self, kind: str, payload: dict) -> None:
         await self._emit(kind, payload)
@@ -272,9 +272,12 @@ class HelpFlow:
         await self.decide(f"Situation: {sit.replace('_', ' ')}")
         await self.push_case()
         if sit == "money_gone":
-            await self.say("P_MONEY_GONE")
-            if self.on_switch:
-                await self.on_switch(text)
+            if settings.money_gone_flow == "practice":
+                self.case.details["story"] = text[:300]
+                await self.say("P_MONEY_GONE")
+                await self.to_practice()
+                return
+            await self.start_fraud(text, said)
             return
         if sit == "threatened":
             await self.start_threat(text, said)
@@ -521,7 +524,7 @@ class HelpFlow:
         await self.emit("plan", {"plan": {**C.asdict(plan), "dial": None}})
         await self.push_case()
         await self.say(key, ask=True, **kw)
-        if settings.outcall_mode != "live" and plan.purpose == "verify":
+        if settings.outcall_mode != "live" and plan.purpose in ("verify", "fraud"):
             await self.say("P_PLAN_DEMO")
         await self.set_state("CONSENT")
 
@@ -566,6 +569,8 @@ class HelpFlow:
             rel = self.case.details.get("relation")
             office = {lng: L.relation_word(rel, lng) for lng in L.LANGS} if rel in L.RELATIONS else office
         await self.say("P_CALLING", office=office)
+        if plan.purpose == "fraud":
+            await self.say("P_FRAUD_1930")      # while the bank's phone menu plays
         await self.set_state("CALLING")
 
     async def relay(self, kind: str, evt: dict) -> None:
@@ -598,6 +603,8 @@ class HelpFlow:
             keys = self.wage_lines(v)
         elif purpose == "family":
             keys = self.family_lines(v)
+        elif purpose == "fraud":
+            keys = self.fraud_lines(v)
         await self.push_case()
         if v.get("join") and not (self.ended or self.person_gone):
             if await self.join_now(purpose):
@@ -737,6 +744,8 @@ class HelpFlow:
                                                        "kn": L.word("family_member", "kn"), "te": L.word("family_member", "te")}, lng))
                      for lng in L.LANGS}
             await self.say("T_JOINING", relation=words)
+        elif purpose == "fraud":
+            await self.say("P_JOIN_BANK", office=c.plan.office_name if c.plan else "")
         else:
             await self.say("P_JOIN_OFFICE", office=c.plan.office_name if c.plan else "")
         ok = bool(self.join_office and oc and await self.join_office(oc))
@@ -799,6 +808,135 @@ class HelpFlow:
         return out
 
     # ---------- money owed ----------
+
+    # ---------- money already gone: call the bank's real line and put the person through ----------
+    #
+    # Roko can't see an account and never asks for a login, OTP or PIN. What it can do is what a
+    # calm relative would: find the bank's official number, get through its phone menu, tell the
+    # person who answers what happened in one checked sentence, and join the customer into that
+    # call. The complaint details for 1930 / cybercrime.gov.in are put on screen; Roko never dials
+    # 1930 itself (dialer NEVER). Banks Roko can't dial fall back to the practice flow (simulated,
+    # labelled).
+
+    async def start_fraud(self, text: str, said: Said) -> None:
+        from ..check.rules import extract
+        from ..numbers import parse_time
+        d = self.case.details
+        d["story"] = d.get("story") or text[:300]
+        if said.amount_inr:
+            d["amount_inr"] = said.amount_inr
+        bank = directory.get(said.office_id) if said.office_id else None
+        if bank and bank.get("kind") == "bank":
+            d["office_id"] = bank["id"]
+        when = parse_time(text, self.case.now())
+        if when:
+            d["fraud_when"] = when.strftime("%H:%M")
+        found = extract(text)
+        d["fraud_to"] = {"upi": found.upi[:3], "phones": [p for p in found.phones if p][:3]}
+        await self.say("P_MONEY_GONE")
+        await self.next_fraud_question()
+
+    async def next_fraud_question(self) -> None:
+        d = self.case.details
+        if not d.get("office_id"):
+            await self.say("P_FRAUD_ASK_BANK", ask=True)
+            await self.set_state("F_BANK")
+            return
+        entry = directory.get(d["office_id"])
+        if not (entry and directory.dialable(entry) and directory.first_number(entry)):
+            await self.decide(f"{(entry or {}).get('name', 'That bank')}: no number Roko can dial; practice flow (simulated)")
+            await self.to_practice()
+            return
+        if not d.get("amount_inr"):
+            await self.say("P_FRAUD_ASK_AMOUNT", ask=True)
+            await self.set_state("F_AMOUNT")
+            return
+        if not d.get("first_name"):
+            await self.ask_name("F_NAME")
+            return
+        await self.plan_fraud()
+
+    async def to_practice(self) -> None:
+        """The older report flow, against a simulated bank (labelled as such on screen)."""
+        if self.on_switch:
+            await self.on_switch(self.case.details.get("story", ""))
+            return
+        await self.say("P_NOT_LISTED")
+        await self.after()
+
+    async def _in_f_bank(self, text: str, said: Said) -> None:
+        bank = directory.get(said.office_id) if said.office_id else None
+        if bank and bank.get("kind") == "bank":
+            self.case.details["office_id"] = bank["id"]
+            if said.amount_inr and not self.case.details.get("amount_inr"):
+                self.case.details["amount_inr"] = said.amount_inr
+            await self.next_fraud_question()
+            return
+        if self._try("fraud_bank") < 2:
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        await self.decide("Bank not recognised: practice flow (simulated)")
+        await self.to_practice()
+
+    async def _in_f_amount(self, text: str, said: Said) -> None:
+        if said.amount_inr:
+            self.case.details["amount_inr"] = said.amount_inr
+            await self.next_fraud_question()
+            return
+        if self._try("fraud_amount") < 2:
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        await self.decide("Amount not understood: practice flow (simulated)")
+        await self.to_practice()
+
+    async def _in_f_name(self, text: str, said: Said) -> None:
+        if not said.name and self._try("name") < 2:
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        self.case.details["first_name"] = said.name or ""
+        await self.plan_fraud()
+
+    def fraud_complaint(self) -> str:
+        """What to give 1930 or cybercrime.gov.in, from what the person said (shown, never sent)."""
+        d, c = self.case.details, self.case
+        bank = (directory.get(d.get("office_id")) or {}).get("name", "my bank")
+        to = d.get("fraud_to") or {}
+        parts = [f"Unauthorised debit of Rs {fmt_inr(d.get('amount_inr') or 0)} from my {bank} account",
+                 f"on {c.now().strftime('%d %b %Y')}" + (f" at about {d['fraud_when']}" if d.get("fraud_when") else "")]
+        if to.get("upi"):
+            parts.append("sent to UPI ID " + ", ".join(to["upi"]))
+        if to.get("phones"):
+            parts.append("the caller/sender used " + ", ".join(to["phones"]))
+        lines = [", ".join(parts[:2])] + [x[:1].upper() + x[1:] for x in parts[2:]]
+        return ". ".join(lines) + ". I did not make or approve this payment."
+
+    async def plan_fraud(self) -> None:
+        d = self.case.details
+        e = directory.get(d["office_id"]) or {}
+        num = directory.first_number(e) or {}
+        amt = int(d["amount_inr"])
+        name = d.get("first_name") or ""
+        src = num.get("source") or e.get("source")
+        facts: dict = {"amount_inr": amt}
+        if d.get("fraud_when"):
+            facts["when"] = d["fraud_when"]
+        q_en = f"Report a payment of Rs {fmt_inr(amt)} the customer didn't make, then connect them"
+        plan = C.Plan(purpose="fraud", qkind="fraud_report", office_id=e.get("id"), office_name=e.get("name", ""),
+                      number_display=num.get("display", ""), dial=num.get("dial"), source=src,
+                      checked=e.get("checked"), first_name=name, facts=facts, question_en=q_en, question_hi=q_en,
+                      question_local=q_en, person_lang=self.lang, menu=True)
+        d["complaint"] = self.fraud_complaint()
+        self.case.log("Complaint details for 1930 / cybercrime.gov.in: " + d["complaint"])
+        await self.emit("complaint", {"text": d["complaint"], "where": ["1930", "https://cybercrime.gov.in"]})
+        await self.propose(plan, "P_PLAN_FRAUD", office=e.get("name", ""), number=num.get("display", ""),
+                           site=site_of(src), amount=fmt_inr(amt))
+
+    def fraud_lines(self, v: dict) -> list[tuple[str, dict]]:
+        p = self.case.plan
+        office, number = (p.office_name, p.number_display) if p else ("", "")
+        if v.get("reason") == "told":       # a person heard the report; the person couldn't be joined
+            return [("P_FRAUD_CALL_THEM", {"office": office, "number": number})]
+        return [("P_FRAUD_NOT_THROUGH", {"office": office, "number": number})]
 
     async def start_wages(self, text: str, said: Said) -> None:
         if said.amount_inr:

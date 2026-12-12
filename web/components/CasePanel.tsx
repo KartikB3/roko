@@ -179,6 +179,15 @@ export default function CasePanel({ s, caseData, liveCalls, onApprove, onDecline
         </section>
       ) : null}
 
+      {c?.details?.complaint ? (
+        <section className="card complaint">
+          <h3>For 1930 or cybercrime.gov.in</h3>
+          <p className="small muted">Roko never dials 1930. Call it yourself, or file at <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a>, and read or paste this:</p>
+          <p className="complaint-text">{c.details.complaint}</p>
+          <button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(c.details.complaint)}>Copy the complaint</button>
+        </section>
+      ) : null}
+
       {c?.details?.callback || s.callback ? (
         <section className="card callback">
           <h3>📞 Roko called you back</h3>
@@ -226,6 +235,11 @@ function sharedText(plan: any): string {
   if (f.consumer_number) parts.push(`consumer number ${f.consumer_number}`);
   if (f.account_last4) parts.push(`account ending ${f.account_last4}`);
   if (f.tracking_number) parts.push(`tracking number ${f.tracking_number}`);
+  if (plan.purpose === "fraud") {
+    if (f.amount_inr) parts.push(`a payment of ₹${Number(f.amount_inr).toLocaleString("en-IN")} you didn't make${f.when ? `, at ${f.when}` : ""}`);
+    parts.push("then Roko joins you into the call");
+    return parts.join(" · ");
+  }
   if (f.amount_inr) parts.push(`₹${Number(f.amount_inr).toLocaleString("en-IN")} owed${f.month ? ` for ${f.month === "last_month" ? "last month" : cap(f.month)}` : ""}`);
   return parts.join(" · ");
 }
@@ -235,11 +249,13 @@ function callState(st: string): string {
 }
 
 function answerName(a: string, purpose?: string): string {
+  if (purpose === "fraud") return a === "need_person" ? "a person heard the report" : a;
   if (purpose === "family") return a === "yes" ? "coming" : a === "no" ? "can't come" : a;
   return ({ no: "no such bill or message", yes: "yes, it exists", need_person: "account holder only", promised: "a date was promised", refused: "refused", paid: "already paid" } as Record<string, string>)[a] || a;
 }
 
 function tone(v: any, purpose?: string): string {
+  if (purpose === "fraud") return v.join || v.reason === "told" ? "good" : "neutral";
   if (purpose === "family") return v.answer === "yes" ? "good" : "bad";
   if (purpose === "wages") return v.answer === "paid" || v.answer === "promised" ? "good" : v.answer === "refused" ? "bad" : "neutral";
   return v.answer === "no" ? "fake" : v.answer === "yes" ? "real" : "neutral";
@@ -248,6 +264,11 @@ function tone(v: any, purpose?: string): string {
 function verdictText(v: any, purpose?: string): string {
   const a = v.answer;
   if (purpose === "family") return a === "yes" ? "Your family member is calling you now." : "Couldn't reach them. Roko asks for another number.";
+  if (purpose === "fraud") {
+    if (v.join) return "A person at the bank heard what happened. You're connected to them now: ask them to block your card and UPI and raise a complaint.";
+    if (v.reason === "told") return "The bank heard the report. Call them yourself now on the number above and say: unauthorised transaction.";
+    return "Couldn't reach a person at the bank. Call the number above yourself now, and report it on 1930.";
+  }
   if (purpose === "wages") {
     if (a === "promised") return `They promised to pay by ${v.promised_date}.`;
     if (a === "paid") return "They say it has been paid. Check your account.";

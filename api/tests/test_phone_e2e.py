@@ -43,6 +43,7 @@ def server(monkeypatch):
 
     monkeypatch.setattr(settings, "google_tts_api_key", "test-only")
     monkeypatch.setattr(settings, "inbound_calls", True)
+    monkeypatch.setattr(settings, "money_gone_flow", "practice")   # this test covers the report flow
     monkeypatch.setattr(tts, "synthesize", fake_tts)
     monkeypatch.setattr(stt, "transcribe", fake_stt)
     monkeypatch.setattr(tts, "prewarm", lambda *a, **k: asyncio.sleep(0))

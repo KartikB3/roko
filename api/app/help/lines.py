@@ -183,6 +183,41 @@ LINES: dict[str, dict[str, str]] = {
         "en": "Since the money has already gone, let's try to stop it first.",
         "mr": "पैसे गेले आहेत, तर आधी ते थांबवण्याचा प्रयत्न करूया.",
     },
+    "P_FRAUD_ASK_BANK": {
+        "hi": "पैसे किस बैंक के खाते से गए?",
+        "en": "Which bank was the money taken from?",
+        "mr": "पैसे कोणत्या बँकेच्या खात्यातून गेले?",
+    },
+    "P_FRAUD_ASK_AMOUNT": {
+        "hi": "कितने पैसे गए, लगभग?",
+        "en": "Roughly how much money went?",
+        "mr": "साधारण किती पैसे गेले?",
+    },
+    "P_PLAN_FRAUD": {
+        "hi": "मैं {office} को उनके आधिकारिक नंबर {number} पर कॉल करूँगा, जो {site} से लिया है। मैं बताऊँगा कि आपके खाते से ₹{amount} का एक पेमेंट हुआ जो आपने नहीं किया, और फिर आपको इसी कॉल पर उनसे जोड़ दूँगा, ताकि आप कार्ड और UPI ब्लॉक करवा सकें और शिकायत दर्ज करवा सकें। मैं कोई OTP या PIN कभी नहीं बताऊँगा। कॉल करूँ?",
+        "en": "I'll call {office} on their official number {number}, from {site}. I'll tell them about a payment of ₹{amount} from your account that you didn't make, then connect you to them on this call, so you can get your card and UPI blocked and a complaint raised. I'll never share an OTP or PIN. Shall I call?",
+        "mr": "मी {office} ला त्यांच्या अधिकृत नंबर {number} वर फोन करेन, जो {site} वरून घेतला आहे. मी सांगेन की तुमच्या खात्यातून ₹{amount} चं एक पेमेंट झालं जे तुम्ही केलं नाही, आणि मग तुम्हाला याच कॉलवर त्यांच्याशी जोडेन, म्हणजे तुम्ही कार्ड आणि UPI ब्लॉक करून तक्रार नोंदवू शकाल. मी कधीही OTP किंवा PIN सांगणार नाही. फोन करू?",
+    },
+    "P_JOIN_BANK": {
+        "hi": "{office} से एक व्यक्ति लाइन पर है और उन्हें बात पता है। मैं आपको अभी जोड़ रहा हूँ। उनसे कहिए कि कार्ड और UPI ब्लॉक करें और शिकायत दर्ज करें। OTP या PIN उन्हें भी मत बताइए।",
+        "en": "A person from {office} is on the line and knows what happened. I'm connecting you now. Ask them to block your card and UPI and to raise a complaint. Don't tell them an OTP or PIN either.",
+        "mr": "{office} कडून एक व्यक्ती लाइनवर आहे आणि त्यांना काय झालं ते माहीत आहे. मी तुम्हाला आत्ता जोडतोय. त्यांना कार्ड आणि UPI ब्लॉक करायला आणि तक्रार नोंदवायला सांगा. OTP किंवा PIN त्यांनाही सांगू नका.",
+    },
+    "P_FRAUD_CALL_THEM": {
+        "hi": "मैंने {office} को बता दिया है, पर उन्हें यह आपसे सुनना होगा। अभी {number} पर कॉल कीजिए और कहिए: अनधिकृत ट्रांज़ैक्शन, कार्ड और UPI ब्लॉक कीजिए।",
+        "en": "I've told {office}, but they need to hear it from you. Please call {number} now and say: unauthorised transaction, block my card and UPI.",
+        "mr": "मी {office} ला सांगितलं आहे, पण त्यांना हे तुमच्याकडून ऐकावं लागेल. आत्ता {number} वर फोन करा आणि सांगा: अनधिकृत व्यवहार, कार्ड आणि UPI ब्लॉक करा.",
+    },
+    "P_FRAUD_NOT_THROUGH": {
+        "hi": "{office} की लाइन पर कोई व्यक्ति नहीं मिला। अभी ख़ुद {number} पर कॉल कीजिए और कहिए: अनधिकृत ट्रांज़ैक्शन, कार्ड और UPI ब्लॉक कीजिए।",
+        "en": "I couldn't reach a person on {office}'s line. Please call {number} yourself now and say: unauthorised transaction, block my card and UPI.",
+        "mr": "{office} च्या लाइनवर कोणी व्यक्ती मिळाली नाही. आत्ता स्वतः {number} वर फोन करा आणि सांगा: अनधिकृत व्यवहार, कार्ड आणि UPI ब्लॉक करा.",
+    },
+    "P_FRAUD_1930": {
+        "hi": "एक और काम: आज ही 1930 पर या cybercrime.gov.in पर भी शिकायत कीजिए। रकम, समय और जिसे पैसे गए उसकी जानकारी आपकी स्क्रीन पर है। मैं 1930 ख़ुद नहीं मिलाता, यह आपको करना होगा।",
+        "en": "One more thing: also report it today on 1930 or cybercrime.gov.in. The amount, time and who it went to are on your screen. I don't dial 1930 myself; you'll need to do that.",
+        "mr": "अजून एक: आजच 1930 वर किंवा cybercrime.gov.in वरही तक्रार करा. रक्कम, वेळ आणि पैसे कोणाला गेले ते तुमच्या स्क्रीनवर आहे. मी स्वतः 1930 लावत नाही, ते तुम्हाला करावं लागेल.",
+    },
     "P_STOP_SENSITIVE": {
         "hi": "रुकिए! OTP या PIN किसी को मत बताइए, मुझे भी नहीं।",
         "en": "Stop! Never share an OTP or PIN with anyone, not even me.",
@@ -334,6 +369,18 @@ LINES: dict[str, dict[str, str]] = {
     "O_REF_ASK": {
         "hi": "धन्यवाद। क्या इस बात का कोई रेफ़रेंस नंबर मिल सकता है?",
         "en": "Thank you. Could I have a reference number for this?",
+    },
+    "O_INTRO_FRAUD": {
+        "hi": "नमस्ते। मैं रोको हूँ, एक AI सहायक, और {name} की तरफ़ से कॉल कर रहा हूँ, जो आपके ग्राहक हैं। वे अपने खाते से ₹{amount} के एक पेमेंट की शिकायत करना चाहते हैं जो उन्होंने नहीं किया{when}।",
+        "en": "Hello. I'm Roko, an AI assistant, calling on behalf of {name}, one of your customers. They are reporting a payment of ₹{amount} from their account that they didn't make{when}.",
+    },
+    "O_FRAUD_CONNECTING": {
+        "hi": "मैं उन्हें अभी इसी कॉल पर आपसे जोड़ रहा हूँ, कृपया लाइन पर रहिए।",
+        "en": "I'm connecting them to you on this call now; please stay on the line.",
+    },
+    "O_FRAUD_THEY_CALL": {
+        "hi": "वे आपको इसी नंबर पर अभी ख़ुद कॉल करेंगे। धन्यवाद।",
+        "en": "They will call you on this number themselves right away. Thank you.",
     },
     "O_CONNECTING": {
         "hi": "धन्यवाद। मैं आपको अभी {name} से इसी कॉल पर जोड़ रहा हूँ, लाइन पर रहिए।",

@@ -27,6 +27,7 @@ from .. import access
 from ..bus import bus
 from ..config import settings
 from ..translit import to_latin
+from ..validators import fmt_inr
 from ..help import cases as C
 from ..help import lines as L
 from ..speech import stt, tts
@@ -195,6 +196,9 @@ class OfficeCall:
             await self._greet()
 
     async def _greet(self) -> None:
+        if self.plan.purpose == "fraud":
+            await self._report_fraud()
+            return
         await self.set_state("INTRO")
         intro = {"verify": "O_INTRO", "wages": "O_INTRO_EMPLOYER", "family": "O_INTRO_FAMILY"}[self.plan.purpose]
         await self.say(intro)
@@ -204,6 +208,22 @@ class OfficeCall:
         self.last_heard = time.monotonic()
         if not self._tick_task or self._tick_task.done():
             self._tick_task = asyncio.create_task(self._ticker())
+
+    async def _report_fraud(self) -> None:
+        """A bank person answered: one checked sentence about the payment, then the customer is
+        joined in (phone) or told to call (browser). Roko asks nothing and agrees to nothing."""
+        await self.set_state("INTRO")
+        f = self.plan.facts
+        when = ""
+        if f.get("when"):
+            when = f" (आज {f['when']} बजे)" if self.lang == "hi" else f" at {f['when']} today"
+        await self.say("O_INTRO_FRAUD", amount=fmt_inr(int(f.get("amount_inr") or 0)), when=when)
+        if self.can_join():
+            await self.say("O_FRAUD_CONNECTING")
+            await self.finish(Heard(answer="need_person"), reason="done", say_bye=False)
+            return
+        await self.say("O_FRAUD_THEY_CALL")
+        await self.finish(Heard(answer="need_person"), reason="told", say_bye=False)
 
     # ---------- phone menus ----------
 
@@ -215,6 +235,9 @@ class OfficeCall:
         await self.emit("office_heard", {"who": "office", "text": text, "act": "menu:" + p.kind, "answer": None})
         if p.kind == "human":
             await self.emit("office_menu", {"state": "person", "detail": "A person answered."})
+            if self.plan.purpose == "fraud":
+                await self._greet()
+                return
             h = await hear(text, self.plan.purpose, self.plan.question_en, self.case.now())
             await self._greet()
             if h.act in ("secret", "who") or h.answer not in (None, "unclear"):
@@ -231,7 +254,7 @@ class OfficeCall:
             elif self.menu_inputs >= 3:
                 await self.finish(Heard(answer="need_person"), reason="menu_needs_account", say_bye=False)
             return
-        pick = ivr.choose(p, self.lang, self.menu_done)
+        pick = ivr.choose(p, self.lang, self.menu_done, self.plan.purpose)
         if pick:
             key, why = pick
             self.menu_done.add("lang" if why == "lang" else key)
@@ -407,7 +430,8 @@ class OfficeCall:
                 and ((self.plan.purpose == "family" and h.answer == "yes") or h.answer == "need_person"))
         if join:
             # stay on the line: the person is about to be joined to this call
-            await self.say("O_CONNECTING" if self.plan.purpose == "family" else "O_BRING_PERSON")
+            if self.plan.purpose != "fraud":       # the fraud report already said so
+                await self.say("O_CONNECTING" if self.plan.purpose == "family" else "O_BRING_PERSON")
         elif say_bye and self.state not in ("RINGING",):
             await self.say("O_BYE")
         self.ended = True

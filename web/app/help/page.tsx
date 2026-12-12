@@ -171,7 +171,7 @@ export default function HelpPage() {
         <div>
           <h1>Roko calls the real office for you</h1>
           <p className="muted">
-            Tell Roko what happened: a message you&apos;re not sure about, wages someone owes you, or a threat. It finds the office&apos;s
+            Tell Roko what happened: money taken from your account, a message you&apos;re not sure about, wages someone owes you, or a threat. It finds the office&apos;s
             official number in a <Link href="/directory">checked list</Link>, tells you exactly what it will say, and calls only after you say yes.
             In this demo the call rings the <Link href="/office">office side</Link> (any phone or tab) instead of the real office.
           </p>

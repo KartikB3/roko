@@ -74,7 +74,7 @@ class CallSession:
                  audio_format: str = "mp3", silence: bool = True,
                  send: Optional[Callable[[dict], Awaitable[None]]] = None,
                  play: Optional[Callable[[bytes, str], Awaitable[None]]] = None,
-                 flow_kind: str = "report"):
+                 flow_kind: str = "report", shield_name: str = ""):
         assert _db is not None and _gov is not None, "session.init() first"
         self.call_id = call_id
         self.channel = channel
@@ -103,7 +103,11 @@ class CallSession:
             self.complaint.callback_number.value = msisdn
             self.complaint.callback_number.status = "confirmed"
         self.case: Optional[help_cases.Case] = None
-        if flow_kind == "help":
+        if flow_kind == "shield":
+            from .shield import ShieldFlow
+            who = ("v:" + visitor[:64]) if visitor else ("p:" + msisdn if msisdn and channel == "phone" else "")
+            self.flow = ShieldFlow(self._on_flow_event, language, name=shield_name, who=who, now=now_ist)
+        elif flow_kind == "help":
             from .outcall import dialer
             self.case = help_cases.new_case(call_id, language, msisdn)
             self.flow = HelpFlow(self.case, self._on_flow_event, lock=self.lock, dial=dialer.place,
@@ -228,7 +232,7 @@ class CallSession:
         try:
             while not self.flow.ended:
                 await asyncio.sleep(1)
-                if time.monotonic() - self.started > settings.max_call_seconds:
+                if time.monotonic() - self.started > getattr(self.flow, "max_seconds", settings.max_call_seconds):
                     async with self.lock:
                         await self.flow.time_up()
                     break
@@ -385,6 +389,10 @@ class CallSession:
         cap_evt = await self.emit("caption", cap)
 
         t0 = time.perf_counter()
+        if self.kind == "shield":
+            # Listening only: code reads every sentence; no language model, nothing to ask back.
+            await self.flow.on_heard(shown if kind else raw, sensitive=kind)
+            return
         if self.kind == "help":
             if kind:
                 said = Said(sensitive=kind, language=cap["language"])

@@ -70,7 +70,9 @@ export function useLiveCall() {
     }
   }, [cleanup]);
 
-  const start = useCallback(async (opts: { mode: "voice" | "text"; language?: string; flow?: "report" | "help"; code?: string }) => {
+  const start = useCallback(async (opts: { mode: "voice" | "text"; language?: string; flow?: "report" | "help" | "shield";
+                                          code?: string; name?: string }) => {
+    const shield = opts.flow === "shield";   // listening in: the call next to the mic must never cut Roko off
     setMessage(null);
     setStatus("connecting");
     setMode(opts.mode);
@@ -83,7 +85,7 @@ export function useLiveCall() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode: opts.mode, visitor_id: visitorId(), language: opts.language || "hi",
-                               flow: opts.flow || "report", code: opts.code || undefined }),
+                               flow: opts.flow || "report", code: opts.code || undefined, name: opts.name || undefined }),
       });
     } catch {
       setStatus("error");
@@ -122,7 +124,7 @@ export function useLiveCall() {
           const m = new Mic({
             isRokoSpeaking: () => !!speaker.current?.busy,
             onSpeechStart: (barge) => {
-              if (barge) { speaker.current?.stop(); send({ type: "barge_in" }); }
+              if (barge && !shield) { speaker.current?.stop(); send({ type: "barge_in" }); }
               else send({ type: "speech_start" });
               setInterim("…");
             },

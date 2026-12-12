@@ -132,6 +132,7 @@ async def health(request: Request, visitor: Optional[str] = None) -> dict:
 
 class StartCall(BaseModel):
     visitor_id: Optional[str] = None
+    name: str = ""                  # Shield: how Roko names the person when it joins
     mode: str = "voice"             # voice | text
     language: str = "hi"
     code: Optional[str] = None      # judge code: lifts the per-visitor limit
@@ -152,7 +153,7 @@ async def start_call(body: StartCall, request: Request) -> JSONResponse:
     stt_mode = "server" if (settings.has_stt and body.mode == "voice") else ("browser" if body.mode == "voice" else "text")
     _created[call_id] = {"at": time.time(), "visitor": body.visitor_id, "mode": body.mode, "stt": stt_mode,
                          "language": body.language if body.language in LANGS else "hi",
-                         "flow": "help" if body.flow == "help" else "report"}
+                         "flow": body.flow if body.flow in ("help", "shield") else "report", "name": body.name[:30]}
     return JSONResponse({"ok": True, "call_id": call_id, "ws_path": f"/ws/call/{call_id}", "stt": stt_mode,
                          "tts": "server" if settings.has_tts else "browser", "nlu": S.CallSession.nlu_name(),
                          "max_call_seconds": settings.max_call_seconds,
@@ -176,7 +177,7 @@ async def call_ws(ws: WebSocket, call_id: str) -> None:
 
     sess = S.CallSession(call_id=call_id, channel="web", language=opts["language"], visitor=opts["visitor"],
                          msisdn="+919812345678", stt_mode=opts["stt"], silence=opts["mode"] == "voice", send=send,
-                         flow_kind=opts.get("flow", "report"))
+                         flow_kind=opts.get("flow", "report"), shield_name=opts.get("name", ""))
     tasks: set[asyncio.Task] = set()
 
     def done(t: asyncio.Task) -> None:
@@ -401,6 +402,8 @@ class CallMe(BaseModel):
     code: Optional[str] = None           # the judge code
     otp: Optional[str] = None            # everyone else: the one-time code sent to that phone
     visitor_id: Optional[str] = None
+    shield: bool = False                 # Shield: Roko rings you to be merged into a suspicious call and listen
+    name: str = ""                       # how Roko names the person when it joins a call ("Kamala asked me to join")
 
 
 class SendCode(BaseModel):
@@ -481,7 +484,8 @@ async def call_me(body: CallMe, request: Request) -> JSONResponse:
         return JSONResponse({"error": "number_limit", "message": "This number has had enough calls today."}, 429)
     try:
         ref = await twilio.call_me(phone, language=body.language if body.language in LANGS else "hi",
-                                   office_phone=office)
+                                   office_phone=office, shield=body.shield, name=body.name[:30],
+                                   visitor=body.visitor_id)
     except phonebudget.OverBudget as e:
         return JSONResponse({"error": e.reason, "message": e.message}, 429)
     except Exception as e:

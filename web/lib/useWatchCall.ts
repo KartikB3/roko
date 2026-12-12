@@ -47,7 +47,8 @@ export function useWatchCall() {
     sock.onclose = () => { ws.current = null; };
   }, []);
 
-  const callMe = useCallback(async (phone: string, opts: { officePhone?: string; code?: string; otp?: string; language?: string }) => {
+  const callMe = useCallback(async (phone: string, opts: { officePhone?: string; code?: string; otp?: string; language?: string;
+                                                          shield?: boolean; name?: string }) => {
     setMessage(null);
     setStatus("placing");
     stateRef.current = emptyState();
@@ -57,7 +58,8 @@ export function useWatchCall() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ phone, office_phone: opts.officePhone || null, code: opts.code || null, otp: opts.otp || null,
-                               language: opts.language || "hi", visitor_id: visitorId() }),
+                               language: opts.language || "hi", visitor_id: visitorId(),
+                               shield: !!opts.shield, name: opts.name || "" }),
       });
       const j = await r.json();
       if (!r.ok) { setStatus("failed"); setMessage(j.message || "Couldn't place the call."); return; }

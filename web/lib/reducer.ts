@@ -88,7 +88,7 @@ export interface CallState {
   speaking: boolean;
   t: number;
   msisdn?: string;
-  flow: "report" | "help";
+  flow: "report" | "help" | "shield";
   switched?: boolean;     // a help call handed over to the report flow (money already gone)
   situation?: string;
   caseInfo?: any;
@@ -97,6 +97,20 @@ export interface CallState {
   office: OfficeView | null;
   callback?: { text: string; lang: string } | null;
   bridge?: { with: string; purpose: string } | null;
+  // Shield: Roko listening in on a live call
+  shield?: { listening: boolean; cues: ShieldCue[]; end: ShieldEnd | null } | null;
+}
+
+export interface ShieldCue { cue: string; red: boolean; detail: string; said?: string; t: number }
+export interface ShieldEnd {
+  verdict: "scam" | "suspicious" | "nothing_found";
+  red: { cue: string; detail: string; said?: string; at: string }[];
+  amber: { cue: string; detail: string; said?: string; at: string }[];
+  sentences_heard: number;
+  minutes: number;
+  complaint_text: string | null;
+  where_to_report: string[];
+  family_alert?: { relation: string; status: string } | null;
 }
 
 export const FIELD_ORDER: { key: string; label: string; optional?: boolean }[] = [
@@ -147,6 +161,17 @@ export function emptyState(callId = ""): CallState {
 export function reduce(s: CallState, e: CallEvent): CallState {
   const n: CallState = { ...s, t: Math.max(s.t, e.t || 0) };
   switch (e.type) {
+    case "shield":
+      n.flow = "shield";
+      n.shield = { listening: true, cues: [], end: null };
+      break;
+    case "shield_cue":
+      n.shield = { ...(n.shield || { listening: true, cues: [], end: null }),
+                   cues: [...(n.shield?.cues || []), { cue: e.cue, red: !!e.red, detail: e.detail, said: e.said, t: e.t }] };
+      break;
+    case "shield_end":
+      n.shield = { ...(n.shield || { listening: false, cues: [], end: null }), listening: false, end: e as unknown as ShieldEnd };
+      break;
     case "call_started":
       n.callId = e.call_id || s.callId;
       n.channel = e.channel || s.channel;

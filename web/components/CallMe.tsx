@@ -16,7 +16,12 @@ const LABEL: Record<CallMeStatus, string> = {
   failed: "",
 };
 
-export default function CallMe({ status, message, onCall, onSendCode, onCodeChange, ready, code }: {
+const SHIELD_LABEL: Partial<Record<CallMeStatus, string>> = {
+  ringing: "Roko is calling you. Answer it, then tap Merge (or Add call, then Merge) to bring Roko into the suspicious call.",
+  "in-progress": "Roko is on the call and listening. Warnings show here and are spoken on the call.",
+};
+
+export default function CallMe({ status, message, onCall, onSendCode, onCodeChange, ready, code, shield }: {
   status: CallMeStatus;
   message: string | null;
   onCall: (phone: string, officePhone: string, otp: string) => void;
@@ -24,6 +29,7 @@ export default function CallMe({ status, message, onCall, onSendCode, onCodeChan
   onCodeChange: (code: string) => void;
   ready: boolean | null;   // null while the server is still being asked
   code: string;
+  shield?: boolean;        // Shield: Roko rings you to be merged into a suspicious call
 }) {
   const [phone, setPhone] = useState("");
   const [office, setOffice] = useState("");
@@ -44,8 +50,10 @@ export default function CallMe({ status, message, onCall, onSendCode, onCodeChan
   return (
     <form className="callme" onSubmit={(e) => { e.preventDefault(); if (canCall) onCall(phone, judge ? office : "", judge ? "" : otp); }}>
       <div className="callme-head">
-        <h2 className="callme-title">Call me on my phone</h2>
-        <p className="small muted">Roko rings you. Tell it what happened, and watch the case fill in here.</p>
+        <h2 className="callme-title">{shield ? "Bring Roko into my call" : "Call me on my phone"}</h2>
+        <p className="small muted">{shield
+          ? "While you're on a call you don't trust, Roko rings you. Merge the two calls and Roko listens to both sides."
+          : "Roko rings you. Tell it what happened, and watch the case fill in here."}</p>
       </div>
       <label>Your mobile
         <input inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setSent(null); setOtp(""); }}
@@ -54,11 +62,11 @@ export default function CallMe({ status, message, onCall, onSendCode, onCodeChan
       <label className="judge"><span>Judge code <span className="muted">(optional, skips the one-time code)</span></span>
         <input value={code} onChange={(e) => onCodeChange(e.target.value)} autoComplete="off" disabled={busy} />
       </label>
-      {judge ? (
+      {judge && !shield ? (
         <label>Second phone, plays the office <span className="muted">(optional)</span>
           <input inputMode="tel" value={office} onChange={(e) => setOffice(e.target.value)} placeholder="leave empty to answer on /office" disabled={busy} />
         </label>
-      ) : (
+      ) : judge ? null : (
         <div className="otp-step">
           <div className="small muted">First, a one-time code on that phone, so Roko only calls people who asked.</div>
           <div className="row">
@@ -76,9 +84,10 @@ export default function CallMe({ status, message, onCall, onSendCode, onCodeChan
           {codeErr ? <div className="small warn-text">{codeErr}</div> : null}
         </div>
       )}
-      <button className="btn primary" disabled={!ready || !canCall}>{busy ? "Calling…" : "Call me"}</button>
+      <button className="btn primary" disabled={!ready || !canCall}>{busy ? "Calling…" : shield ? "Ring me to merge" : "Call me"}</button>
       {ready === false ? <div className="small muted">The phone line isn&apos;t set up on this server yet.</div> : null}
-      {LABEL[status] ? <div className="small">{LABEL[status]}</div> : null}
+      {(shield && SHIELD_LABEL[status]) || LABEL[status] ? (
+        <div className="small">{(shield && SHIELD_LABEL[status]) || LABEL[status]}</div>) : null}
       {message ? <div className="small warn-text">{message}</div> : null}
       <div className="small muted">Calls come from a US number and show as an international call. Indian numbers only; never emergency lines.</div>
     </form>

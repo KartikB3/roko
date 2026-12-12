@@ -114,7 +114,9 @@ async def media_stream(ws: WebSocket) -> None:
                 session = CallSession(call_id=f"ph-{start.get('callSid', secrets.token_hex(6))[-10:]}", channel="phone",
                                       msisdn=caller or params.get("from"), audio_format="ulaw8k", play=play,
                                       language=extra.get("language", "hi"),
-                                      flow_kind="help" if (extra.get("callme") or settings.phone_flow == "help") else "report")
+                                      visitor=extra.get("visitor"), shield_name=extra.get("name", ""),
+                                      flow_kind="shield" if extra.get("shield") else
+                                      "help" if (extra.get("callme") or settings.phone_flow == "help") else "report")
                 session.on_end = on_end
                 session.call_sid = start.get("callSid")
                 if extra.get("office_phone") and session.case:
@@ -129,7 +131,7 @@ async def media_stream(ws: WebSocket) -> None:
                 result = vad.feed(frame, roko_speaking=session.speaking)
                 if result == "start":
                     session.activity()
-                    if session.speaking and not closing.is_set():
+                    if session.speaking and not closing.is_set() and session.kind != "shield":
                         await send({"event": "clear", "streamSid": stream_sid})
                         marks.clear()
                         await session.barge_in()
@@ -174,7 +176,8 @@ def _stream_twiml(token: str, caller: str) -> str:
             f'</Stream></Connect></Response>')
 
 
-async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Optional[str] = None) -> str:
+async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Optional[str] = None,
+                  shield: bool = False, name: str = "", visitor: Optional[str] = None) -> str:
     """Ring the person's phone; when they answer, the help line starts. Returns a reference."""
     from .http import client
     from . import phonebudget
@@ -183,7 +186,8 @@ async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Option
     token = secrets.token_urlsafe(18)
     # Twilio may take up to a minute to connect the stream after the person answers.
     _tokens[token] = (time.time() + 180, phone_e164,
-                      {"callme": True, "ref": ref, "language": language, "office_phone": office_phone})
+                      {"callme": True, "ref": ref, "language": language, "office_phone": office_phone,
+                       "shield": shield, "name": name, "visitor": visitor})
     CALLME[ref] = {"status": "queued", "call_id": None, "case_id": None, "created": time.time()}
     data = {"To": phone_e164, "From": settings.twilio_number, "Twiml": _stream_twiml(token, phone_e164),
             "StatusCallback": f"{settings.public_base_url}/twilio/callme-status?ref={ref}",

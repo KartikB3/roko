@@ -292,3 +292,27 @@ async def test_office_and_call_back_calls_are_limited_too(phone_line, monkeypatc
         await dialer.twilio_say_call("+919000000009", "test", "hi")          # over the cap: silently not placed
         assert len(phone_line.calls) == n
         assert phonebudget.limit_s("office") == settings.office_call_seconds + 30
+
+
+def test_shield_rings_you_to_be_merged_into_the_suspicious_call(phone_line):
+    """Shield over the phone: the same guarded Call me, with a listening flow on the stream."""
+    import json as _json
+    with TestClient(app) as c:
+        me = fresh()
+        r = c.post("/api/callme", json=body(phone=me, shield=True, name="Kamala", language="en")).json()
+        token = next(t for t, (_, who, extra) in twilio._tokens.items() if extra.get("ref") == r["ref"])
+        extra = twilio._tokens[token][2]
+        assert extra["shield"] is True and extra["name"] == "Kamala"
+        assert phone_line.calls[-1]["TimeLimit"]                       # the same Twilio time limit
+        with c.websocket_connect("/twilio/stream") as ws:
+            ws.send_text(_json.dumps({"event": "start", "start": {"streamSid": "MZ1", "callSid": "CAshield1",
+                                      "customParameters": {"token": token, "from": "+91" + me}}}))
+            from app import session as S
+            import time as _t
+            for _ in range(50):
+                sess = S.SESSIONS.get("ph-" + "CAshield1"[-10:])
+                if sess:
+                    break
+                _t.sleep(0.02)
+            assert sess is not None and sess.kind == "shield" and sess.flow.name == "Kamala"
+            ws.send_text(_json.dumps({"event": "stop"}))

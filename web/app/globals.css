@@ -488,3 +488,38 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; }
 .pill.st-checked { background: transparent; color: var(--stamp); border: 1.5px solid var(--stamp); }
 ::placeholder { color: #9aa3b2; font-weight: 400; opacity: 1; }
 @media (max-width: 640px) { .nav nav { gap: 12px; font-size: 14px; } }
+
+/* ---------- Shield: Roko listening in on a live call ---------- */
+.shield-page { max-width: 1100px; margin: 0 auto; padding: 28px 32px 64px; }
+.shield-head h1 { font-size: clamp(36px, 4vw, 52px); font-stretch: 86%; margin: 0; }
+.shield-head .lede { margin: 12px 0 24px; }
+.shield-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.shield-way { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.shield-way h2 { margin: 0; font-size: 22px; }
+.shield-way label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.shield-live { margin-top: 24px; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px; }
+.shield-status { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.shield-status .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--rule); }
+.shield-status.on .dot { background: var(--cleared); animation: shield-pulse 1.4s ease-in-out infinite; }
+@keyframes shield-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(30, 122, 76, 0.45); } 50% { box-shadow: 0 0 0 8px rgba(30, 122, 76, 0); } }
+.shield-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 12px; }
+.shield-cols h3 { margin: 8px 0; font-size: 17px; }
+.shield-cues { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.shield-cues li { padding: 10px 12px; border-radius: 6px; border-left: 4px solid #c98a00; background: #fffaf0; }
+.shield-cues li.red { border-left-color: var(--fraud); background: var(--miss-bg); }
+.shield-cues .said { font-size: 14px; color: var(--carbon); margin-top: 4px; }
+.shield-feed { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; max-height: 340px; overflow: auto; }
+.shield-feed .who { font-weight: 700; color: var(--carbon); margin-right: 4px; }
+.shield-feed li.roko .who { color: var(--stamp); }
+.shield-end { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.shield-stamp { font-weight: 800; letter-spacing: 0.08em; padding: 10px 16px; border: 3px solid var(--stamp); color: var(--stamp); border-radius: 6px; transform: rotate(-6deg); white-space: nowrap; }
+.shield-stamp.scam { border-color: var(--fraud); color: var(--fraud); }
+.shield-stamp.nothing_found { border-color: var(--cleared); color: var(--cleared); }
+.shield-complaint { white-space: pre-wrap; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 12px; font-size: 14px; }
+.shield-foot { margin-top: 20px; max-width: 70ch; }
+@media (max-width: 860px) {
+  .shield-ways, .shield-cols, .shield-end { grid-template-columns: 1fr; }
+  .shield-page { padding: 20px 16px 48px; }
+}
+.shield-page .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.shield-way .callme { border: 0; padding: 0; background: transparent; box-shadow: none; }

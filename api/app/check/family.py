@@ -110,15 +110,15 @@ def _claim(who: str, what: str) -> bool:
     return True
 
 
-def alert_text(g: dict, brand: Optional[str], reason: str) -> str:
+def alert_text(g: dict, brand: Optional[str], reason: str, key: str = "FAMILY_ALERT") -> str:
     from ..help import lines as L
     lang = g["lang"]
     name = g["owner_name"] or L.line("FAMILY_SOMEONE", lang)
     who = brand or L.line("FAMILY_A_COMPANY", lang)
-    return L.line("FAMILY_ALERT", lang, name=name, brand=who, reason=reason)
+    return L.line(key, lang, name=name, brand=who, reason=reason)
 
 
-async def maybe_alert(who: str, report, reason: str) -> Optional[dict]:
+async def maybe_alert(who: str, report, reason: str, key: str = "FAMILY_ALERT") -> Optional[dict]:
     """Ring the saved family member about a scam verdict. Returns what to tell the person, or None."""
     if report.verdict != "scam":
         return None
@@ -132,7 +132,7 @@ async def maybe_alert(who: str, report, reason: str) -> Optional[dict]:
         return {"relation": g["relation"], "status": "already_told_or_limit"}
     from ..check.rules import BRANDS
     brand = BRANDS[report.brand]["name"] if report.brand else None
-    text = alert_text(g, brand, reason)
+    text = alert_text(g, brand, reason, key)
     from ..outcall import dialer
 
     async def ring():

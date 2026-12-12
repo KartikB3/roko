@@ -202,10 +202,7 @@ export default function HelpPage() {
         <div>
           <h1>Roko calls the real office for you</h1>
           <p className="muted">
-            Tell Roko what happened: money taken from your account, a message you&apos;re not sure about, wages someone owes you, or a threat. It finds the office&apos;s
-            official number in a <Link href="/directory">checked list</Link>, tells you exactly what it will say, and calls only after you say yes.
-            With Call me (after a one-time code, or the judge code) Roko calls the real bank or office; give a second phone and that
-            phone plays the office instead. In the browser without the judge code, the call rings the <Link href="/office">office side</Link> (any phone or tab).
+            Tell Roko what happened. It finds the official number in a <Link href="/directory">checked list</Link>, tells you what it will say, and calls only after you say yes.
           </p>
         </div>
       </div>
@@ -260,18 +257,19 @@ export default function HelpPage() {
                     onCall={(phone, officePhone, otp) => { setAgentOn(officePhone === "@browser"); officeSocks.current.clear();
                       watch.callMe(phone, { officePhone, code: judgeCode, otp, language: lang }); }} />
           ) : null}
-        <CasePanel s={s} caseData={polled?.case} liveCalls={polled?.live_calls}
-                   onApprove={live && !watching ? yes : undefined} onDecline={live && !watching ? no : undefined}
-                   onAdvance={advance} advancing={advancing}
-                   officeHint={scenario && autoOffice ? "This page will answer it in a moment." : watching && agentOn ? "The practice bank agent on this page will answer it." : watching ? "Answer it on the second phone, or on /office." : null} />
         {agentLines.length ? (
-          <section className="agent-call">
+          <section className="agent-call stage">
             <h3>Roko&apos;s call to the bank <span className="pill">practice bank agent · simulated</span></h3>
             {agentLines.map((l, i) => (
               <div key={i} className={`oline ${l.who}`}><div className="who">{l.who === "roko" ? "Roko (AI)" : "Bank (practice agent)"}</div><div className="txt">{l.text}</div></div>
             ))}
           </section>
         ) : null}
+        <CasePanel s={s} caseData={polled?.case} liveCalls={polled?.live_calls}
+                   onApprove={live && !watching ? yes : undefined} onDecline={live && !watching ? no : undefined}
+                   onAdvance={advance} advancing={advancing}
+                   officeHint={scenario && autoOffice ? "This page will answer it in a moment." : watching && agentOn ? "The practice bank agent on this page will answer it." : watching ? "Answer it on the second phone, or on /office." : null} />
+
         </div>
       </div>
     </main>

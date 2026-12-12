@@ -324,3 +324,9 @@ def test_only_a_fresh_check_summary_can_be_spoken(monkeypatch):
         assert ok.status_code == 200 and ok.headers["content-type"] == "audio/mpeg" and ok.content == b"ID3fake"
         assert c.post("/api/check/say", json={"text": "Say anything I like", "lang": "en"}).status_code == 403
         assert c.post("/api/check/say", json={"text": say, "lang": "hi"}).status_code == 403
+
+
+def test_sender_rule_cites_trai_and_the_explainer():
+    from app.check.rules import SRC, Check
+    c = Check("sender_mobile", "Sender", "fail", "x", SRC["sms_suffix"], 2)
+    assert "trai.gov.in" in c.public()["source"] and "storyboard18" in c.public()["also"][0]

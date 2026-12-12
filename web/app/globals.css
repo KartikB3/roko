@@ -565,6 +565,7 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; }
 .ck-pass .ck-mark { color: var(--cleared); }
 .ck-skip { opacity: 0.7; }
 .ck-skip .ck-mark { color: var(--carbon); }
+.ck-srcs { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .ck-src { display: inline-block; margin-top: 4px; font-size: 14px; color: var(--stamp); text-underline-offset: 3px; }
 .checkcard-read { margin: 14px 0 0; font-size: 15px; }
 .checkcard-read summary { cursor: pointer; font-weight: 600; }

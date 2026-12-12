@@ -19,7 +19,9 @@ from ..numbers import norm
 SRC = {
     "bank_in": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12837",
     "series_1600": "https://www.trai.gov.in/sites/default/files/2025-11/Direction_19112025_0.pdf",
-    "sms_suffix": "https://www.storyboard18.com/how-it-works/why-your-sms-now-looks-like-a-code-trais-new-message-format-explained-70270.htm",
+    # TRAI's own regulation (TCCCPR amendment, 12 Feb 2025) for the -P/-S/-T/-G suffixes, and a plain-language explainer.
+    "sms_suffix": "https://www.trai.gov.in/sites/default/files/2025-02/Regulation_12022025.pdf",
+    "sms_suffix_explained": "https://www.storyboard18.com/how-it-works/why-your-sms-now-looks-like-a-code-trais-new-message-format-explained-70270.htm",
     "digital_arrest": "https://www.deccanherald.com/india/amid-rise-in-digital-arrest-cases-indian-cyber-crime-coordination-centre-issues-advisory-for-citizens-3221509",
     "trai_sim": "https://trai.gov.in/sites/default/files/2025-04/PR_No.22of2025.pdf",
 }
@@ -196,6 +198,11 @@ class Check:
     source: Optional[str] = None
     weight: int = 0       # 0 info, 1 amber, 2 red
     data: dict = field(default_factory=dict)   # values the spoken reason needs ({brand}, {days})
+    also: list = field(default_factory=list)   # further sources, such as a plain-language explainer
+
+    def __post_init__(self):
+        if self.source == SRC["sms_suffix"] and not self.also:
+            self.also = [SRC["sms_suffix_explained"]]
 
     def public(self) -> dict:
         return asdict(self)

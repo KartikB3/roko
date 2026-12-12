@@ -10,7 +10,7 @@ import { browserRecognizer } from "@/lib/mic";
 import { Speaker } from "@/lib/voice";
 
 type Status = "fail" | "warn" | "pass" | "skip";
-interface Check { id: string; label: string; status: Status; detail: string; source: string | null }
+interface Check { id: string; label: string; status: Status; detail: string; source: string | null; also?: string[] }
 interface Result {
   verdict: "scam" | "suspicious" | "no_red_flags" | "need_more";
   red: number;
@@ -215,7 +215,14 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
                   <div>
                     <b>{c.label}</b>
                     <p>{c.detail}</p>
-                    {c.source ? <a className="ck-src" href={c.source} target="_blank" rel="noreferrer">Source: {host(c.source)}</a> : null}
+                    {c.source ? (
+                      <span className="ck-srcs">
+                        <a className="ck-src" href={c.source} target="_blank" rel="noreferrer">Source: {host(c.source)}</a>
+                        {(c.also || []).map((u) => (
+                          <a key={u} className="ck-src" href={u} target="_blank" rel="noreferrer">Explained: {host(u)}</a>
+                        ))}
+                      </span>
+                    ) : null}
                   </div>
                 </li>
               ))}

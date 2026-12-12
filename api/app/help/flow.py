@@ -148,11 +148,14 @@ class HelpFlow:
             return
         # Names, numbers and company names ("Sharma Construction") say nothing about the language.
         free_talk = self.expecting_for_nlu() not in ("name", "employer", "employer_phone", "family", "fact")
-        if (said.language in L.LANGS and free_talk and len(text.split()) >= 3
+        # During the office call the person's line may carry echo (the bank call on a laptop speaker
+        # next to the phone): nothing heard then may change the language.
+        echo_risk = self.state == "CALLING"
+        if (said.language in L.LANGS and free_talk and not echo_risk and len(text.split()) >= 3
                 and said.language != self.case.language and not self.case.details.get("lang_locked")):
             self.case.language = said.language
             await self.emit("language", {"language": said.language})
-        if not said.sensitive:
+        if not said.sensitive and not echo_risk:
             from .langask import asked_language
             want = asked_language(text)
             if want and want in L.LANGS:

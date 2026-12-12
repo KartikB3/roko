@@ -739,3 +739,4 @@ pre.complaint-text { white-space: pre-wrap; font: inherit; }
 .callme label.toggle { display: flex; flex-direction: row; align-items: baseline; gap: 8px; font-weight: 600; }
 .callme label.toggle input { width: auto; flex: none; margin: 0; }
 .callme label.toggle .muted { font-weight: 400; }
+.shot-thumb { max-height: 140px; max-width: 220px; border: 1px solid var(--rule); border-radius: 6px; }

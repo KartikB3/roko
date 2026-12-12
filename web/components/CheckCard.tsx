@@ -72,6 +72,8 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
   const resultRef = useRef<HTMLDivElement>(null);
   const [canListen, setCanListen] = useState(false);
   const [qrRead, setQrRead] = useState<string | null>(null);
+  const [masking, setMasking] = useState(false);
+  const [maskedN, setMaskedN] = useState<number | null>(null);
 
   useEffect(() => {
     const s = new Speaker();
@@ -95,16 +97,31 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
     if (!f) return;
     if (f.size > 4 * 1024 * 1024) { setError("That picture is over 4 MB. Crop it to just the message."); return; }
     const fr = new FileReader();
-    fr.onload = () => {
+    fr.onload = async () => {
       const data = String(fr.result);
-      setImage({ data, name: f.name });
-      readQR(data).then((q) => {
-        if (!q) return;
-        // A payment QR: its link is the whole content, so the picture itself isn't sent to be read.
-        setText((old) => (old.includes(q) ? old : (old ? old + "\n" : "") + q));
-        setImage(null);
-        setQrRead(f.name);
-      });
+      setQrRead(null); setMaskedN(null);
+      setMasking(true);
+      try {
+        const q = await readQR(data);
+        if (q) {
+          // A payment QR: its link is the whole content, so the picture itself isn't sent to be read.
+          setText((old) => (old.includes(q) ? old : (old ? old + "\n" : "") + q));
+          setImage(null);
+          setQrRead(f.name);
+          return;
+        }
+        // Black out one-time codes here, before the picture is sent to be read.
+        try {
+          const { maskCodes } = await import("@/lib/maskCodes");
+          const m = await maskCodes(data);
+          setImage({ data: m.url, name: f.name });
+          setMaskedN(m.masked);
+        } catch {
+          setImage({ data, name: f.name });
+        }
+      } finally {
+        setMasking(false);
+      }
     };
     fr.readAsDataURL(f);
   }
@@ -197,7 +214,7 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
           </label>
         </div>
         <div className="checkcard-actions">
-          <button className="btn primary" type="submit" disabled={busy || empty}>{busy ? c.checking : c.check}</button>
+          <button className="btn primary" type="submit" disabled={busy || empty || masking}>{busy ? c.checking : masking ? "Hiding codes…" : c.check}</button>
           {canListen ? (
             <button type="button" className={`btn${listening ? " on" : ""}`} onClick={toggleMic} aria-pressed={listening}>
               {listening ? c.micStop : c.mic}
@@ -208,6 +225,8 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => pickImage(e.target.files?.[0])} />
           </label>
           {image ? <button type="button" className="linkish" onClick={() => setImage(null)}>{c.remove} {image.name}</button> : null}
+          {image ? <img className="shot-thumb" src={image.data} alt="The screenshot as it will be sent" /> : null}
+          {image && maskedN ? <span className="small muted">{maskedN} code{maskedN > 1 ? "s" : ""} blacked out on this device before reading.</span> : null}
           {qrRead && !image ? <span className="small muted">Payment QR read from {qrRead}: its link is in the message box.</span> : null}
         </div>
         <div className="checkcard-examples">

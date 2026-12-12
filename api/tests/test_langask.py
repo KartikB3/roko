@@ -82,3 +82,13 @@ async def test_english_calls_listen_for_english_only(monkeypatch):
     monkeypatch.setattr(settings, "google_tts_api_key", "x")
     tr = await stt._cloud_speech(b"\0" * 3200, "audio/wav", 8000, "en")
     assert seen["languageCode"] == "en-IN" and seen["alternativeLanguageCodes"] == [] and tr.language == "en"
+
+
+async def test_echo_during_the_bank_call_cannot_change_the_language(tmp_path):
+    from app.help.understand import Said
+    h = Help(tmp_path)
+    await h.flow.start()
+    await h.flow.set_state("CALLING")
+    await h.flow.on_said("Axis Bank customer care, how may I help you?", Said(language="en"))
+    await h.flow.on_said("let's talk in English", Said(language="en"))
+    assert h.case.language == "hi"

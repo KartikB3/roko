@@ -131,7 +131,7 @@ async def main() -> int:
             try:
                 pcm = audio.ulaw_to_pcm16(data)
                 tr = await stt._cloud_speech(audio.wav_bytes(pcm, 8000)[44:], "audio/wav", 8000, lang)
-                report(f"{lang} speech-to-text", bool(tr.text) and tr.lang == lang, f'"{tr.text[:50]}" read as {tr.lang}', needed=False)
+                report(f"{lang} speech-to-text", bool(tr.text) and (tr.language or "").split("-")[0] == lang, f'"{tr.text[:50]}" read as {tr.language}', needed=False)
             except Exception as e:
                 report(f"{lang} speech-to-text", False, f"refused: {repr(e)[:90]}", needed=False)
 

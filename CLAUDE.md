@@ -2,7 +2,7 @@
 
 Roko is a voice AI for India that calls the real office for you ("Is this real?", unpaid wages, threats). Finale: Sunday 13 December 2026, Bengaluru. Owner: Kartik.
 
-**Start here:** `docs/HANDOFF.md` (state as of Sat 12 Dec 15:10, Kartik's to-do, open decisions, API contracts), then `docs/RUNBOOK.md` (stages, commands, pass criteria, current status). Also `docs/FEATURES.md` (what's built and the demo script), `docs/DEPLOY.md`, `docs/SAFETY.md`.
+**Start here:** `docs/PROJECT.md` (the whole project explained), `docs/HANDOFF.md` (state as of Sat 12 Dec 15:10, Kartik's to-do, open decisions, API contracts), then `docs/RUNBOOK.md` (stages, commands, pass criteria, current status). Also `docs/FEATURES.md` (what's built and the demo script), `docs/DEPLOY.md`, `docs/SAFETY.md`.
 
 ## Work rules
 

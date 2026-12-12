@@ -207,3 +207,41 @@ def test_screenshot_failures_are_honest(monkeypatch):
     assert r.status_code == 503 and "paste" in r.json()["message"].lower()
     r = c.post("/api/check", json={"image": "aGVsbG8=", "mime": "application/pdf"})
     assert r.status_code == 400 and r.json()["error"] == "bad_image"
+
+
+async def test_shared_memory_warns_but_never_convicts(monkeypatch):
+    from app.check import memory
+    msg = "Call 9876501111 now to claim your refund, or open http://claim-refund-now.com"
+    # Two other people's checks called messages with this number and link a scam (an OTP ask).
+    for who in ("v:alice", "v:bob"):
+        await check(msg + " and tell us the OTP you get", live_checks=False, visitor=who)
+    # A third person checks the same number and link in a message with no red flag of its own.
+    r = await check(msg, live_checks=False, visitor="v:carol")
+    com = [c for c in r.checks if c.id == "community"]
+    assert com and all(c.status == "warn" and c.weight == 1 for c in com)
+    assert {c.data["kind"] for c in com} == {"phone", "domain"} and com[0].data["people"] == 2
+    assert r.verdict == "suspicious"                        # amber only, never "scam" on memory alone
+    # The first person doesn't count themselves.
+    r = await check(msg, live_checks=False, visitor="v:alice")
+    assert [c.data["people"] for c in r.checks if c.id == "community"] == [1, 1] or not any(c.id == "community" for c in r.checks)
+
+
+async def test_official_things_are_never_remembered():
+    from app.check import memory
+    from app.check.rules import extract
+    f = extract("Pay at https://www.hdfc.bank.in or https://www.incometax.gov.in, call 18002586161", "AX-HDFCBK-T")
+    assert memory.items(f) == []
+    f = extract("Pay at http://hdfc-pay.top, call 9876543210, UPI fraud.king@ybl")
+    kinds = {k for k, _, _ in memory.items(f)}
+    assert kinds == {"domain", "phone", "upi"}
+    shown = [s for _, _, s in memory.items(f)]
+    assert "98••••••10" in shown and "9876543210" not in str(memory.items(f))
+
+
+def test_check_stats_endpoint():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app)
+    c.post("/api/check", json={"text": "Earn Rs 5000 daily liking YouTube videos, task job", "visitor_id": "stats-test"})
+    j = c.get("/api/check/stats").json()
+    assert j["today"].get("scam", 0) >= 1 and "nothing is seeded" in j["note"]

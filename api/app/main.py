@@ -529,6 +529,7 @@ class CheckIn(BaseModel):
     lang: str = "en"        # language of the spoken summary
     image: str = ""         # a screenshot instead of (or as well as) text: base64 or a data: URL, up to 4 MB
     mime: str = ""          # image/png, image/jpeg or image/webp when image isn't a data: URL
+    visitor_id: str = ""    # the browser's visitor id, so the shared memory counts people, not clicks
 
 
 _check_hits: dict[str, tuple[str, int]] = {}
@@ -561,7 +562,8 @@ async def check_message(body: CheckIn, request: Request) -> JSONResponse:
         t2, s2 = SS.as_check_input(seen)
         text = (text + "\n" + t2).strip() if text else t2
         sender = sender or s2
-    r = await run_check(text, sender, body.caller[:20])
+    who = "v:" + body.visitor_id[:64] if body.visitor_id else "ip:" + ip
+    r = await run_check(text, sender, body.caller[:20], visitor=who, source="screenshot" if seen is not None else "web")
     out = r.public()
     if seen is not None:
         out["read_from_image"] = seen    # shown so the person can see what Roko read
@@ -604,6 +606,13 @@ async def demo_pay(body: DemoPay, request: Request) -> JSONResponse:
     return JSONResponse({"simulated": True, "from": mask_msisdn(phone),
                          "debit": {k: d[k] for k in ("ref", "amount_inr", "at", "beneficiary", "bank")},
                          "ledger": os.environ.get("BANK_LEDGER", "open")})
+
+
+@app.get("/api/check/stats")
+async def check_stats() -> dict:
+    """Checks run and scams caught this week, and the scam links most often seen. No personal data."""
+    from .check import memory
+    return memory.stats()
 
 
 @app.get("/api/stats")

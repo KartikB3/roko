@@ -295,7 +295,8 @@ class HelpFlow:
         if has_link:
             await self.say("P_CHECK_INTRO")
         try:
-            report = await run_checks(text, live_checks=has_link)
+            report = await run_checks(text, live_checks=has_link, visitor="p:" + (self.case.msisdn or self.case.id),
+                                      source="voice")
         except Exception:
             log.exception("message check failed")
             return False

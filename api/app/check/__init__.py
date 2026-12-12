@@ -7,12 +7,15 @@ rules.py holds the rules and their sources; live.py the lookups that need the in
 from __future__ import annotations
 
 import asyncio
+import logging
 from dataclasses import dataclass, field
 from typing import Optional
 
 from .. import directory
 from . import live
 from .rules import BRANDS, Check, Found, extract, official_for, run, verdict
+
+log = logging.getLogger("roko.check")
 
 
 @dataclass
@@ -49,7 +52,9 @@ def _call_for(brand: Optional[str]) -> Optional[dict]:
     return {"office_id": e["id"], "name": e["name"], "number": n.get("display"), "source": e.get("source")}
 
 
-async def check(text: str, sender: str = "", caller: str = "", live_checks: bool = True) -> Report:
+async def check(text: str, sender: str = "", caller: str = "", live_checks: bool = True,
+                visitor: str = "", source: str = "web") -> Report:
+    """visitor: who is checking (a hashed id, phone or IP), for the shared memory; empty skips it."""
     f = extract(text, sender, caller)
     followed: list[dict] = []
     if live_checks:
@@ -75,6 +80,16 @@ async def check(text: str, sender: str = "", caller: str = "", live_checks: bool
             checks.extend(r)
     brand = f.brands[0] if f.brands else None
     v = verdict(checks, f)
+    if visitor:
+        from . import memory
+        try:
+            # Other people's scam checks can warn (amber); they can never make the verdict "scam".
+            checks.extend(memory.seen(f, visitor))
+            memory.record(f, v, visitor, source)
+            if v == "no_red_flags" and any(c.id == "community" for c in checks):
+                v = "suspicious"
+        except Exception:
+            log.exception("scam memory failed; the check goes on without it")
     order = {"fail": 0, "warn": 1, "pass": 2, "skip": 3}
     checks.sort(key=lambda c: order[c.status])
     return Report(v, checks, f, brand, _call_for(brand) if v != "need_more" else None, followed)

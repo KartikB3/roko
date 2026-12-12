@@ -687,3 +687,20 @@ input[type="checkbox"] { accent-color: var(--ink); width: 16px; height: 16px; }
   .call-anim .slip { top: 210px; }
   .call-anim .wire { top: 190px; }
 }
+
+/* RBI liability clock, debit alerts, drafts */
+.clock { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 14px; }
+.clock-bar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.clock-bar li { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; border-left: 1px solid var(--rule); color: var(--carbon); background: var(--sheet); }
+.clock-bar li:first-child { border-left: 0; }
+.clock-bar li b { font-size: 15px; font-stretch: 88%; color: inherit; }
+.clock-bar li span { font-size: 13px; }
+.clock-bar li[aria-current="step"] { background: var(--ink); color: #fff; }
+.clock-zero .clock-bar li[aria-current="step"] { background: var(--cleared); }
+.clock-limited .clock-bar li[aria-current="step"] { background: #8a5a00; }
+.clock-policy .clock-bar li[aria-current="step"] { background: var(--fraud); }
+.checkcard-debit { margin-top: 16px; padding: 14px 16px; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--sheet); }
+.checkcard-report { margin-top: 12px; color: var(--carbon); }
+.draft { margin-top: 10px; }
+.draft summary { cursor: pointer; font-weight: 600; }
+pre.complaint-text { white-space: pre-wrap; font: inherit; }

@@ -97,3 +97,10 @@ async def test_heldout_scam_is_caught(text, sender, caller):
 @pytest.mark.parametrize("text,sender,caller", HO_GENUINE + HO_GENUINE2)
 async def test_heldout_genuine_is_not_flagged(text, sender, caller):
     assert (await check(text, sender, caller, live_checks=False)).verdict in ("no_red_flags", "need_more")
+
+
+async def test_a_dotted_upi_id_is_not_read_as_a_website():
+    r = await check("Rs 15,000.00 debited from A/c XX4821 by UPI to fraud.pay@ybl. UPI Ref 634512345678. "
+                    "Not you? Call 18001035577 -Axis Bank", "AX-AXISBK-S", "", live_checks=False)
+    assert r.verdict != "scam" and not r.found.links
+    assert r.debit and r.debit["amount_inr"] == 15000 and r.debit["liability"]["band"] in ("zero", "limited", "policy")

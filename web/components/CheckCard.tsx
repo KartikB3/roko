@@ -9,6 +9,7 @@ import { apiBase, visitorId } from "@/lib/api";
 import { browserRecognizer } from "@/lib/mic";
 import { Speaker } from "@/lib/voice";
 import { useLang } from "@/lib/i18n";
+import LiabilityClock, { Liability } from "@/components/LiabilityClock";
 
 type Status = "fail" | "warn" | "pass" | "skip";
 interface Check { id: string; label: string; status: Status; detail: string; source: string | null; also?: string[] }
@@ -23,6 +24,8 @@ interface Result {
   lang: string;
   read_from_image?: { text?: string; sender?: string } | null;
   family_alert?: { status: string; relation?: string } | null;
+  debit?: { amount_inr: number; bank?: string; payee_upi?: string; ref?: string; account_end?: string; liability: Liability } | null;
+  report?: { chakshu: string } | null;
 }
 
 const LANGS: [string, string][] = [["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"], ["kn", "ಕನ್ನಡ"], ["te", "తెలుగు"]];
@@ -232,7 +235,7 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
               ))}
             </ul>
 
-            {result.call ? (
+            {result.call && !result.debit ? (
               <div className="checkcard-call">
                 <div>
                   <b>To be sure, Roko can ask {result.call.name} itself.</b>
@@ -241,6 +244,23 @@ export default function CheckCard({ compact = false }: { compact?: boolean }) {
                 </div>
                 <Link className="btn primary" href="/help">Have Roko call them</Link>
               </div>
+            ) : null}
+
+            {result.debit ? (
+              <div className="checkcard-debit">
+                <b>This reads like your bank&apos;s own debit alert: ₹{result.debit.amount_inr.toLocaleString("en-IN")}
+                  {result.debit.payee_upi ? <> to {result.debit.payee_upi}</> : null}{result.debit.bank ? <>, {result.debit.bank}</> : null}.</b>
+                <p className="small">If you didn&apos;t make this payment, the clock is already running.</p>
+                <LiabilityClock l={result.debit.liability} />
+                <Link className="btn primary" href="/help">Have Roko call {result.debit.bank || "your bank"}</Link>
+              </div>
+            ) : null}
+
+            {result.report ? (
+              <p className="small checkcard-report">
+                Didn&apos;t lose money? Report the message to the government&apos;s Chakshu service, so the number can be blocked:{" "}
+                <a href={result.report.chakshu} target="_blank" rel="noreferrer">sancharsaathi.gov.in/sfc</a>. If money is already gone, call 1930 instead.
+              </p>
             ) : null}
 
             {result.family_alert?.status === "calling" ? (

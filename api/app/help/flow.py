@@ -833,8 +833,27 @@ class HelpFlow:
             d["fraud_when"] = when.strftime("%H:%M")
         found = extract(text)
         d["fraud_to"] = {"upi": found.upi[:3], "phones": [p for p in found.phones if p][:3]}
+        self.take_debit_alert(text)
         await self.say("P_MONEY_GONE")
         await self.next_fraud_question()
+
+    def take_debit_alert(self, text: str) -> None:
+        """If the person read out or pasted the bank's debit SMS, take the facts from it instead of asking."""
+        from .. import money
+        alert = money.read_debit(text, self.case.now())
+        if not alert:
+            return
+        d = self.case.details
+        d["debit"] = alert
+        d["amount_inr"] = d.get("amount_inr") or alert["amount_inr"]
+        if alert.get("bank_id") and directory.get(alert["bank_id"]) and not d.get("office_id"):
+            d["office_id"] = alert["bank_id"]
+        if alert.get("when"):
+            d["fraud_when"] = alert["when"][11:16]
+            d["debit_at"] = alert["when"]
+        if alert.get("payee_upi") and alert["payee_upi"] not in d["fraud_to"]["upi"]:
+            d["fraud_to"]["upi"] = [alert["payee_upi"]] + d["fraud_to"]["upi"][:2]
+        self.case.log("Read the bank's debit alert: " + ", ".join(f"{k}={v}" for k, v in alert.items() if k != "channel"))
 
     async def next_fraud_question(self) -> None:
         d = self.case.details
@@ -928,6 +947,24 @@ class HelpFlow:
         d["complaint"] = self.fraud_complaint()
         self.case.log("Complaint details for 1930 / cybercrime.gov.in: " + d["complaint"])
         await self.emit("complaint", {"text": d["complaint"], "where": ["1930", "https://cybercrime.gov.in"]})
+        from .. import money
+        from datetime import datetime as _dt
+        now = self.case.now()
+        try:
+            debit_at = _dt.fromisoformat(d["debit_at"]) if d.get("debit_at") else None
+        except ValueError:
+            debit_at = None
+        clock = money.liability(debit_at, now)
+        d["liability"] = clock
+        d["debit_when_text"] = (debit_at or now).strftime("%d %b %Y") + (f" at about {d['fraud_when']}" if d.get("fraud_when") else "")
+        d["dispute_letter"] = money.dispute_letter({**d.get("debit", {}), **d}, e.get("name", "my bank"), name, now)
+        d["ombudsman"] = money.ombudsman_draft({**d.get("debit", {}), **d}, e.get("name", "my bank"), name, now.date())
+        self.case.log(f"RBI liability clock: {clock['band']}, working days used {clock['working_days_used']}")
+        if clock["band"] == "zero":
+            by = clock["zero_by"]
+            await self.say("P_FRAUD_CLOCK", by=f"{by[8:10]}/{by[5:7]}")
+        else:
+            await self.say("P_FRAUD_CLOCK_LATE", days=str(clock["working_days_used"]))
         await self.propose(plan, "P_PLAN_FRAUD", office=e.get("name", ""), number=num.get("display", ""),
                            site=site_of(src), amount=fmt_inr(amt))
 

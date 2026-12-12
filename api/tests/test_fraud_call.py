@@ -39,7 +39,7 @@ async def _to_plan(h, story=STORY):
 async def test_axis_plan_uses_the_official_landline_and_shows_the_complaint(tmp_path):
     h = Help(tmp_path)
     out = await _to_plan(h)
-    assert out == ["P_PLAN_FRAUD", "P_PLAN_DEMO"]
+    assert out == ["P_FRAUD_CLOCK", "P_PLAN_FRAUD", "P_PLAN_DEMO"]
     p = h.case.plan
     assert p.purpose == "fraud" and p.office_id == "axis" and p.dial == "+912267987700"
     assert p.source == "https://www.axis.bank.in/bank-smart/phone-banking" and p.facts["amount_inr"] == 15000
@@ -96,7 +96,7 @@ async def test_bank_and_amount_are_asked_when_missing(tmp_path):
     assert out == ["P_MONEY_GONE", "P_FRAUD_ASK_BANK"]
     assert await h.turn("Axis") == ["P_FRAUD_ASK_AMOUNT"]
     assert await h.turn("about 12,500 rupees") == ["P_ASK_NAME"]
-    assert await h.turn("Kartik") == ["P_PLAN_FRAUD", "P_PLAN_DEMO"]
+    assert await h.turn("Kartik") == ["P_FRAUD_CLOCK", "P_PLAN_FRAUD", "P_PLAN_DEMO"]
 
 
 async def test_practice_mode_hands_over_to_the_report_flow(tmp_path, monkeypatch):

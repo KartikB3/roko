@@ -213,6 +213,16 @@ LINES: dict[str, dict[str, str]] = {
         "en": "I couldn't reach a person on {office}'s line. Please call {number} yourself now and say: unauthorised transaction, block my card and UPI.",
         "mr": "{office} च्या लाइनवर कोणी व्यक्ती मिळाली नाही. आत्ता स्वतः {number} वर फोन करा आणि सांगा: अनधिकृत व्यवहार, कार्ड आणि UPI ब्लॉक करा.",
     },
+    "P_FRAUD_CLOCK": {
+        "hi": "RBI के नियम: अगर आप {by} तक बैंक को बता देते हैं और आपने कोई OTP या PIN नहीं बताया, तो यह पैसा आपका नुकसान नहीं होना चाहिए। इसीलिए अभी बैंक को फ़ोन कर रहा हूँ।",
+        "en": "RBI's rules: if you report this to your bank by {by} and you didn't share an OTP or PIN, you shouldn't lose this money. That's why I'm calling them now.",
+        "mr": "RBI चे नियम: तुम्ही {by} पर्यंत बँकेला कळवलं आणि कोणताही OTP किंवा PIN सांगितला नसेल, तर हे पैसे तुमचं नुकसान ठरू नयेत. म्हणूनच आत्ता बँकेला फोन करतो आहे.",
+    },
+    "P_FRAUD_CLOCK_LATE": {
+        "hi": "{days} कामकाजी दिन बीत चुके हैं। आज ही बताइए: बताने के बाद जो भी पैसा जाए, वह बैंक का नुकसान है, आपका नहीं।",
+        "en": "{days} working days have passed. Report it today: anything taken after you report it is the bank's loss, not yours.",
+        "mr": "{days} कामकाजाचे दिवस झाले आहेत. आजच कळवा: कळवल्यानंतर गेलेले पैसे बँकेचं नुकसान, तुमचं नाही.",
+    },
     "P_FRAUD_1930": {
         "hi": "एक और काम: आज ही 1930 पर या cybercrime.gov.in पर भी शिकायत कीजिए। रकम, समय और जिसे पैसे गए उसकी जानकारी आपकी स्क्रीन पर है। मैं 1930 ख़ुद नहीं मिलाता, यह आपको करना होगा।",
         "en": "One more thing: also report it today on 1930 or cybercrime.gov.in. The amount, time and who it went to are on your screen. I don't dial 1930 myself; you'll need to do that.",

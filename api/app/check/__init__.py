@@ -26,6 +26,7 @@ class Report:
     brand: Optional[str] = None       # who the message claims to be from
     call: Optional[dict] = None       # the official number Roko could call, if there is one
     links_followed: list[dict] = field(default_factory=list)
+    debit: Optional[dict] = None      # a bank debit alert: what it says and RBI's liability clock
 
     def public(self) -> dict:
         f = self.found
@@ -39,6 +40,9 @@ class Report:
                       "caller": f.caller, "phones": f.phones, "upi": f.upi},
             "links_followed": self.links_followed,
             "call": self.call,
+            "debit": self.debit,
+            # Suspected fraud (not money already gone) is reported to DoT's Chakshu; money gone goes to 1930.
+            "report": {"chakshu": "https://sancharsaathi.gov.in/sfc/"} if self.verdict in ("scam", "suspicious") else None,
         }
 
 
@@ -92,4 +96,18 @@ async def check(text: str, sender: str = "", caller: str = "", live_checks: bool
             log.exception("scam memory failed; the check goes on without it")
     order = {"fail": 0, "warn": 1, "pass": 2, "skip": 3}
     checks.sort(key=lambda c: order[c.status])
-    return Report(v, checks, f, brand, _call_for(brand) if v != "need_more" else None, followed)
+    rep = Report(v, checks, f, brand, _call_for(brand) if v != "need_more" else None, followed)
+    if v != "scam":
+        # A genuine-looking debit alert: if the person didn't make this payment, the clock is already running.
+        from datetime import datetime
+        from .. import money
+        from ..db import IST
+        now = datetime.now(IST)
+        alert = money.read_debit(text, now)
+        if alert:
+            try:
+                at = datetime.fromisoformat(alert["when"]) if alert.get("when") else None
+            except ValueError:
+                at = None
+            rep.debit = {**alert, "liability": money.liability(at, now)}
+    return rep

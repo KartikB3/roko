@@ -160,6 +160,8 @@ def extract(text: str, sender: str = "", caller: str = "") -> Found:
         u = m.group(1).rstrip(".,;:!?)")
         if "@" in raw[max(0, m.start() - 1):m.start()]:
             continue                                       # the part after @ in a UPI ID or email
+        if raw[m.end():m.end() + 1] == "@" and "://" not in u:
+            continue                                       # the part before @ in a UPI ID (ramesh.k@okaxis) or email
         if re.fullmatch(r"[\d.]+", u) and u.count(".") != 3:
             continue                                       # "Rs. 2.5" and the like
         if re.fullmatch(r"(?i)(rs|no|a\.m|p\.m|mr|dr|st)\.\w*", u):

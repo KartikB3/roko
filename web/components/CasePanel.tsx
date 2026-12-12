@@ -1,5 +1,6 @@
 "use client";
 
+import LiabilityClock from "@/components/LiabilityClock";
 import { useEffect, useRef } from "react";
 import type { CallState, OfficeView } from "@/lib/reducer";
 
@@ -185,6 +186,27 @@ export default function CasePanel({ s, caseData, liveCalls, onApprove, onDecline
           <p className="small muted">Roko never dials 1930. Call it yourself, or file at <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer">cybercrime.gov.in</a>, and read or paste this:</p>
           <p className="complaint-text">{c.details.complaint}</p>
           <button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(c.details.complaint)}>Copy the complaint</button>
+        </section>
+      ) : null}
+
+      {c?.details?.liability ? (
+        <section className="card complaint">
+          <h3>Your RBI liability clock</h3>
+          <LiabilityClock l={c.details.liability} />
+          {c.details.dispute_letter ? (
+            <details className="draft">
+              <summary>Letter to your bank (send today)</summary>
+              <pre className="complaint-text">{c.details.dispute_letter}</pre>
+              <button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(c.details.dispute_letter)}>Copy the letter</button>
+            </details>
+          ) : null}
+          {c.details.ombudsman ? (
+            <details className="draft">
+              <summary>RBI Ombudsman complaint (only if the bank doesn&apos;t resolve it in 30 days)</summary>
+              <pre className="complaint-text">{c.details.ombudsman}</pre>
+              <button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(c.details.ombudsman)}>Copy the complaint</button>
+            </details>
+          ) : null}
         </section>
       ) : null}
 

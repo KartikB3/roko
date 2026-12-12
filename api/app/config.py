@@ -55,6 +55,8 @@ class Settings:
     checks_per_hour: int = field(default_factory=lambda: int(_float("CHECKS_PER_HOUR", 120)))
     # Screenshots are read (copied into fields, never judged) by this Gemini model.
     family_alerts_per_day: int = field(default_factory=lambda: int(_float("FAMILY_ALERTS_PER_DAY", 3)))
+    whatsapp_per_hour: int = field(default_factory=lambda: int(_float("WHATSAPP_PER_HOUR", 20)))
+    whatsapp_per_day: int = field(default_factory=lambda: int(_float("WHATSAPP_PER_DAY", 400)))
     memory_min_people: int = field(default_factory=lambda: int(_float("MEMORY_MIN_PEOPLE", 2)))
     vision_model: str = field(default_factory=lambda: _env("VISION_MODEL", "gemini-3.5-flash-lite"))
     vision_timeout_s: float = field(default_factory=lambda: _float("VISION_TIMEOUT_S", 9.0))

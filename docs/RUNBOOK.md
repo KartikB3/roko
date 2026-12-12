@@ -162,6 +162,22 @@ Laptop: `/office`, passcode. Phone: `/help`, judge code, your mobile in Call me,
 | Server down or slow | `/watch` plays the recorded runs without the server |
 | Everything | The backup video |
 
+## Iteration 2 features: setup and Saturday tests
+
+**WhatsApp (Twilio sandbox), 5 min**
+1. Twilio Console → Messaging → Try it out → Send a WhatsApp message. Note the sandbox number and the `join <two words>` code.
+2. Sandbox settings → "When a message comes in": `https://<cloud-run-url>/twilio/whatsapp`, method POST. Save.
+3. From your phone, send the join code to the sandbox number on WhatsApp. Then forward any scam text, a screenshot, or a voice note.
+4. Expected: a reply within ~5 s starting "🚩 SCAM" with reasons, plus a voice note in your language (needs `GOOGLE_TTS_API_KEY` and `PUBLIC_BASE_URL`).
+Limits: `WHATSAPP_PER_HOUR=20` per sender, `WHATSAPP_PER_DAY=400`. Unsigned webhooks are refused. Public (non-sandbox) WhatsApp needs Meta business verification: roadmap.
+
+**Shield, 10 min**
+- Browser: open `/shield`, "Try it by typing", type a digital-arrest script. Then "Start listening" with a second phone on speaker playing the scammer.
+- Phone: `/shield` → "Bring Roko into my call" with your number and the judge code. While a second phone is calling yours, answer Roko's call and tap **Merge**. Check your carrier allows merging (VoLTE conference); if not, use the browser way on stage.
+
+**Family alert, 5 min**
+- On `/help` or via `POST /api/family` with the judge code, save your second phone as family. Paste a scam into the checker: the second phone should ring within ~5 s with a short message.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |

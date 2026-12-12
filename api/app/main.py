@@ -729,6 +729,20 @@ async def watch_ws(ws: WebSocket, call_id: str) -> None:
         bus.unsubscribe(q)
 
 
+@app.post("/twilio/whatsapp")
+async def twilio_whatsapp(request: Request) -> Response:
+    """Twilio's WhatsApp sandbox: a forwarded message, screenshot or voice note to check."""
+    from . import whatsapp
+    return await whatsapp.webhook(request)
+
+
+@app.get("/media/{token}")
+async def media_file(token: str) -> Response:
+    """Roko's voice-note replies, for Twilio to fetch (an hour each, unguessable names)."""
+    from . import whatsapp
+    return whatsapp.media(token)
+
+
 @app.post("/twilio/voice")
 async def twilio_voice(request: Request) -> Response:
     return await twilio.voice_webhook(request, db)

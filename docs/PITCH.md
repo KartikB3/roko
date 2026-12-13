@@ -218,7 +218,7 @@ The rule book with a source for each rule, the checked directory of official num
 An Indian number, then one pilot with a bank or a power board. And from today's conversations: Roko staying with a complaint until the refund or FIR, because that's exactly where people give up.
 
 **19. "How fast does it reply?"**
-About 4 seconds a turn when we measured on 12 December, with the free model; Claude now answers first and it's faster. Our target is under 3 seconds.
+About 4 seconds a turn when we measured on 12 December, with the free model. Claude now answers first; we haven't re-measured on phone calls yet, and our target is under 3 seconds.
 
 **20. "Why should this win?"**
 Every other tool tells you what to do. Roko does it: it makes the call, in your language, from a missed call, and pulls you in only when it needs you.

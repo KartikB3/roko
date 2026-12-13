@@ -44,7 +44,26 @@ export default function ProofPage() {
   return (
     <main className="landing">
       <h1>What happened on real calls</h1>
-      <p className="lede">Counted by the server from every call it has handled{s?.since ? ` since ${s.since}` : ""}, failures included. No names, numbers or stories are shown.</p>
+      <section className="card proof-history">
+        <h3>Every real phone call so far (from Twilio&apos;s own call log)</h3>
+        <p className="muted small">Twilio, our phone provider, keeps its own record of every call, which we can&apos;t edit or reset. As of 13 Dec, 14:30 IST.</p>
+        <div className="tiles">
+          <div className="tile"><div className="big">37</div><div>real phone calls completed</div><div className="muted small">11–13 Dec: people rung by Roko, and the bank, family and employer calls it placed</div></div>
+          <div className="tile"><div className="big">52 min</div><div>talked on real phones</div><div className="muted small">Twilio&apos;s billed duration, all calls</div></div>
+          <div className="tile"><div className="big">33</div><div>answered and talked</div><div className="muted small">20 seconds or longer</div></div>
+          <div className="tile"><div className="big">2</div><div>missed calls rung back</div><div className="muted small">refused unanswered, nobody billed</div></div>
+        </div>
+        <h3>Tested before every change</h3>
+        <ul className="plain">
+          <li><b>508</b> automated tests (Twilio and models faked)</li>
+          <li><b>23 of 23</b> off-script conversations end without a dead end</li>
+          <li><b>39 of 39</b> known scams caught and <b>0 of 33</b> genuine messages called a scam, including near misses</li>
+          <li>Held-out set, scored before the rules saw it: <b>22 of 24</b> scams caught, <b>2 of 16</b> genuine wrongly flagged (both since fixed)</li>
+        </ul>
+        <p className="muted small">These calls were by the team, family and friends testing Roko; no outside users yet.</p>
+      </section>
+      <h2 className="since-head">Since the server last restarted</h2>
+      <p className="lede">Counted live by the server from every call{s?.since ? ` since ${s.since}` : ""}, failures included. It starts again at each update, so it&apos;s smaller than the log above. No names, numbers or stories are shown.</p>
       <label className="since">Count from <input type="date" value={since} onChange={(e) => setSince(e.target.value)} /></label>
       {err ? <div className="note warn">The voice server isn&apos;t reachable.</div> : null}
       {s && o ? (
@@ -76,23 +95,6 @@ export default function ProofPage() {
           <p className="muted small">{s.note} Reply time runs from the end of the caller&apos;s speech to Roko&apos;s voice being ready: speech-to-text, understanding, the decision and voice synthesis.</p>
         </>
       ) : null}
-      <section className="card proof-history">
-        <h3>Before today&apos;s counter (from Twilio&apos;s own call log)</h3>
-        <p className="muted small">The counts above start again whenever the server is redeployed. Twilio keeps its own record of every call, which can&apos;t be reset by us: as of 13 Dec, 12:10 IST.</p>
-        <div className="tiles">
-          <div className="tile"><div className="big">29</div><div>real phone calls completed</div><div className="muted small">11–13 Dec: people rung by Roko, and the bank, family and employer calls it placed</div></div>
-          <div className="tile"><div className="big">40 min</div><div>talked on real phones</div><div className="muted small">Twilio&apos;s billed duration, all calls</div></div>
-          <div className="tile"><div className="big">2</div><div>missed calls rung back</div><div className="muted small">refused unanswered, nobody billed</div></div>
-        </div>
-        <h3>Tested before every change</h3>
-        <ul className="plain">
-          <li><b>502</b> automated tests (Twilio and models faked)</li>
-          <li><b>23 of 23</b> off-script conversations end without a dead end</li>
-          <li><b>39 of 39</b> known scams caught and <b>0 of 33</b> genuine messages called a scam, including near misses</li>
-          <li>Held-out set, scored before the rules saw it: <b>22 of 24</b> scams caught, <b>2 of 16</b> genuine wrongly flagged (both since fixed)</li>
-        </ul>
-        <p className="muted small">These calls were by the team, family and friends testing Roko; no outside users yet.</p>
-      </section>
       <CheckStats />
     </main>
   );

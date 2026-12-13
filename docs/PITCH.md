@@ -10,7 +10,7 @@ Before each round:
 Lines that never change:
 - "It's Sunday and offices are closed, so I answer as the son, and Roko says so on the call."
 - "About 20 people at the venue", never "a survey".
-- "No outside users yet: 29 real calls of team testing."
+- "No outside users yet: 37 real calls of team testing (52 minutes)."
 
 ---
 
@@ -128,7 +128,7 @@ It was the quickest to set up for a prototype; an Indian number needs business K
 They label a number or take your report after the loss. Roko checks the message itself, asks the real office or person before you pay, and when money's gone it does the calling for you.
 
 **11. "Do you have users?"**
-No outside users yet: 29 real calls of team testing, all on our /proof page. Today we talked to about 20 people here, and built the army-scam rule from what they told us.
+No outside users yet: 37 real calls of team testing (52 minutes), all on our /proof page. Today we talked to about 20 people here, and built the army-scam rule from what they told us.
 
 **12. "My grandmother has a basic phone. Can she use it?"**
 Yes: a missed call from any phone, and Roko rings back. No app, no internet, no reading needed.

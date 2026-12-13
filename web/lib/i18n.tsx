@@ -17,7 +17,7 @@ export const LANGS: { code: Lang; name: string }[] = [
 
 const en = {
   cc: {"msg": "The message you got", "ph": "Paste the SMS or WhatsApp message here, links and numbers included.", "sender": "Who sent it", "opt": "(optional)", "senderPh": "AX-SBIBNK-S, or a phone number", "answers": "Roko answers in", "check": "Check this message", "checking": "Checking…", "mic": "Read it out to Roko", "micStop": "Stop listening", "shot": "Add a screenshot", "shotAdded": "Screenshot added", "remove": "Remove", "tryOne": "Or try one:", "ex": ["Electricity cut tonight", "Bank KYC link", "A real OTP"], "empty": "Roko checks it against India's own rules: bank links end in .bank.in, banks call from 1600 numbers, business SMS come from registered sender names.", "empty2": "No phone call and no sign-in. Nothing is said to be safe: at best, no red flags.", "again": "Read it to me again", "stop": "Stop reading"},
-  nav: { check: "Is this real?", help: "Try it", shield: "Shield", office: "Office side", numbers: "Checked numbers", watch: "Watch a call", proof: "Proof", lang: "Language" },
+  nav: { check: "Is this real?", help: "Try it", shield: "Shield", office: "Office side", numbers: "Checked numbers", watch: "Watch a call", proof: "Proof", how: "How it works", judge: "For judges", lang: "Language" },
   hero: {
     h1: "Every scam app tells you to call someone. Roko makes the call.",
     lede: "Tell Roko what happened, out loud, in your language. It checks what it can, then phones the right real number for you: your bank's fraud desk, the company a message claims to be from, your employer, your family. Only after you say yes.",
@@ -95,7 +95,7 @@ export type Dict = typeof en;
 
 const hi: Dict = {
   cc: {"msg": "आपको आया मैसेज", "ph": "SMS या WhatsApp मैसेज यहाँ पेस्ट करें, लिंक और नंबर समेत।", "sender": "किसने भेजा", "opt": "(ज़रूरी नहीं)", "senderPh": "AX-SBIBNK-S, या फ़ोन नंबर", "answers": "रोको इस भाषा में जवाब देगा", "check": "यह मैसेज जाँचें", "checking": "जाँच रहा है…", "mic": "रोको को पढ़कर सुनाएँ", "micStop": "सुनना बंद करें", "shot": "स्क्रीनशॉट जोड़ें", "shotAdded": "स्क्रीनशॉट जुड़ गया", "remove": "हटाएँ", "tryOne": "या कोई एक आज़माएँ:", "ex": ["आज रात बिजली कटेगी", "बैंक KYC लिंक", "असली OTP"], "empty": "रोको इसे भारत के अपने नियमों पर जाँचता है: बैंक के लिंक .bank.in पर ख़त्म होते हैं, बैंक 1600 वाले नंबरों से फ़ोन करते हैं, कंपनियों के SMS रजिस्टर्ड नामों से आते हैं।", "empty2": "न फ़ोन कॉल, न साइन-इन। किसी को सुरक्षित नहीं कहा जाता: ज़्यादा से ज़्यादा, कोई ख़तरे का निशान नहीं।", "again": "फिर से सुनाएँ", "stop": "पढ़ना बंद करें"},
-  nav: { check: "क्या ये असली है?", help: "आज़माएँ", shield: "शील्ड", office: "दफ़्तर की ओर से", numbers: "जाँचे हुए नंबर", watch: "कॉल देखें", proof: "सबूत", lang: "भाषा" },
+  nav: { check: "क्या ये असली है?", help: "आज़माएँ", shield: "शील्ड", office: "दफ़्तर की ओर से", numbers: "जाँचे हुए नंबर", watch: "कॉल देखें", proof: "सबूत", how: "यह कैसे काम करता है", judge: "जजों के लिए", lang: "भाषा" },
   hero: {
     h1: "हर स्कैम ऐप कहता है, किसी को फ़ोन करो। रोको ख़ुद फ़ोन करता है।",
     lede: "रोको को बोलकर बताइए क्या हुआ, अपनी भाषा में। जो जाँचा जा सकता है वह जाँचता है, फिर सही असली नंबर पर आपके लिए फ़ोन करता है: आपके बैंक की फ़्रॉड डेस्क, वह कंपनी जिसके नाम से मैसेज आया, आपका मालिक, आपका परिवार। आपकी हाँ के बाद ही।",
@@ -171,7 +171,7 @@ const hi: Dict = {
 
 const mr: Dict = {
   cc: {"msg": "तुम्हाला आलेला मेसेज", "ph": "SMS किंवा WhatsApp मेसेज इथे पेस्ट करा, लिंक आणि नंबरसह.", "sender": "कुणी पाठवला", "opt": "(ऐच्छिक)", "senderPh": "AX-SBIBNK-S, किंवा फोन नंबर", "answers": "रोको या भाषेत उत्तर देईल", "check": "हा मेसेज तपासा", "checking": "तपासतो आहे…", "mic": "रोकोला वाचून दाखवा", "micStop": "ऐकणं थांबवा", "shot": "स्क्रीनशॉट जोडा", "shotAdded": "स्क्रीनशॉट जोडला", "remove": "काढा", "tryOne": "किंवा एक वापरून पाहा:", "ex": ["आज रात्री वीज कापणार", "बँक KYC लिंक", "खरा OTP"], "empty": "रोको तो भारताच्या स्वतःच्या नियमांवर तपासतो: बँकेच्या लिंक .bank.in ने संपतात, बँका 1600 ने सुरू होणाऱ्या नंबरवरून फोन करतात, कंपन्यांचे SMS नोंदणीकृत नावांवरून येतात.", "empty2": "फोन कॉल नाही, साइन-इन नाही. काहीही सुरक्षित म्हटलं जात नाही: जास्तीत जास्त, धोक्याची खूण नाही.", "again": "पुन्हा ऐकवा", "stop": "वाचणं थांबवा"},
-  nav: { check: "हे खरं आहे का?", help: "वापरून पाहा", shield: "शील्ड", office: "ऑफिसच्या बाजूने", numbers: "तपासलेले नंबर", watch: "कॉल पाहा", proof: "पुरावा", lang: "भाषा" },
+  nav: { check: "हे खरं आहे का?", help: "वापरून पाहा", shield: "शील्ड", office: "ऑफिसच्या बाजूने", numbers: "तपासलेले नंबर", watch: "कॉल पाहा", proof: "पुरावा", how: "हे कसं चालतं", judge: "परीक्षकांसाठी", lang: "भाषा" },
   hero: {
     h1: "प्रत्येक स्कॅम ॲप सांगतं, कुणालातरी फोन करा. रोको स्वतः फोन करतो.",
     lede: "काय झालं ते रोकोला बोलून सांगा, तुमच्या भाषेत. जे तपासता येतं ते तो तपासतो, मग योग्य खऱ्या नंबरवर तुमच्यासाठी फोन करतो: तुमच्या बँकेचा फ्रॉड डेस्क, ज्या कंपनीच्या नावाने मेसेज आला ती कंपनी, तुमचा मालक, तुमचं कुटुंब. तुमचा होकार मिळाल्यावरच.",
@@ -247,7 +247,7 @@ const mr: Dict = {
 
 const kn: Dict = {
   cc: {"msg": "ನಿಮಗೆ ಬಂದ ಸಂದೇಶ", "ph": "SMS ಅಥವಾ WhatsApp ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ, ಲಿಂಕ್ ಮತ್ತು ಸಂಖ್ಯೆಗಳ ಸಹಿತ.", "sender": "ಯಾರು ಕಳುಹಿಸಿದರು", "opt": "(ಐಚ್ಛಿಕ)", "senderPh": "AX-SBIBNK-S, ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆ", "answers": "ರೋಕೊ ಉತ್ತರಿಸುವ ಭಾಷೆ", "check": "ಈ ಸಂದೇಶ ಪರಿಶೀಲಿಸಿ", "checking": "ಪರಿಶೀಲಿಸುತ್ತಿದೆ…", "mic": "ರೋಕೊಗೆ ಓದಿ ಹೇಳಿ", "micStop": "ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ", "shot": "ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಸೇರಿಸಿ", "shotAdded": "ಸ್ಕ್ರೀನ್‌ಶಾಟ್ ಸೇರಿಸಲಾಗಿದೆ", "remove": "ತೆಗೆಯಿರಿ", "tryOne": "ಅಥವಾ ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ:", "ex": ["ಇಂದು ರಾತ್ರಿ ವಿದ್ಯುತ್ ಕಡಿತ", "ಬ್ಯಾಂಕ್ KYC ಲಿಂಕ್", "ನಿಜವಾದ OTP"], "empty": "ರೋಕೊ ಇದನ್ನು ಭಾರತದ ನಿಯಮಗಳ ಮೇಲೆ ಪರಿಶೀಲಿಸುತ್ತದೆ: ಬ್ಯಾಂಕ್ ಲಿಂಕ್‌ಗಳು .bank.in ನಲ್ಲಿ ಕೊನೆಗೊಳ್ಳುತ್ತವೆ, ಬ್ಯಾಂಕುಗಳು 1600 ಸಂಖ್ಯೆಗಳಿಂದ ಕರೆ ಮಾಡುತ್ತವೆ, ಕಂಪನಿಗಳ SMS ನೋಂದಾಯಿತ ಹೆಸರುಗಳಿಂದ ಬರುತ್ತವೆ.", "empty2": "ಫೋನ್ ಕರೆ ಇಲ್ಲ, ಸೈನ್-ಇನ್ ಇಲ್ಲ. ಯಾವುದನ್ನೂ ಸುರಕ್ಷಿತ ಎನ್ನುವುದಿಲ್ಲ: ಹೆಚ್ಚೆಂದರೆ, ಅಪಾಯದ ಗುರುತುಗಳಿಲ್ಲ.", "again": "ಮತ್ತೆ ಓದಿ ಹೇಳಿ", "stop": "ಓದುವುದನ್ನು ನಿಲ್ಲಿಸಿ"},
-  nav: { check: "ಇದು ನಿಜವೇ?", help: "ಪ್ರಯತ್ನಿಸಿ", shield: "ಶೀಲ್ಡ್", office: "ಕಚೇರಿಯ ಕಡೆಯಿಂದ", numbers: "ಪರಿಶೀಲಿಸಿದ ಸಂಖ್ಯೆಗಳು", watch: "ಕರೆ ನೋಡಿ", proof: "ಪುರಾವೆ", lang: "ಭಾಷೆ" },
+  nav: { check: "ಇದು ನಿಜವೇ?", help: "ಪ್ರಯತ್ನಿಸಿ", shield: "ಶೀಲ್ಡ್", office: "ಕಚೇರಿಯ ಕಡೆಯಿಂದ", numbers: "ಪರಿಶೀಲಿಸಿದ ಸಂಖ್ಯೆಗಳು", watch: "ಕರೆ ನೋಡಿ", proof: "ಪುರಾವೆ", how: "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ", judge: "ತೀರ್ಪುಗಾರರಿಗೆ", lang: "ಭಾಷೆ" },
   hero: {
     h1: "ಪ್ರತಿ ಸ್ಕ್ಯಾಮ್ ಆ್ಯಪ್ ಯಾರಿಗಾದರೂ ಕರೆ ಮಾಡಿ ಎನ್ನುತ್ತದೆ. ರೋಕೊ ತಾನೇ ಕರೆ ಮಾಡುತ್ತದೆ.",
     lede: "ಏನಾಯಿತು ಎಂದು ರೋಕೊಗೆ ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ ಹೇಳಿ. ಪರಿಶೀಲಿಸಬಹುದಾದ್ದನ್ನು ಅದು ಪರಿಶೀಲಿಸುತ್ತದೆ, ನಂತರ ಸರಿಯಾದ ನಿಜವಾದ ಸಂಖ್ಯೆಗೆ ನಿಮ್ಮ ಪರವಾಗಿ ಕರೆ ಮಾಡುತ್ತದೆ: ನಿಮ್ಮ ಬ್ಯಾಂಕಿನ ವಂಚನೆ ವಿಭಾಗ, ಸಂದೇಶ ಯಾರ ಹೆಸರಿನಲ್ಲಿ ಬಂತೋ ಆ ಕಂಪನಿ, ನಿಮ್ಮ ಮಾಲೀಕರು, ನಿಮ್ಮ ಕುಟುಂಬ. ನೀವು ಒಪ್ಪಿದ ನಂತರವೇ.",
@@ -323,7 +323,7 @@ const kn: Dict = {
 
 const te: Dict = {
   cc: {"msg": "మీకు వచ్చిన మెసేజ్", "ph": "SMS లేదా WhatsApp మెసేజ్‌ని ఇక్కడ పేస్ట్ చేయండి, లింకులు, నంబర్లతో సహా.", "sender": "ఎవరు పంపారు", "opt": "(ఐచ్ఛికం)", "senderPh": "AX-SBIBNK-S, లేదా ఫోన్ నంబర్", "answers": "రోకో జవాబిచ్చే భాష", "check": "ఈ మెసేజ్‌ని తనిఖీ చేయండి", "checking": "తనిఖీ చేస్తోంది…", "mic": "రోకోకి చదివి వినిపించండి", "micStop": "వినడం ఆపండి", "shot": "స్క్రీన్‌షాట్ జోడించండి", "shotAdded": "స్క్రీన్‌షాట్ జోడించబడింది", "remove": "తీసివేయండి", "tryOne": "లేదా ఒకటి ప్రయత్నించండి:", "ex": ["ఈ రాత్రి కరెంట్ కట్", "బ్యాంక్ KYC లింక్", "అసలు OTP"], "empty": "రోకో దాన్ని భారతదేశ నియమాలపై తనిఖీ చేస్తుంది: బ్యాంక్ లింకులు .bank.in తో ముగుస్తాయి, బ్యాంకులు 1600 నంబర్ల నుంచి ఫోన్ చేస్తాయి, కంపెనీల SMS నమోదిత పేర్ల నుంచి వస్తాయి.", "empty2": "ఫోన్ కాల్ లేదు, సైన్-ఇన్ లేదు. దేన్నీ సురక్షితం అనదు: మహా అయితే, ప్రమాద సూచనలు లేవు.", "again": "మళ్లీ చదివి వినిపించండి", "stop": "చదవడం ఆపండి"},
-  nav: { check: "ఇది నిజమేనా?", help: "ప్రయత్నించండి", shield: "షీల్డ్", office: "ఆఫీసు వైపు", numbers: "తనిఖీ చేసిన నంబర్లు", watch: "కాల్ చూడండి", proof: "రుజువు", lang: "భాష" },
+  nav: { check: "ఇది నిజమేనా?", help: "ప్రయత్నించండి", shield: "షీల్డ్", office: "ఆఫీసు వైపు", numbers: "తనిఖీ చేసిన నంబర్లు", watch: "కాల్ చూడండి", proof: "రుజువు", how: "ఇది ఎలా పనిచేస్తుంది", judge: "న్యాయనిర్ణేతల కోసం", lang: "భాష" },
   hero: {
     h1: "ప్రతి స్కామ్ యాప్ ఎవరికైనా ఫోన్ చేయమంటుంది. రోకో తానే ఫోన్ చేస్తుంది.",
     lede: "ఏం జరిగిందో రోకోకి మీ భాషలో మాట్లాడి చెప్పండి. తనిఖీ చేయగలిగింది అది తనిఖీ చేస్తుంది, తర్వాత సరైన అసలు నంబర్‌కి మీ తరఫున ఫోన్ చేస్తుంది: మీ బ్యాంక్ మోసాల విభాగం, మెసేజ్ ఎవరి పేరుతో వచ్చిందో ఆ కంపెనీ, మీ యజమాని, మీ కుటుంబం. మీరు సరే అన్న తర్వాతే.",

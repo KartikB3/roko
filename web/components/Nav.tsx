@@ -15,6 +15,8 @@ export default function Nav() {
     { href: "/directory", label: d.nav.numbers },
     { href: "/watch", label: d.nav.watch },
     { href: "/proof", label: d.nav.proof },
+    { href: "/how", label: d.nav.how },
+    { href: "/judge", label: d.nav.judge },
   ];
   return (
     <header className="nav">

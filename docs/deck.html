@@ -62,7 +62,7 @@
   .mark { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: var(--stamp); font-weight: 800; font-size: 26pt; border: 3px solid var(--stamp); box-shadow: 0 0 0 3px var(--paper), 0 0 0 5.5px var(--stamp); transform: rotate(-8deg); margin-bottom: 26px; }
   .quote { font-size: 15pt; border-left: 4px solid var(--stamp); padding: 4px 0 4px 16px; margin: 16px 0 0; }
   .risk td:first-child { font-weight: 700; width: 28%; }
-  .risk th, .risk td { padding: 5px 10px; }
+  .risk th, .risk td, .tight th, .tight td { padding: 5px 10px; }
   .tag { display: inline-block; font-size: 10.5pt; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1.5px solid currentColor; margin-left: 6px; vertical-align: 2px; }
   .tag.live { color: var(--cleared); } .tag.plan { color: var(--carbon); }
   .srclist li { font-size: 11.5pt; margin-bottom: 7px; line-height: 1.3; }
@@ -78,15 +78,16 @@
   <div class="title-slide">
     <div>
       <div class="mark">R</div>
-      <h1>A chatbot can only talk. Roko acts, and a scam message can&rsquo;t talk it into anything.</h1>
-      <p class="muted" style="font-size:19pt;max-width:7.4in">Roko makes the call for you: it checks a doubtful message against India&rsquo;s own rules, calls the real office or your family on their own number, and joins you in. Give it a free missed call, in Hindi, Marathi, Kannada, Telugu or English.</p>
+      <h1>Every scam app tells you to call someone. Roko makes the call.</h1>
+      <p class="muted" style="font-size:19pt;max-width:7.4in">A voice assistant that phones the bank, the company or your family for you, in Hindi, Marathi, Kannada, Telugu or English.</p>
+      <p style="font-size:15pt;margin-top:18px"><b>Missed call, it rings back:</b> +1 949 368 0637<br><b>Call Roko:</b> +1 984 333 5620 &middot; roko-five.vercel.app</p>
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-start;gap:26px">
       <div class="sms"><div class="from">+91 98765 12345</div>Dear consumer, your electricity will be disconnected tonight at 9.30 pm. Contact our officer 9876512345 immediately.</div>
       <div style="margin-left:1.2in"><div class="stamp red"><span class="t">Checked with MSEDCL</span><span class="m">Scam</span><span class="s">No bill due. Asked by phone, 6:44 pm</span></div></div>
     </div>
   </div>
-  <div class="foot"><span>Roko · Round 2 · Bengaluru, 13 Dec 2026</span><span>1</span></div>
+  <div class="foot"><span>Roko &middot; Kartik Bulusu, VJTI Mumbai &middot; Scaler &times; Wispr finale, Bengaluru, 13 Dec 2026</span><span>1</span></div>
 </section>
 
 <section class="slide">
@@ -98,8 +99,8 @@
     <div class="sheet"><div class="fig">15</div><p>attempts on average to get through to 1930 in Mumbai; one call in four answered (Aug&ndash;Oct 2023)</p><div class="src">Free Press Journal, 8 Nov 2023</div></div>
   </div>
   <div class="cols c2">
-    <div><h3>Why people don&rsquo;t check</h3><ul><li>They don&rsquo;t know the office&rsquo;s real number, and the message gives a fake one.</li><li>Hold queues, phone menus, and English-only websites.</li><li>The message says &ldquo;tonight&rdquo;. Fear beats patience.</li></ul></div>
-    <div><h3>Our user</h3><ul><li><b>A parent over 60</b>, on a basic or shared phone, more at home in Hindi, Marathi, Kannada or Telugu than English.</li><li><b>And their son or daughter</b>, who sets Roko up and is the one Roko calls when it matters.</li><li>Help today comes after the loss: 1930 and the cyber cells take reports.</li></ul></div>
+    <div><h3>Two moments, one missing phone call</h3><ul><li><b>9:10 pm, Nashik.</b> A mother gets &ldquo;Mummy, accident ho gaya, 50,000 bhejo&rdquo;. The sure check: call her son.</li><li><b>6:40 pm, Pune.</b> &#8377;15,000 left a retired father&rsquo;s account. The bank is a phone menu; 1930 is busy.</li><li>Both end with a call nobody makes. <b>That call is what Roko makes.</b></li></ul></div>
+    <div><h3>Our user</h3><ul><li><b>A parent over 60</b>, on a basic or shared phone, more at home in Hindi, Marathi, Kannada or Telugu than English.</li><li><b>And their son or daughter</b>, who sets Roko up and is the one Roko calls when it matters.</li></ul></div>
   </div>
   <div class="foot"><span>Problem and market</span><span>2</span></div>
 </section>
@@ -149,17 +150,18 @@
 
 <section class="slide">
   <p class="kicker">Competitive edge and adoption &middot; Today&rsquo;s options</p>
-  <h2>Others label a number or talk back. Roko asks the source.</h2>
-  <table style="font-size:12.5pt">
+  <h2>Everything people use today ends with &ldquo;call someone&rdquo;</h2>
+  <table class="tight" style="font-size:11.5pt">
     <tr><th style="width:26%"></th><th>Checks the message itself</th><th>Asks the real organisation</th><th>Works by voice, in Indian languages</th><th>Acts: calls, alerts family</th></tr>
     <tr><td>What people do today</td><td class="n">Ignore it, or ask a son or daughter</td><td class="n">Rarely: the real number is hard to find</td><td class="n">&ndash;</td><td class="n">Go to the branch; 1930 takes 15 tries</td></tr>
     <tr><td>Caller ID apps (Truecaller)</td><td class="n">Who&rsquo;s calling, from crowd reports</td><td class="n">No</td><td class="n">Partly</td><td class="n">No</td></tr>
     <tr><td>Government reporting (Sanchar Saathi, 1930)</td><td class="n">You report it; after the fact</td><td class="n">No</td><td class="n">Forms and a phone queue</td><td class="n">After the loss</td></tr>
     <tr><td>Bank chatbots and helplines</td><td class="n">One bank only</td><td class="n">They are the bank, if you get through</td><td class="n">Some</td><td class="n">No</td></tr>
+    <tr><td>Scam-checker apps (about 45 at this hackathon)</td><td class="n">Yes: &ldquo;SCAM&rdquo; or &ldquo;CAREFUL&rdquo;</td><td class="n">No: &ldquo;call 1930&rdquo;</td><td class="n">Some</td><td class="n">Before only</td></tr>
     <tr><td>General AI chatbots</td><td class="n">Guesses; a message can steer it</td><td class="n">No</td><td class="n">Yes</td><td class="n">No</td></tr>
-    <tr class="roko"><td>Roko</td><td class="y">Rules with sources, live lookups</td><td class="y">Calls the number from its own site</td><td class="y">5 languages, phone or browser</td><td class="y">Calls the bank and joins you in; asks your family</td></tr>
+    <tr class="roko"><td>Roko</td><td class="y">Rules with sources, live lookups</td><td class="y">Calls the number from its own site</td><td class="y">5 languages, phone or browser</td><td class="y">Before, during and after: calls the bank, the office, your family</td></tr>
   </table>
-  <p class="quote" style="margin-top:14px"><b>Why voice:</b> our user doesn&rsquo;t read English menus or install apps, but answers the phone. A missed call works on any phone, and Roko speaks Hinglish: &ldquo;pandrah hazaar&rdquo;, &ldquo;nau aath saat&rdquo;. A chatbot can be argued with; Roko&rsquo;s verdicts come from code.</p>
+  <p class="quote" style="margin-top:10px;font-size:13pt"><b>Why voice:</b> our user won&rsquo;t read English menus or install apps, but answers the phone. A missed call works on any phone, and Roko speaks Hinglish.</p>
   <div class="foot"><span>Competitive edge and moat</span><span>5</span></div>
 </section>
 
@@ -169,7 +171,7 @@
   <div class="cols c2" style="gap:36px">
     <div>
       <h3>Why a parent would use it</h3>
-      <ul><li>Nothing to install: a missed call from any phone.</li><li>It does the calling: no hunting for the real number, no menus, no English.</li><li>Their son or daughter is in the loop, not finding out after.</li></ul>
+      <ul><li>Nothing to install: a missed call from any phone.</li><li>It does the call people dread: the menu, the hold, the words. One &ldquo;haan&rdquo; instead of 12 spoken digits.</li><li>Their son or daughter is in the loop, not finding out after.</li></ul>
       <h3 style="margin-top:16px">How it reaches them</h3>
       <ul><li>Children set it up for parents: the first users are the families we spoke to.</li><li>Partners print the missed-call number where scams strike: a bank&rsquo;s fraud-alert SMS, a power bill.</li></ul>
     </div>
@@ -355,6 +357,15 @@
   <div class="foot"><span>Roko</span><span>16</span></div>
 </section>
 
+<section class="slide" style="display:grid;place-items:center;text-align:center">
+  <div>
+    <div class="mark" style="margin:0 auto 26px">R</div>
+    <h1 style="max-width:none;font-size:60pt">Roko makes the call.</h1>
+    <p class="muted" style="font-size:18pt">Give a missed call: +1 949 368 0637 &middot; roko-five.vercel.app</p>
+  </div>
+  <div class="foot"><span>Thank you</span><span>17</span></div>
+</section>
+
 <section class="slide">
   <p class="kicker">Appendix</p>
   <h2>Sources</h2>
@@ -372,9 +383,10 @@
     <li>Registered SMS sender headers with -P/-S/-T/-G: TRAI, Telecom Commercial Communications Customer Preference (Amendment) Regulations, 12 Feb 2025, trai.gov.in; explained by Storyboard18.</li>
     <li>&ldquo;Digital arrest&rdquo; advisory: Indian Cyber Crime Coordination Centre (I4C), via Deccan Herald.</li>
     <li>Prices of outside services: provider pricing pages, listed in docs/COSTS.md, checked 30 Nov 2026.</li>
+    <li>About 45 scam-checker entries at this hackathon: our review of the hackathon&rsquo;s public GitHub repositories, 12 Dec 2026.</li>
     <li>Product claims: the code on branch v2-calls-the-real-office, its tests, and the /proof page.</li>
   </ul>
-  <div class="foot"><span>Roko</span><span>17</span></div>
+  <div class="foot"><span>Roko</span><span>18</span></div>
 </section>
 
 </body>

@@ -14,6 +14,50 @@ Lines that never change:
 
 ---
 
+## FINAL Round 1: 4 minutes, hard stop (3 ours, 1 for questions)
+
+The evaluator prefers a pure demo and the product's flow, not slides. **Let the evaluator operate Roko on their own phone; you only play the son.** That is the proof that it's real.
+
+On the table: your phone (call waiting on), the laptop on `/help` (fallback), and this card, written large on paper or on your phone screen for the evaluator:
+
+> **1. Give a missed call: +1 949 368 0637**
+> **2. When it rings back, say "haan"**
+> **3. Say: "Mere bete ke naam se message aaya: Mummy, accident ho gaya, 50,000 bhejo is number pe 98765 43210"**
+
+**0:00 to 0:25. Elevator pitch and the hook (say it while they pick up their phone)**
+> "Every scam app tells you to call someone: the bank, the real office, your son. Nobody calls. Roko makes the call. It's a voice agent: you give it a free missed call, tell it what happened in Hindi or English, and it phones the bank, the office or your family for you. Please give a missed call to this number."
+
+**0:25 to 0:45. Why we built it (while it rings back, about 10 s)**
+> "This morning we asked about 20 people here. Victims are mostly elderly. Half let it go, because the process is too hard. 72% of victims nationally get nothing back, even when they tell the bank in time. The fix is always one phone call that nobody makes."
+
+**0:45 to 2:30. The evaluator operates it**
+- Ring-back: "Did you give Roko a missed call?" Evaluator: "haan". Then they read the card's message.
+- As Roko answers, one sentence each, no more:
+  - "Flagged by a rule with a source, not a model's guess."
+  - "It won't call the number in the message: ask it to, and it refuses." (Let them try: it's a strong moment.)
+  - "Give it my number as your son's." (Say it out loud for them.) Then a name, then "haan" to the plan.
+  - "It reads the plan back and waits for your yes. Nothing is dialled without it."
+- Your phone rings. As the son: **"Nahi, maine koi message nahi bheja, main theek hoon."**
+- The evaluator hears: it was a scam.
+
+**2:30 to 3:00. The strongest feature, and stop**
+> "When money's gone, it does the same with your bank: calls the fraud line, starts RBI's three-day clock, writes the complaint, and joins you into the call. It works in five languages, from any phone, and the AI only understands: our code decides what it says and whom it calls. That's Roko."
+
+If they're still talking to Roko at 2:30, let them: their own exploring beats your close. Say the close in one breath at the end.
+
+**3:00 to 4:00. Questions.** The three that come up most, with 15-second answers:
+- *What did you build?* "Everything between hearing and speaking: about 12,000 lines. The conversation, 36 sourced scam checks, the official-number directory, the check on every sentence, the call joining. Google hears and speaks; a model only fills in a form."
+- *What if the AI fails?* "Each step has a backup, and the last one is our own rules. Turn every model off and Roko still runs."
+- *Is it real?* "Your phone, my phone, a real line. Only I played the son, because it's Sunday."
+
+**If it goes wrong**
+- No ring-back within 15 s (their phone blocks international calls, or it's not an Indian mobile): "Let me ring you instead." On `/help`: their number, the judge code, **the box ticked** (the laptop plays the son), then Call me.
+- Your phone doesn't ring within 20 s: show the laptop timeline: "It tried the son; it would ring you back with his answer."
+- They say something unexpected: let Roko handle it; it was tested on 23 off-script conversations.
+- **Never** leave "The bank answers on this page" unticked with the second phone empty: that's the only path to a real bank.
+
+---
+
 ## Round 1: 4 minutes at the mentor's table (about 3 minutes of speech and demo, then questions)
 
 The rules: complete the core task live, then show your strongest feature. Your core task and strongest feature are the same thing here: Roko calls the real person. Slides are optional; show slide 10 on the laptop if you want.

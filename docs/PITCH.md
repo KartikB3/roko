@@ -15,6 +15,36 @@ Honesty lines that never change:
 
 ---
 
+## 5-minute slot, no slides: 3 minutes of demo, 2 minutes of questions
+
+Use this if there's no projector or the slot is 5 minutes. The laptop shows `/help`, turned towards the judges.
+
+**0:00. Hook while the judge dials (20 s)**
+> "Your parents get these messages every day. The only sure check is to call the real person or the real office, and they never do. Roko makes the call for you. Please give a missed call to this number: it's free." *(+1 949 368 0637)*
+> "Today is Sunday and offices are closed, so I'll answer as the son and as the bank. Roko says so on the call."
+
+**0:20. Son (70 s)**
+- The judge says "haan", then reads: "Mere bete ke naam se message aaya: Mummy, accident ho gaya, 50,000 bhejo is number pe."
+- You: "Flagged by a rule, not a guess. Watch: it refuses the number in the message." The judge gives your number, a name, then "haan".
+- Your phone rings. As the son: "Nahi, maine koi message nahi bheja."
+
+**1:30. Axis (80 s)**
+- The judge: "Haan, mere Axis account se pandrah hazaar chale gaye."
+- You, pointing at the screen: "The RBI clock: report within 3 working days and you lose nothing. The bank letter and the 1930 complaint are already drafted."
+- "Haan" to the plan. Your phone rings. As Axis: "Axis Bank, how may I help you?" Roko says one sentence and joins the judge in. As the bank: "Ma'am, I've noted the dispute and I'm blocking your card now."
+
+**2:50. One line to close (10 s)**
+> "We asked about 20 people here this morning: most victims are elderly, and half let it go because the process is too hard. Roko does the process and pulls you in only when needed."
+
+**3:00–5:00. Questions** (`docs/QA.md`). Bring in on your own if there's room:
+- "AI understands, code decides: never dials 112 or the scam's number, nothing without your yes, OTPs never reach a model. 508 tests."
+- "Someone here told us about army scams this morning; we added that rule an hour later. Try it."
+
+If time is short: stop after the son and say, "It does the same for money gone: calls the bank and joins you in."
+If no ring-back within 15 s: "Some phones block international calls." Use Call me on `/help`.
+
+---
+
 ## Round 1: 4 minutes (mentor at the table)
 
 **0:00. Hook (20 s)**

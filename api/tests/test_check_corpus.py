@@ -33,6 +33,16 @@ SCAMS = [
     ("बिजली विभाग: आज रात 9:30 बजे आपकी बिजली काट दी जाएगी। तुरंत बिजली अधिकारी से संपर्क करें 8765432109", "+918765432109", ""),
     ("आपका बैंक खाता बंद हो जाएगा, KYC अपडेट के लिए लिंक पर क्लिक करें http://kyc-bank-update.click", "", ""),
     ("SBI customer care here. Sir aapke phone pe ek OTP aaya hai woh share kar dijiye verification ke liye", "", "9123456789"),
+    # 13 Dec: family in trouble, sextortion, deposit to unfreeze, daily returns, Tamil and Bengali digital arrest
+    ("Mummy, accident ho gaya, 50,000 bhejo is number pe", "+919876543210", ""),
+    ("Papa I met with an accident, I'm in hospital. Send 30000 to this number urgently, don't tell mom", "", ""),
+    ("Maa main police station mein hoon, 20000 bhejo jaldi", "", ""),
+    ("मम्मी मेरा एक्सीडेंट हो गया है, अस्पताल में हूँ, जल्दी 25000 भेजो", "", ""),
+    ("I have your private video. Pay 10000 or I send it to all your contacts", "", ""),
+    ("RBI notice: your account is frozen. Deposit Rs 5000 to unfreeze it today", "", ""),
+    ("Earn guaranteed 3% daily returns, invest 10,000 today and withdraw anytime", "", ""),
+    ("நீங்கள் டிஜிட்டல் கைது செய்யப்பட்டுள்ளீர்கள். வீடியோ காலில் இருங்கள்", "", ""),
+    ("আপনি ডিজিটাল অ্যারেস্টে আছেন, ভিডিও কল কাটবেন না", "", ""),
 ]
 
 GENUINE = [
@@ -61,6 +71,12 @@ GENUINE = [
     ("बेटा, ट्रेन 7 बजे पहुँचेगी, स्टेशन आ जाना", "+919811122233", ""),
     ("Your OTP for Zomato is 5521. Do not share it with anyone.", "VM-ZOMATO-T", ""),
     ("Your Paytm UPI payment of Rs 230 to Chai Point was successful", "VM-PAYTMB-T", ""),
+    # near misses for the 13 Dec rules
+    ("Papa, train is late by 2 hours, will reach at 9. Send the car to the station", "+919811122233", ""),
+    ("Beta, Dadi is in hospital for a check-up, nothing serious. Call when free", "+919811122244", ""),
+    ("Your bill of Rs 12,400 at Apollo Hospital is generated. Pay at the counter or on the Apollo app.", "VM-APOLLO-S", ""),
+    ("SBI: Your account is temporarily frozen as KYC is pending. Visit your home branch with ID. SBI never asks for money to unfreeze.", "AX-SBIBNK-S", ""),
+    ("Your debit card is blocked as requested. To unblock, use the YONO app or visit your branch. -SBI", "AX-SBIBNK-S", ""),
 ]
 
 

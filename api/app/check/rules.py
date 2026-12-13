@@ -435,8 +435,8 @@ def run(f: Found) -> list[Check]:
         out.extend(upi_qr_checks(q, s))
     if re.search(r"anydesk|teamviewer|quick ?support|airdroid|rustdesk|screen ?share|स्क्रीन शेयर", s):
         out.append(Check("remote_app", "What it asks", "fail", "It asks you to install a screen-sharing app. That lets a stranger see and use your phone.", weight=2))
-    if re.search(r"digital arrest|डिजिटल अरेस्ट|ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್|డిజిటల్ అరెస్ట్", s) or (
-            re.search(r"cbi|सीबीआई|\bed\b|customs|कस्टम|police|पुलिस|ಪೊಲೀಸ್|పోలీస్", s) and re.search(r"video call|वीडियो कॉल|arrest|अरेस्ट|warrant|वारंट|ವಿಡಿಯೋ|వీడియో", s)):
+    if re.search(r"digital arrest|डिजिटल अरेस्ट|ಡಿಜಿಟಲ್ ಅರೆಸ್ಟ್|డిజిటల్ అరెస్ట్|டிஜிட்டல் (கைது|அரெஸ்ட்)|ডিজিটাল (অ্যারেস্ট|গ্রেফতার|গ্রেপ্তার)", s) or (
+            re.search(r"cbi|सीबीआई|\bed\b|customs|कस्टम|police|पुलिस|ಪೊಲೀಸ್|పోలీస్|போலீஸ்|காவல்|சிபிஐ|পুলিশ|সিবিআই", s) and re.search(r"video call|वीडियो कॉल|arrest|अरेस्ट|warrant|वारंट|ವಿಡಿಯೋ|వీడియో|வீடியோ|கைது|ভিডিও|গ্রেফতার|গ্রেপ্তার", s)):
         out.append(Check("digital_arrest", "What it claims", "fail", "Police, CBI, customs and courts never arrest anyone on a video call. There is no such thing as a digital arrest.",
                          SRC["digital_arrest"], 2))
     prize = re.search(r"lottery|लॉटरी|lucky draw|kbc|केबीसी|you have won|(number|you) won|jeet|जीत|inaam|इनाम|prize|ಲಾಟರಿ|ಬಹುಮಾನ|లాటరీ|బహుమతి", s)
@@ -448,13 +448,34 @@ def run(f: Found) -> list[Check]:
         what = "a prize" if prize else "a loan" if loan else "a job"
         out.append(Check("pay_first", "What it asks", "fail",
                          f"It promises {what} but asks you to pay first. A real prize, loan or job never costs money to collect.", weight=2))
-    if re.search(r"guaranteed.{0,20}(return|profit|income)|\d{3,}% (return|profit)|double your money|paisa double|crypto.{0,60}(return|profit|earn)|trading.{0,40}(guaranteed|vip|signals)", s):
+    if re.search(r"\d+(\.\d+)?\s?% (daily|per day|every day|a day|roz|रोज़|रोज)|daily (return|profit)s? of|roz ka \d+\s?%|guaranteed.{0,20}(return|profit|income)|\d{3,}% (return|profit)|double your money|paisa double|crypto.{0,60}(return|profit|earn)|trading.{0,40}(guaranteed|vip|signals)", s):
         out.append(Check("investment", "What it offers", "fail",
                          "It promises guaranteed or huge returns. No real investment can guarantee them; these groups take deposits and vanish.", weight=2))
     if re.search(r"new number|naya number|नया नंबर|नवीन नंबर|phone (got |was )?(lost|stolen|broke)|phone (kho|chori|toot)|फ़ोन (खो|चोरी)|फोन (खो|चोरी)", s) and \
             re.search(r"send|bhej|भेज|transfer|gpay|google pay|phonepe|paytm|upi|₹|\brs\b|paise|पैसे|money", s):
         out.append(Check("new_number", "What it asks", "fail",
                          "Someone says they're family or a friend on a new number and asks for money. Call them on the number you already have before sending anything.", weight=2))
+    money_ask = r"send|bhej|भेज|transfer|gpay|google pay|phonepe|paytm|upi|₹|\brs\b|\d{4,}|\d{1,3},\d{3}|paise|पैसे|money|ಹಣ|ಕಳುಹಿಸ|డబ్బు|పంప|பணம்|அனுப்ப|টাকা|পাঠা"
+    if re.search(r"\b(mummy|mumma|mom|maa|papa|dad|daddy|beta|beti|bhai|bhaiya|didi|son|daughter|brother|sister|uncle|aunty)\b|"
+                 r"मम्मी|माँ|मां|पापा|बेटा|बेटी|भैया|भाई|दीदी|आई|बाबा|ಅಮ್ಮ|ಅಪ್ಪ|ಮಗ|అమ్మ|నాన్న|కొడుకు|அம்மா|அப்பா|மகன்|মা|বাবা|ছেলে", s) and \
+            re.search(r"accident|hospital|police station|thane|thana|lock.?up|jail|arrested|emergency|operation|"
+                      r"एक्सीडेंट|दुर्घटना|अस्पताल|हॉस्पिटल|थाने|थाना|पुलिस स्टेशन|जेल|अपघात|दवाखान|ರಸ್ತೆ ಅಪಘಾತ|ಅಪಘಾತ|ಆಸ್ಪತ್ರೆ|ಠಾಣೆ|"
+                      r"ప్రమాదం|ఆసుపత్రి|హాస్పిటల్|స్టేషన్|விபத்து|மருத்துவமனை|ஸ்டேஷன்|দুর্ঘটনা|হাসপাতাল|থানা", s) and re.search(money_ask, s):
+        out.append(Check("family_emergency", "What it claims", "fail",
+                         "Someone says they're your family in trouble (an accident, hospital, police station) and asks for money. "
+                         "This is a common scam: call that person on the number you already have before sending anything.", weight=2))
+    if re.search(r"(private|nude|intimate|obscene|personal|mms).{0,12}(video|photo|pic|clip)|अश्लील|प्राइवेट (वीडियो|फोटो)|न्यूड|"
+                 r"video (viral|leak)|(viral|leak|upload).{0,20}(video|photo)|वीडियो वायरल", s) and \
+            re.search(r"pay|send|bhej|भेज|transfer|₹|\brs\b|\d{4,}|contacts|family|सबको|viral|वायरल|leak|upload", s):
+        out.append(Check("sextortion", "What it threatens", "fail",
+                         "It threatens to share a private video or photo unless you pay. Don't pay: paying never ends it. "
+                         "Report it at cybercrime.gov.in or on 1930; you are not the one in trouble.", weight=2))
+    if re.search(r"unfreeze|un-?freeze|unblock|reactivat|re-?activat|अनफ्रीज|फ्रीज हटा|फ्रीज़ हटा|चालू कर|खाता खोल", s) and \
+            re.search(r"deposit|pay|fee|charge|jama|जमा|transfer|भेज|bhej|₹|\brs\b|\d{4,}", s) and \
+            re.search(r"rbi|आरबीआई|reserve bank|frozen|freeze|फ्रीज|blocked|suspend|बंद|account|खाता", s):
+        out.append(Check("unfreeze_deposit", "What it asks", "fail",
+                         "It asks you to pay or deposit money to unfreeze an account. RBI and banks never ask for a deposit to unfreeze anything: "
+                         "a frozen account is sorted out at your branch, for free.", weight=2))
     if re.search(r"task|like (and|&) subscribe|youtube like|rating task|part.?time job|work from home.{0,30}(earn|₹|rs)|daily income", s) and re.search(
             r"earn|kamao|कमाओ|₹|rs\.?|income|commission", s):
         out.append(Check("task_job", "What it offers", "fail", "Paid 'tasks' like liking videos are a known trap: small payouts first, then you're asked to invest and the money is gone.", weight=2))

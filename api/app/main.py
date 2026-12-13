@@ -107,10 +107,12 @@ async def health(request: Request, visitor: Optional[str] = None) -> dict:
         "version": VERSION,
         "mode": mode(),
         "providers": {
-            "stt": {"live": settings.has_stt, "chain": (
-                (["wispr"] if settings.wispr_api_key else [])
-                + ([settings.stt_model, settings.stt_fallback_model] if settings.gemini_api_key else [])
-                + (["cloud-speech"] if settings.google_tts_api_key else [])) if settings.has_stt else ["browser (Web Speech API)"]},
+            "stt": {"live": settings.has_stt, "chain": [
+                n for p in settings.stt_order.split(",") for n in (
+                    (["wispr"] if settings.wispr_api_key else []) if p.strip() == "wispr" else
+                    (["google-cloud-speech"] if settings.google_tts_api_key else []) if p.strip() == "cloud" else
+                    ([settings.stt_model, settings.stt_fallback_model] if settings.gemini_api_key else []) if p.strip() == "gemini" else [])
+            ] if settings.has_stt else ["browser (Web Speech API)"]},
             "nlu": {"live": settings.has_nlu, "chain": ([settings.nlu_model] if settings.anthropic_api_key else [])
                     + ([settings.nlu_fallback_model] if settings.gemini_api_key else []) + ["rules"]},
             "tts": {"live": settings.has_tts, "chain": [settings.tts_voice, settings.tts_fallback_voice] if settings.has_tts
@@ -792,6 +794,11 @@ async def media_file(token: str) -> Response:
 @app.post("/twilio/voice")
 async def twilio_voice(request: Request) -> Response:
     return await twilio.voice_webhook(request, db)
+
+
+@app.post("/twilio/missed")
+async def twilio_missed(request: Request) -> Response:
+    return await twilio.missed_webhook(request)
 
 
 @app.websocket("/twilio/stream")

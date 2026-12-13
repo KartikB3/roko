@@ -51,6 +51,7 @@ export default function Home() {
               <span className="callbox-k">{d.hero.callRoko}</span>
               <a className="callbox-num" href={`tel:${ROKO_NUMBER.tel}`}>{ROKO_NUMBER.display}</a>
               <Link className="btn primary big" href="/help">{d.hero.callYou}</Link>
+              <span className="callbox-note">{d.hero.usNote}</span>
             </div>
             <div className="callbox-qr">
               <QR label={d.hero.qr} />

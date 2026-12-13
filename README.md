@@ -1,6 +1,6 @@
 # Roko: every scam app tells you to call someone. Roko makes the call.
 
-Roko is a voice assistant for India. You tell it, in Hindi, Marathi, Kannada, Telugu or English, what happened: a message you're not sure about, money that just left your account, wages someone owes you, a threat. Roko checks what it can in code, then **phones the right real number for you**: the bank's fraud desk, the company that supposedly sent the message, your employer, your family. It dials only after you say yes, says it's an AI in its first sentence, and every sentence it speaks is checked by code before it's said.
+Roko is a voice assistant for India. You tell it, in Hindi, Marathi, Kannada, Telugu or English (Tamil and Bengali in beta), what happened: a message you're not sure about, money that just left your account, wages someone owes you, a threat. Roko checks what it can in code, then **phones the right real number for you**: the bank's fraud desk, the company that supposedly sent the message, your employer, your family. It dials only after you say yes, says it's an AI in its first sentence, and every sentence it speaks is checked by code before it's said.
 
 > **Judges, start here (2 minutes)**
 > 1. **Call Roko:** +1 984 333 5620 (a US number for now, so it rings as international). Or open [`/help`](https://roko-five.vercel.app/help) → **Call me**, type your mobile, and Roko rings you.
@@ -27,7 +27,7 @@ Roko is a voice assistant for India. You tell it, in Hindi, Marathi, Kannada, Te
 | Criterion | Evidence |
 | --- | --- |
 | **Build depth (50%)**: logic, data and fallbacks beyond the APIs | **AI understands, code decides.** A state machine picks every step ([`help/flow.py`](api/app/help/flow.py)); the model only fills fixed fields. A [guard](api/app/outcall/guard.py) checks every sentence before it's spoken: no paying, no agreeing, no OTP/PIN, no digits the person didn't approve. A [rule book with sources](api/app/check/rules.py), [live lookups](api/app/check/live.py), a [directory of 26 official numbers](api/app/data/directory.json) each read on the organisation's own site with the date, a [phone-menu reader](api/app/outcall/ivr.py) that presses keys, call joining ([`bridge.py`](api/app/bridge.py)), and money limits on every call ([`phonebudget.py`](api/app/phonebudget.py)). Every model has a fallback, and the last one is always rules. |
-| **Live reliability (20%)**: off-script | **465 automated tests**; **23 of 23** scripted off-script conversations end without a dead end ([`scripts/offscript.py`](api/scripts/offscript.py)); a sanity corpus of 26 real scams (all caught) and 25 genuine messages (none called a scam). **Held-out score** ([`docs/HELDOUT.md`](docs/HELDOUT.md)): two sets written before they were run. On the latest, unseen until scored, 22 of 24 scams were caught and 2 of 16 genuine messages wrongly flagged. Both sets now pass in full as regression tests. `/proof` shows live counts and every failure. |
+| **Live reliability (20%)**: off-script | **498 automated tests**; **23 of 23** scripted off-script conversations end without a dead end ([`scripts/offscript.py`](api/scripts/offscript.py)); a sanity corpus of 35 real scams (all caught) and 30 genuine messages, including near misses (none called a scam). **Held-out score** ([`docs/HELDOUT.md`](docs/HELDOUT.md)): two sets written before they were run. On the latest, unseen until scored, 22 of 24 scams were caught and 2 of 16 genuine messages wrongly flagged. Both sets now pass in full as regression tests. `/proof` shows live counts and every failure. |
 | **Voice-first (15%)** | The core task is a phone call, both ways: Roko rings you, and you can ring Roko. Barge-in, a silence ladder, Hindi numbers as people say them ("pandrah hazaar", "do lakh"), OTP read-outs stopped mid-sentence. |
 | **User fit (15%)** | People who'd rather talk than tap, at the moment of doubt or loss: a parent who got a "your power will be cut tonight" SMS, a shopkeeper who just saw ₹15,000 leave their account. Voice wins because they're panicking, and because the real office is a phone number. |
 | **Problem and market** | ₹22,495 crore reported lost to financial fraud in 2025 across 24 lakh complaints; 3.24 crore calls to 1930. Sources in the [deck](docs/Roko-deck.pdf). |
@@ -56,6 +56,11 @@ Roko is a voice assistant for India. You tell it, in Hindi, Marathi, Kannada, Te
 | Website | Next.js on Vercel | Vercel | |
 
 A phone call costs about ₹9 in this prototype (US number) and ₹2.4–6 in production in India; a typed message check costs almost nothing. Details: [docs/COSTS.md](docs/COSTS.md).
+
+**New on 13 Dec.**
+- **Ask the real person.** A message that claims to be family in trouble ("Mummy, accident ho gaya, 50,000 bhejo") is flagged, and Roko offers to call that person on the number you already have (never the number in the message) and ask one question: did you send this? "No, I'm fine" means it was a scam.
+- **Five more scam rules:** family in trouble plus money, sextortion, "deposit to unfreeze" in RBI's name, guaranteed daily returns, digital arrest in Tamil and Bengali.
+- **Missed call, free ring-back.** A missed call to Roko's second number is refused unanswered (nobody is billed), and Roko rings back once a day, asking first "did you just give Roko a missed call?".
 
 **Known limits.** The number is American: calls show as international, and it can't dial Indian toll-free or short codes (MSEDCL's 1912), so live calls reach SBI, HDFC, ICICI, Axis and Flipkart today. Next: an Indian number (Exotel or Plivo). Bank agents may not discuss an account with an AI; Roko then joins you in or tells you whom to call. Kannada, Telugu and Marathi lines were machine-written and reviewed by the builder.
 

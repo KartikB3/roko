@@ -883,3 +883,7 @@ main.how { max-width: 1240px; margin: 0 auto; padding: 48px 32px 80px; }
   .world, .world > *, .j-card, .j-stamp { transition: none !important; }
   .j-arc path { animation: none !important; }
 }
+
+/* 13 Dec: the US-number note under Call me; a fade that says the phone nav scrolls sideways */
+.callbox-note { display: block; font-size: 14px; color: var(--carbon); margin-top: 6px; }
+@media (max-width: 900px) { .nav nav { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); padding-right: 24px; } }

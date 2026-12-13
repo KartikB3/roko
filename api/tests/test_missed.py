@@ -1,0 +1,66 @@
+"""Missed call, free ring-back: refused unanswered, rung back once a day, nothing before a yes."""
+import asyncio
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import twilio
+from app.config import settings
+from app.db import DB
+from app.help import cases as C
+
+
+@pytest.fixture
+def rang(monkeypatch, tmp_path):
+    C.init(DB(tmp_path / "m.db"))
+    monkeypatch.setattr(settings, "twilio_auth_token", "")
+    monkeypatch.setattr(settings, "missed_calls", True)
+    monkeypatch.setattr(settings, "missed_delay_s", 0.0)
+    calls = []
+
+    async def fake_call_me(phone, **kw):
+        calls.append((phone, kw))
+        return "cm-x"
+    monkeypatch.setattr(twilio, "call_me", fake_call_me)
+    return calls
+
+
+def post(client, frm):
+    return client.post("/twilio/missed", data={"From": frm, "CallSid": "CA1"})
+
+
+def test_missed_call_is_refused_and_rung_back_once(rang):
+    from app.main import app
+    with TestClient(app) as client:
+        r = post(client, "+919812312345")
+        assert r.status_code == 200 and "<Reject" in r.text and "<Connect" not in r.text
+        post(client, "+919812312345")                 # twice the same day: one ring-back
+        post(client, "+14155550100")                  # not an Indian mobile: never
+        post(client, "+911123456789")                 # a landline: never
+        asyncio.run(asyncio.sleep(0.05))
+    assert [c[0] for c in rang] == ["+919812312345"] and rang[0][1]["missed"] is True
+
+
+def test_missed_calls_off_still_refuses_and_never_rings(rang, monkeypatch):
+    monkeypatch.setattr(settings, "missed_calls", False)
+    from app.main import app
+    with TestClient(app) as client:
+        assert "<Reject" in post(client, "+919812312345").text
+    assert rang == []
+
+
+async def test_ring_back_asks_first_and_stops_on_no(tmp_path):
+    from tests.test_help import Help
+    h = Help(tmp_path)
+    h.case.details["missed_call"] = True
+    await h.flow.start()
+    assert h.says() == ["P_MISSED_ASK"]
+    assert await h.turn("nahi, maine koi call nahi kiya") == ["P_MISSED_BYE"] and h.flow.ended
+
+
+async def test_ring_back_on_yes_starts_the_help_line(tmp_path):
+    from tests.test_help import Help
+    h = Help(tmp_path)
+    h.case.details["missed_call"] = True
+    await h.flow.start()
+    assert await h.turn("haan") == ["P_GREET"] and h.flow.state == "STORY"

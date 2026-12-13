@@ -26,6 +26,18 @@ const SCENARIOS: Scenario[] = [
     office: [],
   },
   {
+    // No office lines: the practice agent answers as the son, with a voice.
+    name: "Son in trouble? (ask the real person)",
+    lang: "hi",
+    person: [
+      "Mere bete ke naam se message aaya hai: Mummy, accident ho gaya, 50,000 bhejo is number pe 98765 43210",
+      "Mera beta hai, uska number 98123 12345 hai",
+      "Sunita",
+      "Haan, call karo",
+    ],
+    office: [],
+  },
+  {
     name: "Fake electricity SMS (MSEDCL)",
     lang: "hi",
     person: [
@@ -259,9 +271,11 @@ export default function HelpPage() {
           ) : null}
         {agentLines.length ? (
           <section className="agent-call stage">
-            <h3>Roko&apos;s call to the bank <span className="pill">practice bank agent · simulated</span></h3>
+            {agentLines.some((l) => l.family)
+              ? <h3>Roko&apos;s call to your family <span className="pill">practice family member · simulated</span></h3>
+              : <h3>Roko&apos;s call to the bank <span className="pill">practice bank agent · simulated</span></h3>}
             {agentLines.map((l, i) => (
-              <div key={i} className={`oline ${l.who}`}><div className="who">{l.who === "roko" ? "Roko (AI)" : "Bank (practice agent)"}</div><div className="txt">{l.text}</div></div>
+              <div key={i} className={`oline ${l.who}`}><div className="who">{l.who === "roko" ? "Roko (AI)" : l.family ? "Family member (practice)" : "Bank (practice agent)"}</div><div className="txt">{l.text}</div></div>
             ))}
           </section>
         ) : null}

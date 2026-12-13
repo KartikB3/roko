@@ -87,6 +87,13 @@ FAMILY_YES = ["call karta", "call karti", "call karunga", "call karungi", "क�
 FAMILY_NO = ["can't", "cannot", "busy", "बिज़ी", "बिजी", "bahar hoon", "बाहर हूँ", "nahi kar sakta", "नहीं कर सकता",
              "nahi kar sakti", "नहीं कर सकती", "nahi aa sakta", "नहीं आ सकता"]
 
+# "Did you send a message asking for money?" No means it was a scam.
+CHECK_NO = ["didn't send", "did not send", "didnt send", "not me", "wasn't me", "was not me", "i'm fine", "i am fine", "im fine",
+            "i'm okay", "i am okay", "i'm ok", "all good", "nahi bheja", "nahin bheja", "नहीं भेजा", "नही भेजा", "maine nahi", "मैंने नहीं",
+            "मैने नहीं", "theek hoon", "thik hoon", "ठीक हूँ", "ठीक हूं", "scam", "fraud", "फ्रॉड", "फ़्रॉड", "mera nahi", "मेरा नहीं",
+            "कोई मैसेज नहीं", "koi message nahi", "no message", "never sent", "पाठवला नाही", "मी ठीक आहे", "बरा आहे"]
+CHECK_YES = ["i sent", "yes i did", "i did send", "maine bheja", "मैंने भेजा", "मैने भेजा", "haan bheja", "हाँ भेजा", "मी पाठवला"]
+
 REF_WORDS = r"(ref|reference|complaint|ticket|docket|token|request|srn|sr no|रेफ़रेंस|रेफरेंस|रेफ्रेंस|शिकायत|कंप्लेंट|टिकट|नंबर|number|क्रमांक)"
 
 _WEEKDAYS = {
@@ -203,6 +210,17 @@ def hear_rules(text: str, purpose: str, now: datetime) -> Heard:
     elif _has(s, ASK_PAY) and purpose != "verify":
         h.act = "pay"
 
+    if purpose == "family_check":
+        if _has(s, CHECK_NO):
+            h.answer = "no"
+        elif _has(s, CHECK_YES) or _head_yes_no(s) == "yes":
+            h.answer = "yes"
+        elif _head_yes_no(s) == "no":
+            h.answer = "no"
+        if h.answer == "unclear" and _has(s, HOLD):
+            h.act = h.act or "hold"
+        return h
+
     if purpose == "family":
         if _has(s, FAMILY_NO):
             h.answer = "no"
@@ -254,6 +272,7 @@ SYSTEM = """You read one reply from a person at an office (a utility, a bank, an
 - purpose "verify": Roko asked whether a bill, notice or pending KYC exists, or whether the office sends a kind of message. answer "no" if it does not exist or the office says the message is not theirs; "yes" if it exists; "need_person" if they will only speak to the account holder; "unclear" otherwise.
 - purpose "wages": answer "promised" with promised_date (YYYY-MM-DD) if they say when they will pay; "paid" if they say it is already paid; "refused" if they won't; "unclear" otherwise.
 - purpose "family": answer "yes" if they will call or go to the person now; "no" if they can't.
+- purpose "family_check": Roko asked whether they sent a message asking for money. answer "no" if they didn't send it, or say they're fine and it wasn't them; "yes" if they did send it; "unclear" otherwise.
 - act: "hold" if they ask Roko to wait, "who" if they ask who is calling, "pay" if they ask Roko to pay, "secret" if they ask for an OTP, PIN, password or ID number; else "none".
 - amount_inr and reference: only digits actually said. Never invent.
 - gloss_en: a short faithful English translation."""
@@ -266,7 +285,7 @@ SCHEMA = {"type": "object", "properties": {
     "required": ["answer", "act", "language", "gloss_en"]}
 
 ALLOWED = {"verify": {"no", "yes", "need_person", "unclear"}, "wages": {"promised", "refused", "paid", "unclear"},
-           "family": {"yes", "no", "unclear"}, "fraud": {"need_person", "unclear"}}
+           "family": {"yes", "no", "unclear"}, "family_check": {"yes", "no", "unclear"}, "fraud": {"need_person", "unclear"}}
 
 
 def check_model(data: dict, text: str, purpose: str, now: datetime, base: Heard, source: str) -> Heard:

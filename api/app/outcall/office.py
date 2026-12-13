@@ -238,7 +238,7 @@ class OfficeCall:
             if self.plan.purpose == "fraud":
                 await self._greet()
                 return
-            h = await hear(text, self.plan.purpose, self.plan.question_en, self.case.now())
+            h = await hear(text, "family_check" if self.plan.qkind == "family_check" else self.plan.purpose, self.plan.question_en, self.case.now())
             await self._greet()
             if h.act in ("secret", "who") or h.answer not in (None, "unclear"):
                 await self._decide(text, h)     # they opened with something that needs an answer (an OTP ask, "who is this?")
@@ -366,7 +366,7 @@ class OfficeCall:
                 await self._menu(text)
                 return
             now = self.case.now()
-            h = await hear(text, self.plan.purpose, self.plan.question_en, now)
+            h = await hear(text, "family_check" if self.plan.qkind == "family_check" else self.plan.purpose, self.plan.question_en, now)
             if h.language in ("hi", "en") and h.language != self.lang and len(text.split()) >= 3:
                 self.lang = h.language
             entry = {"who": "office", "text": text, "gloss": h.gloss_en, "answer": h.answer, "act": h.act,

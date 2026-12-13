@@ -536,6 +536,9 @@ LANGS = ("hi", "en", "mr", "kn", "te", "ta", "bn")
 
 from ..check.lines import CHECK_LINES  # noqa: E402
 LINES.update(CHECK_LINES)
+from .lines_kin import K_LINES, K_QUESTION  # noqa: E402   ask the real person
+LINES.update(K_LINES)
+QUESTIONS["family_check"] = K_QUESTION
 SOUTH_LANGS = ("kn", "te")
 EN_FALLBACK = ("kn", "te", "ta", "bn")   # Tamil and Bengali (beta): missing lines fall back to English   # fall back to English: Hindi is no help to a Kannada or Telugu speaker
 

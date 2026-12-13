@@ -8,6 +8,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import logging
 import secrets
 import time
@@ -66,6 +67,40 @@ async def voice_webhook(request: Request, db: DB) -> Response:
                   f'</Stream></Connect>')
 
 
+MOBILE_IN = re.compile(r"^\+91[6-9]\d{9}$")
+
+
+async def missed_webhook(request: Request) -> Response:
+    """A missed call to the missed-call number. Always refused unanswered (<Reject> first: Twilio doesn't
+    answer and doesn't bill it). Then, for a +91 mobile and at most once a number a day, Roko rings back
+    and asks first whether they just gave a missed call; nothing happens before a yes."""
+    form = dict((await request.form()).items())
+    if settings.twilio_auth_token:
+        url = f"{settings.public_base_url}/twilio/missed"
+        if not _valid_signature(url, {k: str(v) for k, v in form.items()}, request.headers.get("X-Twilio-Signature", "")):
+            log.warning("rejected missed-call webhook with a bad signature")
+            return Response(status_code=403)
+    caller = str(form.get("From", ""))
+    if settings.missed_calls and MOBILE_IN.match(caller):
+        from .help import cases as C
+        day = C.now_ist().strftime("%Y-%m-%d")
+        key = "missed:" + caller
+        if C.count_outcall(key, day) < 1 and not budget.phone_blocked():
+            C.add_outcall(key, day)
+            asyncio.create_task(_ring_back(caller))
+        else:
+            log.info("missed call: already rung back today, or calls are paused")
+    return _twiml('<Reject reason="busy"/>')
+
+
+async def _ring_back(caller: str) -> None:
+    await asyncio.sleep(settings.missed_delay_s)
+    try:
+        await call_me(caller, language="hi", missed=True)
+    except Exception as e:      # over budget, or Twilio refused: nothing was dialled
+        log.warning("missed-call ring-back not placed: %s", repr(e)[:160])
+
+
 async def media_stream(ws: WebSocket) -> None:
     await ws.accept()
     stream_sid: Optional[str] = None
@@ -122,7 +157,10 @@ async def media_stream(ws: WebSocket) -> None:
                 if session.case:
                     # Call me came after a one-time code (or the judge code): real numbers, incl. ones the
                     # person gives. A call into Roko's number: only the checked directory.
-                    session.case.details["live"] = "all" if extra.get("callme") else "offices"
+                    # A missed-call ring-back proves only that someone called from the number: directory only.
+                    session.case.details["live"] = "all" if extra.get("callme") and not extra.get("missed") else "offices"
+                    if extra.get("missed"):
+                        session.case.details["missed_call"] = True
                 if session.case and extra.get("callme") and extra.get("language", "hi") != "hi":
                     # The person picked this language: keep it, don't follow the transcriber's guesses.
                     session.case.details["lang_locked"] = True
@@ -186,7 +224,8 @@ def _stream_twiml(token: str, caller: str) -> str:
 
 
 async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Optional[str] = None,
-                  office_browser: bool = False, shield: bool = False, name: str = "", visitor: Optional[str] = None) -> str:
+                  office_browser: bool = False, shield: bool = False, name: str = "", visitor: Optional[str] = None,
+                  missed: bool = False) -> str:
     """Ring the person's phone; when they answer, the help line starts. Returns a reference."""
     from .http import client
     from . import phonebudget
@@ -196,7 +235,7 @@ async def call_me(phone_e164: str, *, language: str = "hi", office_phone: Option
     # Twilio may take up to a minute to connect the stream after the person answers.
     _tokens[token] = (time.time() + 180, phone_e164,
                       {"callme": True, "ref": ref, "language": language, "office_phone": office_phone, "office_browser": office_browser,
-                       "shield": shield, "name": name, "visitor": visitor})
+                       "shield": shield, "name": name, "visitor": visitor, "missed": missed})
     CALLME[ref] = {"status": "queued", "call_id": None, "case_id": None, "created": time.time()}
     data = {"To": phone_e164, "From": settings.twilio_number, "Twiml": _stream_twiml(token, phone_e164),
             "StatusCallback": f"{settings.public_base_url}/twilio/callme-status?ref={ref}",

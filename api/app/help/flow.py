@@ -31,6 +31,15 @@ log = logging.getLogger("roko.help")
 
 Emit = Callable[[str, dict], Awaitable[None]]
 
+
+def family_scam(text: str) -> bool:
+    """The family-in-trouble pattern of the message checker, on what the person said."""
+    from ..check.rules import extract, run
+    try:
+        return any(c.id == "family_emergency" and c.status == "fail" for c in run(extract(text)))
+    except Exception:
+        return False
+
 QKIND_FOR_KIND = {
     "electricity": ("pending_dues", "sender_general"),
     "bank": ("kyc", "kyc_general"),
@@ -104,7 +113,7 @@ class HelpFlow:
 
     def expecting_for_nlu(self) -> Optional[str]:
         return {"R_FACT": "fact", "R_NAME": "name", "W_NAME": "name", "T_NAME": "name", "W_EMPLOYER": "employer",
-                "W_PHONE": "employer_phone", "T_FAMILY": "family", "T_NUMBER": "family", "T_SAFETY": "ongoing",
+                "W_PHONE": "employer_phone", "T_FAMILY": "family", "T_NUMBER": "family", "K_FAMILY": "family", "T_SAFETY": "ongoing",
                 "CONSENT": "consent", "RETRY_CONSENT": "consent", "F_NAME": "name"}.get(self.state)
 
     async def emit(self, kind: str, payload: dict) -> None:
@@ -138,10 +147,29 @@ class HelpFlow:
     # ---------- entry points ----------
 
     async def start(self) -> None:
+        if self.case.details.get("missed_call"):
+            # A ring-back after a missed call: first make sure this person really gave it.
+            await self.set_state("MISSED")
+            await self.say("P_MISSED_ASK", ask=True)
+            await self.push_case()
+            return
         await self.set_state("GREET")
         await self.say("P_GREET", ask=True)
         await self.set_state("STORY")
         await self.push_case()
+
+    async def _in_missed(self, text: str, said: Said) -> None:
+        if said.yes_no == "yes":
+            self.case.log("Confirmed they gave Roko a missed call")
+            await self.say("P_GREET", ask=True)
+            await self.set_state("STORY")
+            return
+        if said.yes_no == "no" or self._try("missed") >= 2:
+            self.case.log("Ring-back after a missed call: not confirmed, ended")
+            await self.say("P_MISSED_BYE")
+            await self.end("not_confirmed")
+            return
+        await self.say("P_MISSED_ASK", ask=True)
 
     async def on_said(self, text: str, said: Said) -> None:
         if self.ended:
@@ -266,6 +294,8 @@ class HelpFlow:
         sit = said.situation
         if not sit and pay_first(text):
             sit = "is_this_real"
+        if sit in (None, "threatened", "money_gone") and family_scam(text):
+            sit = "is_this_real"        # "Mummy, accident ho gaya, paise bhejo": a message to check, then ask the real person
         if not sit:
             if said.office_id or said.kind:
                 sit = "is_this_real"
@@ -331,6 +361,9 @@ class HelpFlow:
             self.case.log("Scam by rule: " + "; ".join(c.detail for c in report.checks if c.status == "fail"))
             await self.say("P_CHECK_SCAM", reasons=reasons or L.line("P_SCAM_NEXT", self.lang))
             await self.tell_family(report, reds)
+            if any(c.id in ("family_emergency", "new_number") and c.status == "fail" for c in report.checks):
+                await self.offer_family_check(report)
+                return True
             if any(c.id == "call_mobile" for c in reds):
                 self.case.details["number_said"] = True
             entry = self._entry_for(report, said)
@@ -635,7 +668,7 @@ class HelpFlow:
             await self.say(key, **kw)
         if purpose == "verify":
             await self.sms_verdict(v)
-        if purpose == "family" and v.get("answer") != "yes" and self._try("family_round") < 2:
+        if purpose == "family" and v.get("answer") != "yes" and not c.details.get("family_check") and self._try("family_round") < 2:
             await self.set_state("T_FAMILY")
             return
         await self.after()
@@ -753,11 +786,7 @@ class HelpFlow:
         calls together and step out. Falls back to the usual answer if joining fails."""
         oc, c = self.office_call, self.case
         if purpose == "family":
-            rel = c.details.get("relation") or "family"
-            words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else L.pick({"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती",
-                                                       "kn": L.word("family_member", "kn"), "te": L.word("family_member", "te")}, lng))
-                     for lng in L.LANGS}
-            await self.say("T_JOINING", relation=words)
+            await self.say("K_JOINING" if c.details.get("family_check") else "T_JOINING", relation=self.rel_words())
         elif purpose == "fraud":
             await self.say("P_JOIN_BANK", office=c.plan.office_name if c.plan else "")
         else:
@@ -1195,7 +1224,66 @@ class HelpFlow:
         self.case.details["first_name"] = said.name or ""
         await self.plan_family()
 
+    # ---------- ask the real person ("Mummy, accident ho gaya, paise bhejo") ----------
+    #
+    # The message claims to be family in trouble. Roko offers to call that person on the number
+    # the person already has (never a number from the message) and ask one yes/no question:
+    # did you send a message asking for money? The usual plan, yes, dialer and guard apply.
+
+    async def offer_family_check(self, report) -> None:
+        d = self.case.details
+        d["family_check"] = True
+        d.pop("relation", None)
+        d.pop("family_phone", None)
+        d["message_numbers"] = sorted({re.sub(r"\D", "", p)[-10:] for p in report.found.phones} |
+                                      ({d["message_number"][-10:]} if d.get("message_number") else set()))
+        self.case.log("Family-in-trouble message: offered to call the real person on their own number")
+        await self.decide("Family-in-trouble scam pattern: offer to ask the real person, never on the message's number")
+        await self.say("K_OFFER", ask=True)
+        await self.set_state("K_FAMILY")
+
+    async def _in_k_family(self, text: str, said: Said) -> None:
+        d = self.case.details
+        if said.yes_no == "no" and not said.phone and not said.relation:
+            await self.say("K_DECLINED")
+            await self.after()
+            return
+        if said.relation:
+            d["relation"] = said.relation
+        if said.phone and said.phone[-10:] in d.get("message_numbers", []):
+            await self.decide("Refused: that number came from the scam message")
+            await self.say("K_NOT_THAT_NUMBER", ask=True)
+            return
+        if said.phone:
+            d["family_phone"] = said.phone
+        if not said.relation and not said.phone and said.yes_no != "yes":
+            if self._try("family_check") >= 3:
+                await self.say("K_DECLINED")
+                await self.after()
+                return
+            await self.say("P_UNCLEAR", ask=True)
+            return
+        if not d.get("relation"):
+            await self.say("K_ASK_WHO", ask=True)
+            return
+        if not d.get("family_phone"):
+            await self.say("K_ASK_NUMBER", ask=True, relation=self.rel_words())
+            return
+        if not d.get("first_name"):
+            await self.ask_name("T_NAME")
+            return
+        await self.plan_family()
+
+    def rel_words(self) -> dict:
+        rel = self.case.details.get("relation") or "family"
+        return {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else L.pick({"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती",
+                                                   "kn": L.word("family_member", "kn"), "te": L.word("family_member", "te")}, lng))
+                for lng in L.LANGS}
+
     async def plan_family(self) -> None:
+        if self.case.details.get("family_check"):
+            await self.plan_family_check()
+            return
         d = self.case.details
         rel = d.get("relation") or "family"
         phone = d.get("family_phone") or ""
@@ -1215,7 +1303,33 @@ class HelpFlow:
                       person_lang=self.lang)
         await self.propose(plan, "T_PLAN", relation=rel_words, phone=spoken_phone(phone))
 
+    async def plan_family_check(self) -> None:
+        d = self.case.details
+        phone = d.get("family_phone") or ""
+        name = d.get("first_name") or ""
+        who = name or "someone in your family"
+        q = {lng: L.question("family_check", lng, name=name or ("someone in your family" if lng == "en" else
+                             L.word("someone_in_family", lng) if lng in L.SOUTH_LANGS else "आपके परिवार के सदस्य"))
+             for lng in L.LANGS}
+        words = self.rel_words()
+        plan = C.Plan(purpose="family", qkind="family_check", office_id=None, office_name=words["en"],
+                      number_display=masked_phone(phone), dial=phone, first_name=name or who, facts={},
+                      question_en=q["en"], question_hi=q["hi"], question_local=L.pick(q, self.lang),
+                      person_lang=self.lang)
+        await self.propose(plan, "K_PLAN", relation=words, phone=spoken_phone(phone))
+
     def family_lines(self, v: dict) -> list[tuple[str, dict]]:
+        if self.case.details.get("family_check"):
+            words = self.rel_words()
+            ans = v.get("answer")
+            if ans == "no":
+                self.case.status = "closed"
+                self.case.log("The real person says they sent no such message: it was a scam")
+                return [("K_SAFE", {"relation": words})]
+            if ans == "yes":
+                self.case.log("The real person says they did send it")
+                return [("K_SENT", {"relation": words})]
+            return [("K_UNSURE", {"relation": words})]
         rel = self.case.details.get("relation") or "family"
         words = {lng: (L.relation_word(rel, lng) if rel in L.RELATIONS else L.pick({"hi": "परिवार के सदस्य", "en": "family member", "mr": "कुटुंबातील व्यक्ती",
                                                        "kn": L.word("family_member", "kn"), "te": L.word("family_member", "te")}, lng))

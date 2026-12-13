@@ -96,6 +96,10 @@ class Settings:
     twilio_balance_floor_usd: float = field(default_factory=lambda: _float("TWILIO_BALANCE_FLOOR_USD", 3))
     twilio_balance_required: bool = field(default_factory=lambda: _env("TWILIO_BALANCE_REQUIRED") == "1")
     inbound_calls: bool = field(default_factory=lambda: _env("INBOUND_CALLS") == "1")
+    # A missed call to a second Twilio number (webhook /twilio/missed) is refused unanswered, so nobody
+    # is billed, and Roko rings the caller back: +91 mobiles only, once a number a day.
+    missed_calls: bool = field(default_factory=lambda: _env("MISSED_CALLS") == "1")
+    missed_delay_s: float = field(default_factory=lambda: _float("MISSED_DELAY_S", 8.0))
     # A person's phone for hand-overs ("officer se baat karao", console take-over). Phone calls only.
     handoff_number: str = field(default_factory=lambda: _env("HANDOFF_NUMBER"))
     # Which flow a phone caller gets: "help" (Roko checks with the office for you; money already

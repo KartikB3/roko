@@ -684,3 +684,69 @@ async def test_marathi_dont_know_and_ho(tmp_path):
     assert parse("माहित नाही", expecting="fact").unknown
     said = parse("हो", expecting="name")
     assert not said.name
+
+
+# ---------- ask the real person (13 Dec) ----------
+
+async def test_family_in_trouble_message_offers_to_ask_the_real_person(tmp_path):
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("Mummy, accident ho gaya, 50,000 bhejo is number pe 98765 43210")
+    assert "P_CHECK_SCAM" in out and out[-1] == "K_OFFER" and h.flow.state == "K_FAMILY"
+    # the number from the message is never used
+    out = await h.turn("mera beta hai, 98765 43210")
+    assert out == ["K_NOT_THAT_NUMBER"] and not h.case.details.get("family_phone")
+    out = await h.turn("98123 12345")
+    assert out == ["P_ASK_NAME"]
+    out = await h.turn("Sunita")
+    assert out == ["K_PLAN"] and h.case.plan.qkind == "family_check" and h.case.plan.dial.endswith("9812312345")
+    await h.turn("haan")
+    oc = h.office()
+    await oc.answer()
+    assert oc.transcript[0]["key"] == "O_INTRO_FAMILY"
+    await h.office_says("No, I'm fine, I didn't send anything")
+    assert oc.verdict["answer"] == "no" and "K_SAFE" in h.says() and "T_ASK_FAMILY" not in h.says()
+
+
+async def test_family_check_in_english_who_then_number(tmp_path):
+    h = Help(tmp_path, lang="en")
+    await h.flow.start()
+    out = await h.turn("I got a message: Papa I met with an accident, I'm in hospital, send 30000 urgently")
+    assert out[-1] == "K_OFFER"
+    assert await h.turn("yes please") == ["K_ASK_WHO"]
+    out = await h.turn("my son")
+    assert out == ["K_ASK_NUMBER"]
+    assert await h.turn("98123 12345") == ["P_ASK_NAME"]
+    await h.turn("Ramesh")
+    await h.turn("yes")
+    oc = h.office()
+    await oc.answer()
+    await h.office_says("Yes, I sent it, I need the money")
+    assert oc.verdict["answer"] == "yes" and "K_SENT" in h.says()
+
+
+async def test_family_check_declined_gives_the_safe_habit(tmp_path):
+    h = Help(tmp_path, lang="en")
+    await h.flow.start()
+    await h.turn("Mom, I'm at the police station, send 20000 now")
+    assert await h.turn("no") == ["K_DECLINED", "P_ANYTHING_ELSE"]
+
+
+def test_family_check_hearing():
+    from datetime import datetime
+    now = datetime(2026, 12, 13, 10, 0)
+    assert hear_rules("No, I'm fine", "family_check", now).answer == "no"
+    assert hear_rules("nahi maine koi message nahi bheja", "family_check", now).answer == "no"
+    assert hear_rules("haan maine bheja tha", "family_check", now).answer == "yes"
+
+
+async def test_with_the_bank_on_the_laptop_the_family_member_is_on_the_laptop_too(tmp_path, monkeypatch):
+    C.init(DB(tmp_path / "f.db"))
+    case = C.new_case(None, "hi", None)
+    case.details.update({"live": "all", "office_browser": True})
+    monkeypatch.setattr(settings, "outcall_mode", "live")
+    assert not C.calls_live(case, office=False) and dialer.demo_target("family", case) is None
+    # a second phone given for Call me plays the bank and the family member alike
+    case.details.pop("office_browser")
+    case.details["demo_office_phone"] = "+919812312345"
+    assert not C.calls_live(case, office=False)     # the dialer then rings demo_office_phone (needs Twilio keys)

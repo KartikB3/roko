@@ -488,7 +488,7 @@ async def call_me(body: CallMe, request: Request) -> JSONResponse:
     office = _indian_mobile(body.office_phone) if body.office_phone else None
     if body.office_phone and not office:
         return JSONResponse({"error": "bad_office_number", "message": "The office phone must be a 10-digit Indian mobile."}, 400)
-    if office == phone:
+    if office == phone and not judge:      # judges may play the office on their own phone (call waiting)
         return JSONResponse({"error": "same_number", "message": "Use a different phone for the office."}, 400)
     ok, reason = guard.check(client_ip(request), body.visitor_id, paid=True, judge=judge)
     if not ok:

@@ -76,6 +76,23 @@ export default function ProofPage() {
           <p className="muted small">{s.note} Reply time runs from the end of the caller&apos;s speech to Roko&apos;s voice being ready: speech-to-text, understanding, the decision and voice synthesis.</p>
         </>
       ) : null}
+      <section className="card proof-history">
+        <h3>Before today&apos;s counter (from Twilio&apos;s own call log)</h3>
+        <p className="muted small">The counts above start again whenever the server is redeployed. Twilio keeps its own record of every call, which can&apos;t be reset by us: as of 13 Dec, 12:10 IST.</p>
+        <div className="tiles">
+          <div className="tile"><div className="big">29</div><div>real phone calls completed</div><div className="muted small">11–13 Dec: people rung by Roko, and the bank, family and employer calls it placed</div></div>
+          <div className="tile"><div className="big">40 min</div><div>talked on real phones</div><div className="muted small">Twilio&apos;s billed duration, all calls</div></div>
+          <div className="tile"><div className="big">2</div><div>missed calls rung back</div><div className="muted small">refused unanswered, nobody billed</div></div>
+        </div>
+        <h3>Tested before every change</h3>
+        <ul className="plain">
+          <li><b>502</b> automated tests (Twilio and models faked)</li>
+          <li><b>23 of 23</b> off-script conversations end without a dead end</li>
+          <li><b>35 of 35</b> known scams caught and <b>0 of 31</b> genuine messages called a scam, including near misses</li>
+          <li>Held-out set, scored before the rules saw it: <b>22 of 24</b> scams caught, <b>2 of 16</b> genuine wrongly flagged (both since fixed)</li>
+        </ul>
+        <p className="muted small">These calls were by the team, family and friends testing Roko; no outside users yet.</p>
+      </section>
       <CheckStats />
     </main>
   );

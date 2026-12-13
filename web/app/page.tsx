@@ -11,6 +11,7 @@ import { fmtClock } from "@/lib/reducer";
 
 const LANG: Record<string, string> = { hi: "Hindi", en: "English", mr: "Marathi", kn: "Kannada", te: "Telugu" };
 const ROKO_NUMBER = { display: "+1 984 333 5620", tel: "+19843335620" };
+const MISSED_NUMBER = { display: "+1 949 368 0637", tel: "+19493680637" };
 
 // What a person says, in one of the five languages, for each thing Roko does. These stay in their
 // own language whatever the site's language is: the point is that any of them works.
@@ -52,6 +53,7 @@ export default function Home() {
               <a className="callbox-num" href={`tel:${ROKO_NUMBER.tel}`}>{ROKO_NUMBER.display}</a>
               <Link className="btn primary big" href="/help">{d.hero.callYou}</Link>
               <span className="callbox-note">{d.hero.usNote}</span>
+              <span className="callbox-note">{d.hero.missed} <a href={`tel:${MISSED_NUMBER.tel}`}>{MISSED_NUMBER.display}</a></span>
             </div>
             <div className="callbox-qr">
               <QR label={d.hero.qr} />

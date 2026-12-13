@@ -66,6 +66,9 @@
   .tag.live { color: var(--cleared); } .tag.plan { color: var(--carbon); }
   .srclist li { font-size: 11.5pt; margin-bottom: 7px; line-height: 1.3; }
   a { color: var(--stamp); }
+  .slot { border: 2px dashed var(--amber); border-radius: 8px; padding: 12px 16px; background: #fff8ea; }
+  .slot p { font-size: 14pt; margin: 0 0 6px; }
+  .slot .b { display: inline-block; min-width: 0.55in; border-bottom: 2px solid var(--amber); text-align: center; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -76,7 +79,7 @@
     <div>
       <div class="mark">R</div>
       <h1>A chatbot can only talk. Roko acts, and a scam message can&rsquo;t talk it into anything.</h1>
-      <p class="muted" style="font-size:19pt;max-width:7.4in">Roko checks a doubtful message against India&rsquo;s own rules, calls the real office on its official number to ask, and tells you, in Hindi, Marathi, Kannada, Telugu or English.</p>
+      <p class="muted" style="font-size:19pt;max-width:7.4in">Roko makes the call for you: it checks a doubtful message against India&rsquo;s own rules, calls the real office or your family on their own number, and joins you in. Give it a free missed call, in Hindi, Marathi, Kannada, Telugu or English.</p>
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-start;gap:26px">
       <div class="sms"><div class="from">+91 98765 12345</div>Dear consumer, your electricity will be disconnected tonight at 9.30 pm. Contact our officer 9876512345 immediately.</div>
@@ -102,17 +105,43 @@
   <div class="foot"><span>Problem and market</span><span>2</span></div>
 </section>
 
+<!-- 2b -->
+<section class="slide">
+  <p class="kicker">Evidence from people</p>
+  <h2>Most scam victims never get the money back, even when they tell the bank in time.</h2>
+  <div class="cols c3" style="margin-bottom:22px">
+    <div class="sheet"><div class="fig red">1 in 5</div><p>families with a UPI user hit by UPI fraud in 3 years; 51% of them filed no complaint anywhere</p><div class="src">LocalCircles, 32,000 responses, 365 districts, Jun 2025</div></div>
+    <div class="sheet"><div class="fig red">72%</div><p>of digital-fraud victims got nothing back, though 63% told their bank within 24 hours</p><div class="src">Status of Policing in India 2026, Common Cause &amp; Lokniti-CSDS, 8,306 people</div></div>
+    <div class="sheet"><div class="fig">13</div><p>scam messages a day reach the average Indian, by text, email and social media</p><div class="src">McAfee, State of the Scamiverse India, Feb 2026</div></div>
+  </div>
+  <div class="sheet" style="border:2px solid var(--stamp)">
+    <h3 style="margin-bottom:8px">What about 20 people told us at the venue today</h3>
+    <div class="cols c2" style="gap:6px 30px">
+      <ul class="small" style="margin:0">
+        <li><b>The usual victim is elderly.</b> Even with a trusted family member added later, the money sometimes still goes.</li>
+        <li><b>About 10 let it go:</b> the government process felt too slow, or they didn&rsquo;t know what to do.</li>
+        <li><b>Scams play on emotion:</b> &ldquo;send money, I&rsquo;m from the Indian Army, I&rsquo;m deployed&rdquo;.</li>
+      </ul>
+      <ul class="small" style="margin:0">
+        <li><b>Those who complained gave up within days;</b> only 1 to 3 filed an FIR and followed it through.</li>
+        <li><b>An agent that does the calls and the process, and pulls them in only when needed,</b> was the part they wanted most, and were surprised it went that far.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Conversations at Scaler, Bengaluru, 13 Dec 2026, about 20 people: a small sample, not a survey</span><span>3</span></div>
+</section>
+
 <!-- 3 -->
 <section class="slide">
   <p class="kicker">What Roko does</p>
   <h2>Check, ask, act: before any money moves</h2>
   <div class="steps">
-    <div class="step"><div class="n">1</div><h3>Check</h3><p>Paste, say or screenshot the message, or forward it on WhatsApp. Rules with a source say what&rsquo;s wrong: a bank link not ending in <b>.bank.in</b> (RBI), a &ldquo;bank&rdquo; call not from a <b>1600</b> number (TRAI), an SMS from a personal number instead of a registered sender (TRAI).</p></div>
-    <div class="step"><div class="n">2</div><h3>Ask</h3><p>With your yes, Roko calls the organisation on the number from its own website, never the one in the message. It says it&rsquo;s an AI, works through a company&rsquo;s phone menu, asks one question, and tells you the answer. No answer? One more try later.</p></div>
-    <div class="step"><div class="n">3</div><h3>Act</h3><p>A scam verdict rings the family member you chose. Shield joins a live suspicious call and speaks up. For real losses, Roko prepares the complaint and points to 1930.</p></div>
+    <div class="step"><div class="n">1</div><h3>Check</h3><p>Say, paste or screenshot the message, or scan the payment QR. Rules with a source say what&rsquo;s wrong: a bank link not ending in <b>.bank.in</b> (RBI), a &ldquo;bank&rdquo; call not from a <b>1600</b> number (TRAI), an SMS from a personal number instead of a registered sender (TRAI).</p></div>
+    <div class="step"><div class="n">2</div><h3>Ask</h3><p>With your yes to a plan, Roko calls the office on the number from its own website, or your son on the number you already have, never the one in the message. It says it&rsquo;s an AI, works the phone menu, asks one question and tells you the answer.</p></div>
+    <div class="step"><div class="n">3</div><h3>Act</h3><p>Money gone: RBI&rsquo;s 3-working-day clock, a call to the bank&rsquo;s fraud line that joins you in, the bank letter and the 1930 complaint drafted. Wages owed: calls the employer and follows up. Threats: calls your family.</p></div>
   </div>
-  <p class="quote">Ways in: your voice on a phone call, typing, a screenshot, WhatsApp, or a live call. Five languages for everything the person hears.</p>
-  <div class="foot"><span>Product</span><span>3</span></div>
+  <p class="quote">Ways in: a free missed call (Roko rings back), Call me, calling Roko, the browser, or a pasted message, screenshot or QR. Hindi, English, Marathi, Kannada, Telugu; Tamil and Bengali in beta.</p>
+  <div class="foot"><span>Product</span><span>4</span></div>
 </section>
 
 <!-- 4 -->
@@ -135,7 +164,30 @@
       <p class="small muted" style="margin-top:12px">Roko reads this out in the person&rsquo;s language. It never says &ldquo;safe&rdquo;: at best, &ldquo;no red flags&rdquo;.</p>
     </div>
   </div>
-  <div class="foot"><span>Live at /check, by WhatsApp, and inside a phone call</span><span>4</span></div>
+  <div class="foot"><span>Live at /check and inside a phone call</span><span>5</span></div>
+</section>
+
+<!-- 4b -->
+<section class="slide">
+  <p class="kicker">New today &middot; Ask the real person</p>
+  <h2>Your &ldquo;son&rdquo; asks for money. Roko asks your son.</h2>
+  <div class="cols c2" style="gap:36px;align-items:start">
+    <div>
+      <div class="sms" style="margin-bottom:18px"><div class="from">+91 98765 43210</div>Mummy, accident ho gaya, phone toot gaya. 50,000 bhejo is number pe, jaldi.</div>
+      <div class="stamp red" style="margin:8px 0 0 12px"><span class="t">Checked with your son</span><span class="m">Scam</span><span class="s">&ldquo;I sent no message&rdquo;</span></div>
+    </div>
+    <div>
+      <ul class="checks">
+        <li>A family member in trouble, a new number, and money now. <span class="s">Rule: family emergency</span></li>
+        <li>Roko refuses to call the number in the message.</li>
+        <li class="ok">It asks who it is and the number you already have, then reads you the plan.</li>
+        <li class="ok">On your yes it calls him with one question: &ldquo;Did you send a message asking for money?&rdquo;</li>
+        <li class="ok">&ldquo;No&rdquo;: Roko tells you it was a scam. &ldquo;Yes&rdquo;: it joins you two on one call.</li>
+      </ul>
+      <p class="small muted" style="margin-top:12px">Also new: sextortion, &ldquo;deposit to unfreeze&rdquo;, daily-returns investment and Tamil and Bengali digital-arrest rules.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Built and tried on real phones, 13 Dec 2026</span><span>6</span></div>
 </section>
 
 <!-- 5 -->
@@ -149,7 +201,7 @@
     <tr><td><b>Apps people already use</b></td><td>The checker as an API: payments, messaging and telecom apps can show Roko&rsquo;s verdict next to a suspicious message.</td><td>The rules and the number directory are the hard part, and they&rsquo;re reusable.</td></tr>
   </table>
   <p class="small muted" style="margin-top:14px">Volume: 3.24 crore calls to 1930 and 24 lakh financial-fraud complaints in 2025 are the floor; every Indian with a phone gets these messages. Pricing is to be set in a pilot; we don&rsquo;t claim revenue yet.</p>
-  <div class="foot"><span>Problem and market · Sources on the last slide</span><span>5</span></div>
+  <div class="foot"><span>Problem and market · Sources on the last slide</span><span>7</span></div>
 </section>
 
 <!-- 6 -->
@@ -162,10 +214,10 @@
     <tr><td>Government reporting (Sanchar Saathi, 1930)</td><td class="n">You report it; after the fact</td><td class="n">No</td><td class="n">Forms and a phone queue</td><td class="n">After the loss</td></tr>
     <tr><td>Bank chatbots and helplines</td><td class="n">One bank only</td><td class="n">They are the bank, if you get through</td><td class="n">Some</td><td class="n">No</td></tr>
     <tr><td>General AI chatbots</td><td class="n">Guesses; a message can steer it</td><td class="n">No</td><td class="n">Yes</td><td class="n">No</td></tr>
-    <tr class="roko"><td>Roko</td><td class="y">Rules with sources, live lookups</td><td class="y">Calls the number from its own site</td><td class="y">5 languages, phone or browser</td><td class="y">Calls, retries, rings family</td></tr>
+    <tr class="roko"><td>Roko</td><td class="y">Rules with sources, live lookups</td><td class="y">Calls the number from its own site</td><td class="y">5 languages, phone or browser</td><td class="y">Calls the bank and joins you in; asks your family</td></tr>
   </table>
   <p class="quote" style="margin-top:14px">A chatbot&rsquo;s verdict comes from the model, so a well-written scam can argue with it. Roko&rsquo;s model only copies facts into fixed fields; code gives the verdict.</p>
-  <div class="foot"><span>Competitive edge and moat</span><span>6</span></div>
+  <div class="foot"><span>Competitive edge and moat</span><span>8</span></div>
 </section>
 
 <!-- 7 -->
@@ -173,12 +225,12 @@
   <p class="kicker">Moat</p>
   <h2>What gets harder to copy every day Roko runs</h2>
   <div class="cols c2" style="gap:20px 30px">
-    <div class="sheet"><h3>A rule book with a source for every rule</h3><p>RBI&rsquo;s .bank.in, TRAI&rsquo;s 1600 series and sender headers, I4C&rsquo;s &ldquo;digital arrest&rdquo; advisory, 30 brands and their real domains. Tested on 26 real scam messages (all caught) and 25 genuine ones (none called a scam).</p></div>
+    <div class="sheet"><h3>A rule book with a source for every rule</h3><p>RBI&rsquo;s .bank.in, TRAI&rsquo;s 1600 series and sender headers, I4C&rsquo;s &ldquo;digital arrest&rdquo; advisory, 30 brands and their real domains. Tested on 35 scam messages (all caught) and 31 genuine ones (none called a scam); on a held-out set it had never seen, 22 of 24 scams caught.</p></div>
     <div class="sheet"><h3>A directory of numbers read on each organisation&rsquo;s own site</h3><p>26 checked entries today, each with its source link and date. The number in a message is never dialled; emergency lines never at all.</p></div>
     <div class="sheet"><h3>Shared scam memory</h3><p>One person&rsquo;s check warns the next: numbers and links seen by several people this week show as a warning. Numbers stored hashed. It can only add caution, never call something a scam on its own.</p></div>
     <div class="sheet"><h3>Two-sided: the office side</h3><p>Every call Roko places is a reason for that organisation to answer with its own agent. Each office that joins makes the check faster for every user.</p></div>
   </div>
-  <div class="foot"><span>Competitive edge and moat</span><span>7</span></div>
+  <div class="foot"><span>Competitive edge and moat</span><span>9</span></div>
 </section>
 
 <!-- 8 -->
@@ -188,7 +240,7 @@
   <div class="pipe">
     <div><b>Phone or browser</b>Twilio Media Streams, or the browser mic</div>
     <div class="ai"><b>Speech to text</b>Google Speech-to-Text; Gemini as backup</div>
-    <div class="ai"><b>Understanding</b>Gemini 3.5 Flash-Lite fills fixed fields; rules if it fails</div>
+    <div class="ai"><b>Understanding</b>Claude Haiku 5.5 fills fixed fields; Gemini, then rules, if it fails</div>
     <div class="code"><b>Decision</b>A state machine picks every step; the checker gives the verdict</div>
     <div class="code"><b>Guard</b>Every sentence from reviewed lines, checked before it&rsquo;s spoken</div>
     <div class="ai"><b>Voice</b>Chirp 3 HD; WaveNet as backup</div>
@@ -197,9 +249,9 @@
   <div class="cols c3">
     <div><h3>Hard rules in code</h3><ul class="small"><li>Never dials 112, 100, 108, 1930 or other emergency lines</li><li>No call without the person&rsquo;s yes to the plan</li><li>An OTP is caught by rules before any model sees it</li><li>Never asks for a PIN, never pays or promises</li></ul></div>
     <div><h3>On a real call</h3><ul class="small"><li>Reads a company&rsquo;s phone menu and presses keys to reach a person (tested on simulated menus)</li><li>Answering-machine detection; one retry with consent</li><li>Hands over to the person if the office won&rsquo;t talk to an AI</li></ul></div>
-    <div><h3>Cost and abuse limits</h3><ul class="small"><li>Time limit on every call, daily spend cap, balance floor</li><li>3 calls per number per day; one-time code before Call me</li><li>Gemini retries once within the time limit</li></ul></div>
+    <div><h3>Cost and abuse limits</h3><ul class="small"><li>Time limit on every call, daily spend cap, balance floor</li><li>A daily limit per number; one-time code before Call me</li><li>A missed call is refused unanswered, then rung back once it&rsquo;s confirmed</li></ul></div>
   </div>
-  <div class="foot"><span>FastAPI on Cloud Run (Mumbai) · Next.js · Twilio Voice, Verify, WhatsApp · Google Speech, Web Risk · Gemini</span><span>8</span></div>
+  <div class="foot"><span>FastAPI on Cloud Run (Mumbai) · Next.js · Twilio Voice, Verify · Google Speech, Web Risk · Claude · Gemini</span><span>10</span></div>
 </section>
 
 <!-- 9 -->
@@ -207,16 +259,16 @@
   <p class="kicker">Technical depth · Evidence</p>
   <h2>Tested the way mentors will use it: off the script</h2>
   <div class="cols c4" style="margin-bottom:24px">
-    <div class="sheet"><div class="fig">341</div><p>automated tests pass</p></div>
+    <div class="sheet"><div class="fig">502</div><p>automated tests pass</p></div>
     <div class="sheet"><div class="fig">23/23</div><p>off-script conversations end without a dead end</p></div>
-    <div class="sheet"><div class="fig">26/26</div><p>real scam messages caught; 0 of 25 genuine ones called a scam</p></div>
+    <div class="sheet"><div class="fig">35/35</div><p>scam messages caught; 0 of 31 genuine ones called a scam. Held out: 22 of 24</p></div>
     <div class="sheet"><div class="fig">5</div><p>languages; Kannada and Telugu speech checked round trip</p></div>
   </div>
   <div class="cols c2">
-    <div><h3>Done on real phones</h3><ul><li>Call me end to end: Roko rang a phone, heard the person, called the &ldquo;office&rdquo;, gave the verdict (12 Dec)</li><li>On the live server: signed webhooks only, the staff console locked, spend limits on</li></ul></div>
-    <div><h3>Measured honestly</h3><ul><li>Median reply on a phone call: 4.2 s, target under 3 s. Most of it is the free-tier model; the rules answer when it&rsquo;s slow</li><li>Every call&rsquo;s result, failures and reply times are on the public /proof page; nothing is seeded</li></ul></div>
+    <div><h3>Done on real phones</h3><ul><li>29 calls completed, 40 minutes, 11&ndash;13 Dec (Twilio&rsquo;s own call log): Call me, the missed-call ring-back, the son check and the bank call that joins you in</li><li>On the live server: signed webhooks only, the staff console locked, spend limits on</li></ul></div>
+    <div><h3>Measured honestly</h3><ul><li>Median reply on a phone call: 4.2 s on 12 Dec, target under 3 s. Most of it was the free-tier model; Claude now answers first, and the rules answer when a model is slow</li><li>Every call&rsquo;s result and failure is on the public /proof page; nothing is seeded. All of it is team testing so far, no outside users</li></ul></div>
   </div>
-  <div class="foot"><span>Numbers from the repository on 12 Dec 2026</span><span>9</span></div>
+  <div class="foot"><span>Numbers from the repository and Twilio, 13 Dec 2026</span><span>11</span></div>
 </section>
 
 <!-- 10 -->
@@ -226,13 +278,14 @@
   <table class="risk">
     <tr><th>Risk</th><th>What we do</th></tr>
     <tr><td>Roko calls a message &ldquo;fine&rdquo; and it was a scam</td><td>It never says &ldquo;safe&rdquo;, only &ldquo;no red flags&rdquo;, and offers to ask the real office. Genuine messages are tested too.</td></tr>
-    <tr><td>Someone uses Roko to harass a number</td><td>It calls only checked directory numbers, after a one-time code, 3 times a day per number, under a daily spend cap.</td></tr>
+    <tr><td>Someone uses Roko to harass a number</td><td>It calls only checked directory numbers, or a family number the person gives, after a one-time code, under a per-number limit and a daily spend cap.</td></tr>
     <tr><td>Bank agents won&rsquo;t discuss an account with an AI</td><td>Roko connects the person into the call, or tells them exactly whom to call. The office side is the long-term fix.</td></tr>
     <tr><td>The phone number is from the US</td><td>Calls show as international and can&rsquo;t reach Indian toll-free or short codes. Fix: an Indian number (Exotel or Plivo, a few days of KYC).</td></tr>
+    <tr><td>Speech-to-text mishears Hinglish</td><td>Code catches the common mishearings of the scam&rsquo;s words, and nothing is dialled without the person&rsquo;s yes to a plan read back to them.</td></tr>
     <tr><td>The AI model is slow or rate-limited</td><td>Code decides, so the rules keep working without it; one retry inside the time limit. Paid tier before any launch.</td></tr>
-    <tr><td>Privacy</td><td>OTPs never leave the server; scam numbers stored hashed; WhatsApp is sandbox-only until Meta business verification.</td></tr>
+    <tr><td>Privacy</td><td>OTPs never reach a model; scam numbers stored hashed; Roko can&rsquo;t read your SMS: you say, paste or upload what it checks.</td></tr>
   </table>
-  <div class="foot"><span>Risks</span><span>10</span></div>
+  <div class="foot"><span>Risks</span><span>12</span></div>
 </section>
 
 <!-- 11 -->
@@ -249,10 +302,11 @@
     </div>
     <div>
       <h3>Next 90 days</h3>
-      <ul><li>An Indian phone number, so Roko can reach toll-free helplines</li><li>A pilot with one power board or bank: their office side answers Roko</li><li>A pilot with one state cyber cell: checks and complaints arrive pre-filled</li><li>More brands and checked numbers; a QR and UPI check</li></ul>
+      <ul><li>An Indian phone number, so Roko can reach toll-free helplines</li><li>A pilot with one power board or bank: their office side answers Roko</li><li>A pilot with one state cyber cell: checks and complaints arrive pre-filled</li><li>The call-back picks up your case where you left it; a follow-up with the bank on day 3 and day 10</li>
+        <li>From today&rsquo;s conversations: an army and &ldquo;officer posted far away&rdquo; rule (now only an amber), and Roko staying with a complaint until the FIR or refund, not stopping at day one</li></ul>
     </div>
   </div>
-  <div class="foot"><span>Roko</span><span>11</span></div>
+  <div class="foot"><span>Roko</span><span>13</span></div>
 </section>
 
 <!-- 12 -->
@@ -264,6 +318,9 @@
     <li>Calls to 1930 in 2025 (3.24 crore, about 88,976 a day; 26,411 a day in 2023): The Mainstream, themainstream.co.in/?p=120850.</li>
     <li>Reaching 1930 in Mumbai (15 attempts on average, one call in four answered, Aug&ndash;Oct 2023): Free Press Journal, 8 Nov 2023.</li>
     <li>Home Minister&rsquo;s directive to revamp 1930 with AI and multilingual support, 17 Jun 2026: Asianet Newsable. Telangana AI voice agent pilot for 1930: Hyderabad Mail, 6 Feb 2026.</li>
+    <li>UPI fraud in 1 in 5 families with a UPI user over 3 years; 51% filed no complaint: LocalCircles survey, 32,000 responses in 365 districts (an opt-in panel), Mar&ndash;Jun 2025, via Business Standard.</li>
+    <li>Digital-fraud victims: 63% told their bank within 24 hours, 72% got no money back: Status of Policing in India Report 2026, Common Cause and Lokniti-CSDS, 8,306 people in 16 states.</li>
+    <li>13 scam messages a day on average: McAfee, State of the Scamiverse India, 5 Feb 2026.</li>
     <li>Banks on .bank.in: RBI notification, rbi.org.in/Scripts/NotificationUser.aspx?Id=12837.</li>
     <li>1600-series numbers for banks and financial institutions: TRAI direction, 19 Nov 2025, trai.gov.in.</li>
     <li>Registered SMS sender headers with -P/-S/-T/-G: TRAI, Telecom Commercial Communications Customer Preference (Amendment) Regulations, 12 Feb 2025, trai.gov.in; explained by Storyboard18.</li>
@@ -271,7 +328,7 @@
     <li>Prices of outside services: provider pricing pages, listed in docs/COSTS.md, checked 30 Nov 2026.</li>
     <li>Product claims: the code on branch v2-calls-the-real-office, its tests, and the /proof page.</li>
   </ul>
-  <div class="foot"><span>Roko</span><span>12</span></div>
+  <div class="foot"><span>Roko</span><span>14</span></div>
 </section>
 
 </body>

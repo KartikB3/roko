@@ -2,6 +2,8 @@
 
 Scaler, Electronic City, Bengaluru. Check-in 8:00, Gate 6.
 
+**The live demo flow (missed call → son → Axis, Kartik plays both) is in [DEMO-SCRIPT.md](DEMO-SCRIPT.md).** This file keeps the checklists, fallbacks and lines.
+
 - **Round 1 (mentors at your table):** build depth 50%, live reliability 20%, voice-first 15%, user fit 15%.
 - **Round 2 (jury, top 15):** problem and market, competitive edge and adoption, technical depth, risks. 25% each.
 

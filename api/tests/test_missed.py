@@ -64,3 +64,16 @@ async def test_ring_back_on_yes_starts_the_help_line(tmp_path):
     h.case.details["missed_call"] = True
     await h.flow.start()
     assert await h.turn("haan") == ["P_GREET"] and h.flow.state == "STORY"
+
+
+async def test_with_a_stage_phone_the_bank_and_the_son_are_played_there_never_dialled(tmp_path, monkeypatch):
+    from tests.test_help import Help
+    monkeypatch.setattr(settings, "outcall_mode", "live")
+    h = Help(tmp_path, lang="en")
+    h.case.details.update({"live": "offices", "missed_call": True, "demo_office_phone": "+919812312345"})
+    assert not C.calls_live(h.case, office=True)          # Axis is never dialled for real
+    await h.flow.start()
+    await h.turn("yes")
+    await h.turn("Fifteen thousand rupees went from my Axis Bank account, I didn't send it")
+    out = await h.turn("Priya")
+    assert "P_PLAN_STAGE" in out and "P_PLAN_DEMO" not in out

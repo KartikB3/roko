@@ -572,7 +572,7 @@ class HelpFlow:
         await self.push_case()
         await self.say(key, ask=True, **kw)
         if not C.calls_live(self.case, office=bool(plan.office_id)) and plan.purpose in ("verify", "fraud"):
-            await self.say("P_PLAN_DEMO")
+            await self.say("P_PLAN_STAGE" if self.case.details.get("demo_office_phone") else "P_PLAN_DEMO")
         await self.set_state("CONSENT")
 
     async def _in_consent(self, text: str, said: Said) -> None:

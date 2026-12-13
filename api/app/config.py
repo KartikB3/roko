@@ -100,6 +100,11 @@ class Settings:
     # is billed, and Roko rings the caller back: +91 mobiles only, once a number a day.
     missed_calls: bool = field(default_factory=lambda: _env("MISSED_CALLS") == "1")
     missed_delay_s: float = field(default_factory=lambda: _float("MISSED_DELAY_S", 8.0))
+    missed_per_day: int = field(default_factory=lambda: int(_float("MISSED_PER_DAY", 1)))
+    # Stage safety: calls that didn't start from Call me (a missed-call ring-back, a call into Roko's number)
+    # send every office and family call to this phone, where a team member plays the bank or the relative.
+    # Never a real bank. Empty: those calls follow the usual rules (checked directory, live mode).
+    stage_office_phone: str = field(default_factory=lambda: _env("STAGE_OFFICE_PHONE"))
     # A person's phone for hand-overs ("officer se baat karao", console take-over). Phone calls only.
     handoff_number: str = field(default_factory=lambda: _env("HANDOFF_NUMBER"))
     # Which flow a phone caller gets: "help" (Roko checks with the office for you; money already

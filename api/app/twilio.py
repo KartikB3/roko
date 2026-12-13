@@ -85,7 +85,7 @@ async def missed_webhook(request: Request) -> Response:
         from .help import cases as C
         day = C.now_ist().strftime("%Y-%m-%d")
         key = "missed:" + caller
-        if C.count_outcall(key, day) < 1 and not budget.phone_blocked():
+        if C.count_outcall(key, day) < settings.missed_per_day and not budget.phone_blocked():
             C.add_outcall(key, day)
             asyncio.create_task(_ring_back(caller))
         else:
@@ -161,6 +161,9 @@ async def media_stream(ws: WebSocket) -> None:
                     session.case.details["live"] = "all" if extra.get("callme") and not extra.get("missed") else "offices"
                     if extra.get("missed"):
                         session.case.details["missed_call"] = True
+                    if settings.stage_office_phone and (extra.get("missed") or not extra.get("callme")):
+                        # On stage: the bank and the relative are played on a team member's phone, never dialled for real.
+                        session.case.details["demo_office_phone"] = settings.stage_office_phone
                 if session.case and extra.get("callme") and extra.get("language", "hi") != "hi":
                     # The person picked this language: keep it, don't follow the transcriber's guesses.
                     session.case.details["lang_locked"] = True

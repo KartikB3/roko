@@ -91,6 +91,15 @@ K_LINES["P_MISSED_BYE"] = {
     "te": "ఇబ్బంది పెట్టినందుకు క్షమించండి. ఈ రోజు ఈ నంబర్‌కు మళ్ళీ కాల్ చేయను. జాగ్రత్త.",
 }
 
+# A team member plays the office on a phone (Call me's second phone, or STAGE_OFFICE_PHONE).
+K_LINES["P_PLAN_STAGE"] = {
+    "hi": "यह डेमो है, इसलिए असली बैंक की जगह हमारी टीम का एक सदस्य फ़ोन पर दफ़्तर की तरफ़ से बात करेगा।",
+    "en": "This is a demo, so instead of the real office, a member of our team will answer as the office on their phone.",
+    "mr": "हा डेमो आहे, म्हणून खऱ्या ऑफिसऐवजी आमच्या टीममधला एक सदस्य फोनवर ऑफिसच्या बाजूने बोलेल.",
+    "kn": "ಇದು ಡೆಮೋ, ಹಾಗಾಗಿ ನಿಜವಾದ ಕಚೇರಿಯ ಬದಲು ನಮ್ಮ ತಂಡದ ಒಬ್ಬರು ಫೋನ್‌ನಲ್ಲಿ ಕಚೇರಿಯ ಪರವಾಗಿ ಮಾತನಾಡುತ್ತಾರೆ.",
+    "te": "ఇది డెమో, కాబట్టి అసలు ఆఫీసుకు బదులుగా మా టీమ్ సభ్యుడు ఫోన్‌లో ఆఫీసు తరఫున మాట్లాడతారు.",
+}
+
 # What Roko asks the family member (O_INTRO_FAMILY comes first: "{name} asked me to call you").
 K_QUESTION = {
     "hi": "{name} को आपके नाम से एक मैसेज आया है जिसमें पैसे माँगे गए हैं। क्या आपने ऐसा कोई मैसेज भेजा है? हाँ या ना काफ़ी है।",

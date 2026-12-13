@@ -124,3 +124,101 @@ The judge dials +1 949 368 0637. Roko rings back and asks, "Did you give a misse
 - Your phone doesn't ring for the son or Axis within 20 s: show the laptop timeline and say, "Roko tried, and it would call back with the answer."
 - Total network failure: `/watch` has recorded calls. Say they're recordings.
 - Running long: skip Axis after the son. "It does the same for money gone: calls the bank and joins you in."
+
+---
+
+## 3-minute speech: Roko end to end, then the son demo
+
+About 150 words a minute. The intro is about 160 words, then the demo, then a 20-second close.
+
+**0:00. Who it's for (20 s)**
+> "My mother gets scam messages every week: 'your power will be cut tonight', 'your account is blocked', 'Mummy, accident ho gaya, paise bhejo'. There's always one sure way to check: call the real office, or call the real person. She never does. Nobody does. The number is fake, the queues are long, the websites are in English. **Roko makes that call for you.**"
+
+**0:20. What it does (45 s)**
+> "You reach Roko from any phone. Even a free missed call works: it rings you back, in Hindi, Marathi, Kannada, Telugu or English.
+> You tell it what happened, and it handles the whole thing:
+> **Is this message real?** It checks it against India's own rules, like RBI's bank.in and TRAI's sender codes, then calls the real office on its official number and asks.
+> **Money gone?** It starts RBI's three-day clock, calls your bank's fraud line, and joins you into the call, with the bank letter and the 1930 complaint already written.
+> **Wages not paid?** It calls the employer and follows up. **Threatened?** It tells you it's fake and calls your family.
+> And it never acts without your yes."
+
+**1:05. Why it's safe (15 s)**
+> "The AI only understands. Our code decides: it never dials the number in a scam, never dials 112 or 1930 for you, and an OTP never reaches a model."
+
+**1:20. Demo (80 s)**
+> "Let me show you one. Please give a missed call to this number." *(+1 949 368 0637)* "It's Sunday and offices are closed, so I'll answer as your son, and Roko will say so."
+- Ring-back: the judge says "haan", then reads: *"Mere bete ke naam se message aaya: Mummy, accident ho gaya, 50,000 bhejo is number pe."*
+- You: "It's flagged by a rule. Watch: it won't call the number in the message." The judge gives your number, a name, then "haan".
+- Your phone rings. As the son: "Nahi, maine koi message nahi bheja, main theek hoon."
+- The judge hears: it was a scam.
+
+**2:40. Close (20 s)**
+> "This morning we asked about 20 people here. The victims are mostly elderly; half let it go because the process was too hard; those who complained gave up in days. One of them told us about army scams, so we added that rule an hour ago. Roko does the calls and the process, and pulls you in only when it needs you. Thank you."
+
+If the demo runs over: skip the close and go straight to questions. If no ring-back within 15 s: "Some phones block international calls," and use Call me on `/help`.
+
+---
+
+## The questions most likely to come, with answers
+
+Keep each answer to two sentences, then stop.
+
+**1. "Was that a real call?"**
+Yes: real phones over Twilio, your phone and mine. Only the office was played by me, because it's Sunday and we won't send a false fraud report to a real bank; Roko says that on the call.
+
+**2. "Why not just use ChatGPT, or an agent like Claude?"**
+A chatbot gives advice; Roko dials, works the phone menu and joins you in, from a missed call, in your language. And a scam message can argue with a chatbot, but not with code: the model only fills in facts, and our rules decide.
+
+**3. "Will a bank even talk to an AI?"**
+Often not, so Roko doesn't try to negotiate: it says one sentence and joins the customer in, so the bank hears its own customer. Next is an "office side" for banks: their own agent that answers Roko in seconds.
+
+**4. "What if Roko gets it wrong?"**
+It never says "safe", only "no red flags", and it offers to ask the real office. We test 39 scams and 33 genuine messages, including tricky near misses, on every change, and a held-out set it had never seen: 22 of 24 caught.
+
+**5. "Couldn't a scammer use Roko to harass people?"**
+It calls only checked official numbers, or a family number you give it for one yes/no question. There's a one-time code before Call me, a daily limit per number, and a spend cap; emergency numbers are blocked in code.
+
+**6. "What about privacy? OTPs?"**
+An OTP spoken on a call is caught by rules and stripped before any model sees it; screenshot codes are blacked out on your phone. Roko can't read your SMS at all: it only sees what you say or paste.
+
+**7. "How do you make money?"**
+Free for people. Banks, power boards and telcos pay because scammers impersonate them: they'd get an office side that answers Roko, and cyber cells get complaints that arrive filled in.
+
+**8. "What does a call cost?"**
+In our prototype about ₹9 a call: Twilio for the line, Google for speech and voice, Claude or Gemini for understanding. In production on an Indian number, ₹2.4–6 for a 4-minute call; a message check costs almost nothing.
+
+**9. "Why a US number?"**
+It was the quickest to set up for a prototype; an Indian number needs business KYC, which takes a few days. Its limits: calls show as international, and it can't dial Indian toll-free numbers. That's the first thing after today.
+
+**10. "How is this different from Truecaller, Sanchar Saathi or 1930?"**
+They label a number or take your report after the loss. Roko checks the message itself, asks the real office or person before you pay, and when money's gone it does the calling for you.
+
+**11. "Do you have users?"**
+No outside users yet: 29 real calls of team testing, all on our /proof page. Today we talked to about 20 people here, and built the army-scam rule from what they told us.
+
+**12. "My grandmother has a basic phone. Can she use it?"**
+Yes: a missed call from any phone, and Roko rings back. No app, no internet, no reading needed.
+
+**13. "Indian speech is messy. Does it understand Hinglish?"**
+Mostly: Google's speech service, then Claude, with our rules catching amounts, numbers and yes/no. When speech gets it wrong (we saw "accident" heard as something else this morning), Roko reads the plan back before it does anything, and we fixed that exact case.
+
+**14. "What if the 'son's number' I give is also the scammer's?"**
+Roko refuses the number in the message and asks for the one you already have saved. If they're the same, it says so and won't call.
+
+**15. "Isn't an AI calling people legally tricky?"**
+Roko says it's an AI in its first sentence, calls only after the person agrees to a plan, and never pays, promises or shares account details: every sentence is checked by code before it's spoken.
+
+**16. "What did you build yourselves?"**
+The conversation logic, the 30+ scam rules with sources, the directory of checked numbers, the safety checks and the call joining. We use Twilio for phone lines, Google for speech and voice, and Claude and Gemini only to understand what people say.
+
+**17. "What's hard to copy?"**
+The rule book with a source for each rule, the checked directory of official numbers, and the shared scam memory that grows with every check. Plus the office side: each bank that joins makes every check faster.
+
+**18. "What would you do next, with money or a mentor?"**
+An Indian number, then one pilot with a bank or a power board. And from today's conversations: Roko staying with a complaint until the refund or FIR, because that's exactly where people give up.
+
+**19. "How fast does it reply?"**
+About 4 seconds a turn when we measured on 12 December, with the free model; Claude now answers first and it's faster. Our target is under 3 seconds.
+
+**20. "Why should this win?"**
+Every other tool tells you what to do. Roko does it: it makes the call, in your language, from a missed call, and pulls you in only when it needs you.

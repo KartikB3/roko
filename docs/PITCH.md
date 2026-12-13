@@ -24,13 +24,15 @@ On the table: your phone (call waiting on), the laptop on `/help` (fallback), an
 > **2. When it rings back, say "haan"**
 > **3. Say: "Mere bete ke naam se message aaya: Mummy, accident ho gaya, 50,000 bhejo is number pe 98765 43210"**
 
-**0:00 to 0:25. Elevator pitch and the hook (say it while they pick up their phone)**
-> "Every scam app tells you to call someone: the bank, the real office, your son. Nobody calls. Roko makes the call. It's a voice agent: you give it a free missed call, tell it what happened in Hindi or English, and it phones the bank, the office or your family for you. Please give a missed call to this number."
+**0:00 to 0:50. The opening: what, why, who, what's unique, who pays (start the missed call at 0:20)**
+> **What:** "Roko is a voice agent that makes the call for you. Give it a free missed call, say what happened, and it phones the real bank, the real office or your family, and joins you in."
+> *(Hand over the card: "Please give a missed call to this number.")*
+> **Why:** "Every scam tool ends with 'call someone', and the people who get scammed never make that call. 72% of victims get nothing back, even when they tell the bank in time."
+> **Who:** "Our user is a parent over 60, on a basic phone, more at home in Hindi than English, and their son or daughter. We spoke to about 20 people here this morning: half had let a scam go because the process was too hard."
+> **Unique:** "About 45 teams here built a checker that tells you to call 1930. Roko is the only one that makes the call."
+> **Who pays:** "Free for people. Banks and power boards pay, because scammers use their name: they put our number in their fraud alerts, and get fewer losses and fewer support calls."
 
-**0:25 to 0:45. Why we built it (while it rings back, about 10 s)**
-> "This morning we asked about 20 people here. Victims are mostly elderly. Half let it go, because the process is too hard. 72% of victims nationally get nothing back, even when they tell the bank in time. The fix is always one phone call that nobody makes."
-
-**0:45 to 2:30. The evaluator operates it**
+**0:50 to 2:35. The evaluator operates it**
 - Ring-back: "Did you give Roko a missed call?" Evaluator: "haan". Then they read the card's message.
 - As Roko answers, one sentence each, no more:
   - "Flagged by a rule with a source, not a model's guess."
@@ -40,7 +42,7 @@ On the table: your phone (call waiting on), the laptop on `/help` (fallback), an
 - Your phone rings. As the son: **"Nahi, maine koi message nahi bheja, main theek hoon."**
 - The evaluator hears: it was a scam.
 
-**2:30 to 3:00. The strongest feature, and stop**
+**2:35 to 3:00. The strongest feature, and stop**
 > "When money's gone, it does the same with your bank: calls the fraud line, starts RBI's three-day clock, writes the complaint, and joins you into the call. It works in five languages, from any phone, and the AI only understands: our code decides what it says and whom it calls. That's Roko."
 
 If they're still talking to Roko at 2:30, let them: their own exploring beats your close. Say the close in one breath at the end.
@@ -49,6 +51,23 @@ If they're still talking to Roko at 2:30, let them: their own exploring beats yo
 - *What did you build?* "Everything between hearing and speaking: about 12,000 lines. The conversation, 36 sourced scam checks, the official-number directory, the check on every sentence, the call joining. Google hears and speaks; a model only fills in a form."
 - *What if the AI fails?* "Each step has a backup, and the last one is our own rules. Turn every model off and Roko still runs."
 - *Is it real?* "Your phone, my phone, a real line. Only I played the son, because it's Sunday."
+
+**The four things evaluators asked to hear, if they come back as questions**
+
+*What are you selling?*
+Free for people: a missed call that gets your bank, office or family on the line. To banks, power boards and telcos: (1) Roko's number in their fraud-alert SMS, so their customers act before the money moves; (2) later, an "office side" where their own agent answers Roko in seconds; (3) the message checker as an API for payment and messaging apps.
+
+*Why would a bank pay?*
+Scammers use their name, and every loss becomes a complaint, a call-centre call and a reimbursement under RBI's rules if reported in 3 working days. A customer who checks before paying, or reports within minutes, costs them less. That's the pilot: one bank, measure it.
+
+*Who are your actual users?*
+Honestly: no outside users yet. 37 real calls of team and family testing, all in Twilio's log on /proof. Today we spoke to about 20 people here, and built the army-scam rule from what they told us. The first users are those families: children set Roko up for their parents.
+
+*What's your USP? Why can't Truecaller or a bank build this?*
+Everyone else labels a number, gives a verdict, or takes a report after the loss. Roko makes the call: before, during and after. A bank only covers itself; Roko calls any bank, power board or family member, with a directory of checked numbers and rules that each cite RBI or TRAI. A chatbot can be argued into anything; Roko's code decides.
+
+*Why voice?*
+Our user answers the phone but doesn't read English menus or install apps. A missed call works on any phone, and a panicked person says what happened faster than they type it.
 
 **If it goes wrong**
 - No ring-back within 15 s (their phone blocks international calls, or it's not an Indian mobile): "Let me ring you instead." On `/help`: their number, the judge code, **the box ticked** (the laptop plays the son), then Call me.

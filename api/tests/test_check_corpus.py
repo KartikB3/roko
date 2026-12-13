@@ -71,6 +71,7 @@ GENUINE = [
     ("बेटा, ट्रेन 7 बजे पहुँचेगी, स्टेशन आ जाना", "+919811122233", ""),
     ("Your OTP for Zomato is 5521. Do not share it with anyone.", "VM-ZOMATO-T", ""),
     ("Your Paytm UPI payment of Rs 230 to Chai Point was successful", "VM-PAYTMB-T", ""),
+    ("Mummy, fees ke liye 5000 chahiye, mere UPI pe bhej dena jab time mile", "+919811122255", ""),
     # near misses for the 13 Dec rules
     ("Papa, train is late by 2 hours, will reach at 9. Send the car to the station", "+919811122233", ""),
     ("Beta, Dadi is in hospital for a check-up, nothing serious. Call when free", "+919811122244", ""),

@@ -159,17 +159,20 @@ class HelpFlow:
         await self.push_case()
 
     async def _in_missed(self, text: str, said: Said) -> None:
-        if said.yes_no == "yes":
-            self.case.log("Confirmed they gave Roko a missed call")
-            await self.say("P_GREET", ask=True)
-            await self.set_state("STORY")
-            return
-        if said.yes_no == "no" or self._try("missed") >= 2:
-            self.case.log("Ring-back after a missed call: not confirmed, ended")
+        # Only a clear "no" ends it: nothing is dialled later without a yes to a plan, so "haan ji", "yes, who's
+        # this?" or a misheard reply may go on to the greeting.
+        if said.yes_no == "no" and not said.situation:
+            self.case.log("Ring-back after a missed call: they said they didn't call; ended")
             await self.say("P_MISSED_BYE")
             await self.end("not_confirmed")
             return
-        await self.say("P_MISSED_ASK", ask=True)
+        self.case.log("Ring-back after a missed call: confirmed")
+        if said.situation:                       # they went straight into their story
+            self.state = "STORY"
+            await self._in_story(text, said)
+            return
+        await self.say("P_GREET", ask=True)
+        await self.set_state("STORY")
 
     async def on_said(self, text: str, said: Said) -> None:
         if self.ended:

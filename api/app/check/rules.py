@@ -456,11 +456,14 @@ def run(f: Found) -> list[Check]:
         out.append(Check("new_number", "What it asks", "fail",
                          "Someone says they're family or a friend on a new number and asks for money. Call them on the number you already have before sending anything.", weight=2))
     money_ask = r"send|bhej|भेज|transfer|gpay|google pay|phonepe|paytm|upi|₹|\brs\b|\d{4,}|\d{1,3},\d{3}|paise|पैसे|money|ಹಣ|ಕಳುಹಿಸ|డబ్బు|పంప|பணம்|அனுப்ப|টাকা|পাঠা"
+    fam_word = re.search(r"\b(mummy|mumma|mom|maa|papa|dad|daddy|beta|beti|bhaiya|didi)\b|मम्मी|माँ|मां|पापा|बेटा|बेटी|भैया|दीदी", s)
+    to_this_number = re.search(r"(is|iss|this|naye|new|दूसरे|इस|नए|नये) ?(number|नंबर|नम्बर)|is number pe|इस नंबर पर", s)
+    family_this_number = bool(fam_word and to_this_number and re.search(r"bhej|भेज|send|transfer|\d{4,}|\d{1,3},\d{3}|हज़ार|हजार|hazaar|hazar", s))
     if re.search(r"\b(mummy|mumma|mom|maa|papa|dad|daddy|beta|beti|bhai|bhaiya|didi|son|daughter|brother|sister|uncle|aunty)\b|"
                  r"मम्मी|माँ|मां|पापा|बेटा|बेटी|भैया|भाई|दीदी|आई|बाबा|ಅಮ್ಮ|ಅಪ್ಪ|ಮಗ|అమ్మ|నాన్న|కొడుకు|அம்மா|அப்பா|மகன்|মা|বাবা|ছেলে", s) and \
-            re.search(r"accident|hospital|police station|thane|thana|lock.?up|jail|arrested|emergency|operation|"
+            re.search(r"accident|एक्सिडेंट|ऐक्सीडेंट|ऐक्सिडेंट|एक्सीडेंट|अक्सीडेंट|से डार्ट|हादसा|hospital|police station|thane|thana|lock.?up|jail|arrested|emergency|operation|"
                       r"एक्सीडेंट|दुर्घटना|अस्पताल|हॉस्पिटल|थाने|थाना|पुलिस स्टेशन|जेल|अपघात|दवाखान|ರಸ್ತೆ ಅಪಘಾತ|ಅಪಘಾತ|ಆಸ್ಪತ್ರೆ|ಠಾಣೆ|"
-                      r"ప్రమాదం|ఆసుపత్రి|హాస్పిటల్|స్టేషన్|விபத்து|மருத்துவமனை|ஸ்டேஷன்|দুর্ঘটনা|হাসপাতাল|থানা", s) and re.search(money_ask, s):
+                      r"ప్రమాదం|ఆసుపత్రి|హాస్పిటల్|స్టేషన్|விபத்து|மருத்துவமனை|ஸ்டேஷன்|দুর্ঘটনা|হাসপাতাল|থানা", s) and re.search(money_ask, s) or family_this_number:
         out.append(Check("family_emergency", "What it claims", "fail",
                          "Someone says they're your family in trouble (an accident, hospital, police station) and asks for money. "
                          "This is a common scam: call that person on the number you already have before sending anything.", weight=2))

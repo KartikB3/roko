@@ -77,3 +77,20 @@ async def test_with_a_stage_phone_the_bank_and_the_son_are_played_there_never_di
     await h.turn("Fifteen thousand rupees went from my Axis Bank account, I didn't send it")
     out = await h.turn("Priya")
     assert "P_PLAN_STAGE" in out and "P_PLAN_DEMO" not in out
+
+
+async def test_ring_back_goes_on_unless_a_clear_no(tmp_path):
+    from tests.test_help import Help
+    for reply in ["haan ji bolo", "yes I did", "हम्म"]:
+        h = Help(tmp_path / reply.replace(" ", "_"))
+        h.case.details["missed_call"] = True
+        await h.flow.start()
+        assert await h.turn(reply) == ["P_GREET"], reply
+
+
+async def test_the_son_story_as_the_phone_heard_it_on_13_dec(tmp_path):
+    from tests.test_help import Help
+    h = Help(tmp_path)
+    await h.flow.start()
+    out = await h.turn("मेरे बेटे के नाम से मैसेज आया था मम्मी आप से डार्ट हो गया 50000 भेजो इस नंबर पर एक दो तीन चार")
+    assert out[-1] == "K_OFFER"

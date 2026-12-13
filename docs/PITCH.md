@@ -14,7 +14,7 @@ Lines that never change:
 
 ---
 
-## THE FINAL SCRIPT: Round 1, 3 minutes + 1 minute of questions (you drive)
+## THE FINAL SCRIPT: Round 1, about 3:20 + questions, hard stop at 4:00 (you drive)
 
 **Set up before you sit down**
 - Laptop: the website in **English** (so the evaluator follows Roko), tabs open in this order: home page, `/help`, `/check`, `/judge`.
@@ -49,18 +49,25 @@ Press **Call me**.
 | "…Did you send a message asking for money?" | **"Nahi, maine koi message nahi bheja. Main theek hoon."** | |
 | *(Back to the first call)* "Your son says he didn't send it… it was a scam. Anything else?" | **"Nahi, bas. Thank you."** | "One question, one real person, under a minute." |
 
-**2:10–2:45 · What else it does (show the screens, quickly)**
+**2:10–3:05 · The website tour (all in the top menu now)**
 
-- **`/check`**, paste any SMS: "Paste any message: every red flag comes with its source: RBI's bank.in, TRAI's sender codes, a live link check. It never says 'safe'."
-- **`/judge`**, scroll slowly: "When money's gone, Roko calls the bank's fraud line, starts RBI's three-day clock, writes the bank letter and the 1930 complaint, and joins you into the call. It calls employers about unpaid wages, and your family when you're threatened. And a rule for army-impersonation scams, which someone here told us about this morning, added an hour later."
+Keep talking while you scroll; one line per page, never stop on a page to read it.
 
-**2:45–3:00 · Close**
+| Time | Click | Say |
+|---|---|---|
+| 2:10 | **How it works** (`/how`), scroll steadily to the bottom | "This is the same call, step by step: what you say, what Roko checks, the plan you approve, the call it places, and where it hands you over." |
+| 2:22 | **Is this real?** (`/check`), paste a message and press check | "No phone? Paste any SMS or a screenshot or a payment QR. Every red flag comes with its source: RBI's bank.in, TRAI's sender codes, a live link check. It never says 'safe'." |
+| 2:35 | **Try it** (`/help`), open the demo drawer, start **"Money gone (Axis Bank)"** and let it play | "And when money's gone: it plays out here on its own. Roko takes the bank, amount and time, starts RBI's three-day clock, writes the bank letter and the 1930 complaint, and calls the bank's fraud line. The bank on the laptop is a practice agent, labelled." |
+| 2:50 | **For judges** (`/judge`), scroll | "And this page is for you: how to reach Roko, four things to try, how to try to break it, and what's real and what's simulated. Wages, threats, army scams: someone here told us about those this morning, and we added the rule an hour later." |
+
+Paste for `/check` (copy it into a note before the slot):
+> Dear SBI customer, your YONO account will be blocked today. Update your PAN card now: http://sbi-yono-kyc.xyz/login
+
+**3:05–3:20 · Close**
 
 > "The AI only understands; our code decides what Roko says and whom it calls. It never dials the scammer, never dials 112 for you, never acts without your yes. **Roko makes the call.**"
 
----
-
-**3:00–4:00 · Questions**
+**3:20–4:00 · Questions (about 40 seconds: answer in one sentence each)**
 
 - *What did you build?* "Everything between hearing and speaking: about 12,000 lines. The conversation, 36 sourced checks, the official numbers, the check on every sentence, the call joining. Google hears and speaks; a model only fills in a form."
 - *What if the AI fails?* "Every step has a backup, and the last one is our own rules."
@@ -70,7 +77,7 @@ Press **Call me**.
 **If something breaks**
 - No call within 15 s: press Call me again once; then say "the line's slow" and run the same story on `/help` with the box ticked (the laptop plays the son, labelled simulated).
 - The son call doesn't arrive in 20 s: "It tried; it would ring me back with his answer," and move to 2:10.
-- You're behind at 2:10: skip `/check` and say the `/judge` line only.
+- Behind at 2:10: skip `/help` and `/check`; show `/how` and `/judge` only, and close by 3:00.
 
 ---
 

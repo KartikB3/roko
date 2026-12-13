@@ -14,6 +14,66 @@ Lines that never change:
 
 ---
 
+## THE FINAL SCRIPT: Round 1, 3 minutes + 1 minute of questions (you drive)
+
+**Set up before you sit down**
+- Laptop: the website in **English** (so the evaluator follows Roko), tabs open in this order: home page, `/help`, `/check`, `/judge`.
+- On `/help` → Call me: your number, the judge code, **"The bank answers on this page" unticked**, second phone = **your own number**. Don't press yet.
+- Phone: charged, call waiting on, **speaker on**, hotspot on.
+- The missed-call card on the table, in case the evaluator wants to try it themselves.
+
+---
+
+**0:00–0:45 · Opening (home page on screen)**
+
+> "Every scam tool ends with 'call someone': call your bank, call the real office, call your son. The people who get scammed, mostly parents over 60, never make that call. 72% of victims get nothing back, even when they tell the bank in time. We spoke to about 20 people here this morning: half had let a scam go because the process was too hard.
+> **Roko makes the call.** It's a voice agent: you give it a free missed call (*point at the number on the home page*) or press Call me, tell it what happened, in Hindi, English, Marathi, Kannada or Telugu, and it phones the real bank, the real office or your family, and joins you in.
+> About 45 teams here built a checker that says 'call 1930'. Roko is the only one that makes the call. It's free for people; banks and power boards pay, because scammers use their name. Let me show you."
+
+**0:45–0:55 · Start the call (switch to `/help`)**
+
+Press **Call me**.
+> "It's ringing my phone now: a real call over a real phone line." *(Answer on speaker.)*
+
+**0:55–2:10 · The call (phone on speaker, `/help` on screen)**
+
+| Roko | You say to Roko | You say to the evaluator (in the pauses) |
+|---|---|---|
+| Greets you, says it's an AI, asks what happened | **"Mere bete ke naam se message aaya hai: Mummy, accident ho gaya, pachaas hazaar bhejo is number pe, nau aath saat chhe paanch, chaar teen do ek shoonya."** | |
+| "This looks like a scam… shall I call that person on the number you already have?" | | *(Point at the screen.)* "Flagged by a rule with a source, not a model's guess." |
+| Asks who it is and the number | **"Mera beta hai. Number nau aath saat chhe paanch, chaar teen do ek shoonya."** *(the message's number, on purpose)* | |
+| "That's the number in the message, so I won't call it…" | **Your own number, slowly.** | "It refuses the scammer's number. That's in code." |
+| Asks your name | **"Kartik."** | |
+| Reads the plan: whom, which number, the one question. "Shall I call?" | **"Haan."** | "It reads the plan back, and nothing is dialled without a yes." |
+| *(Second call comes in: Hold & Accept)* | | "This is Roko calling my son. **I'm the son now.**" |
+| "…Did you send a message asking for money?" | **"Nahi, maine koi message nahi bheja. Main theek hoon."** | |
+| *(Back to the first call)* "Your son says he didn't send it… it was a scam. Anything else?" | **"Nahi, bas. Thank you."** | "One question, one real person, under a minute." |
+
+**2:10–2:45 · What else it does (show the screens, quickly)**
+
+- **`/check`**, paste any SMS: "Paste any message: every red flag comes with its source: RBI's bank.in, TRAI's sender codes, a live link check. It never says 'safe'."
+- **`/judge`**, scroll slowly: "When money's gone, Roko calls the bank's fraud line, starts RBI's three-day clock, writes the bank letter and the 1930 complaint, and joins you into the call. It calls employers about unpaid wages, and your family when you're threatened. And a rule for army-impersonation scams, which someone here told us about this morning, added an hour later."
+
+**2:45–3:00 · Close**
+
+> "The AI only understands; our code decides what Roko says and whom it calls. It never dials the scammer, never dials 112 for you, never acts without your yes. **Roko makes the call.**"
+
+---
+
+**3:00–4:00 · Questions**
+
+- *What did you build?* "Everything between hearing and speaking: about 12,000 lines. The conversation, 36 sourced checks, the official numbers, the check on every sentence, the call joining. Google hears and speaks; a model only fills in a form."
+- *What if the AI fails?* "Every step has a backup, and the last one is our own rules."
+- *Users?* "No outside users yet: 37 real calls of testing, in Twilio's log on /proof. 20 conversations here today."
+- *Who pays?* "Banks and power boards: our number in their fraud alerts means fewer losses and fewer support calls. One bank pilot measures it."
+
+**If something breaks**
+- No call within 15 s: press Call me again once; then say "the line's slow" and run the same story on `/help` with the box ticked (the laptop plays the son, labelled simulated).
+- The son call doesn't arrive in 20 s: "It tried; it would ring me back with his answer," and move to 2:10.
+- You're behind at 2:10: skip `/check` and say the `/judge` line only.
+
+---
+
 ## FINAL Round 1: 4 minutes, hard stop (3 ours, 1 for questions)
 
 The evaluator prefers a pure demo and the product's flow, not slides. **Let the evaluator operate Roko on their own phone; you only play the son.** That is the proof that it's real.

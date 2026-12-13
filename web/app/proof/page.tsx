@@ -88,7 +88,7 @@ export default function ProofPage() {
         <ul className="plain">
           <li><b>502</b> automated tests (Twilio and models faked)</li>
           <li><b>23 of 23</b> off-script conversations end without a dead end</li>
-          <li><b>35 of 35</b> known scams caught and <b>0 of 31</b> genuine messages called a scam, including near misses</li>
+          <li><b>39 of 39</b> known scams caught and <b>0 of 33</b> genuine messages called a scam, including near misses</li>
           <li>Held-out set, scored before the rules saw it: <b>22 of 24</b> scams caught, <b>2 of 16</b> genuine wrongly flagged (both since fixed)</li>
         </ul>
         <p className="muted small">These calls were by the team, family and friends testing Roko; no outside users yet.</p>

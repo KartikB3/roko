@@ -36,7 +36,7 @@ Your phone rings. You are the son: "Nahi, maine koi message nahi bheja."
 > "The mentor hears: it was a scam. One question, one real person, under a minute."
 
 **2:00. How it holds up (20 s)**
-> "AI only understands. Code decides: it never dials 112 or 1930, never dials the message's number, an OTP never reaches a model, and every sentence Roko says is checked before it's spoken. 502 tests; 35 of 35 scams caught, no genuine message flagged."
+> "AI only understands. Code decides: it never dials 112 or 1930, never dials the message's number, an OTP never reaches a model, and every sentence Roko says is checked before it's spoken. 508 tests; 39 of 39 scams caught, no genuine message flagged."
 
 **2:20. Ask (10 s)**
 > "Money gone, wages owed, threats: the same agent calls the bank or the employer and pulls you in only when needed. Ask me anything."
@@ -44,7 +44,7 @@ Your phone rings. You are the son: "Nahi, maine koi message nahi bheja."
 **2:30–4:00. Q&A.** Answers are in `docs/QA.md`. The likely three:
 - *"Is that a real call?"* "Yes, real phones through Twilio. Your phone, my phone. Today a team member plays the office, because it's Sunday and we won't file false reports with a real bank."
 - *"Why not just ChatGPT?"* "A chatbot talks. Roko dials, works the phone menu and joins you in, and a scam message can't argue with code."
-- *"Army scams?"* "People here told us that today. Our checker gives it amber now; a rule is next."
+- *"Army scams?"* "People here told us that today. We added a rule for it right after: try it."
 
 If the missed call doesn't ring back within 15 s: "International calls can be blocked; let me use Call me," and start it from `/help` with the mentor's number.
 
@@ -81,7 +81,7 @@ The judge dials +1 949 368 0637. Roko rings back and asks, "Did you give a misse
 > "That's the moment: Roko got the bank on the line and handed you the call. No hold music, no menu, no English website."
 
 **4:10. Why it's safe (45 s), slide 10**
-> "The AI understands; our code decides. It never dials 112 or 1930. It never dials the number in a scam. Nothing is dialled without your yes to a plan that names the number and the sentence. An OTP never reaches a model. Every sentence is checked before it's spoken. 502 tests, 35 of 35 scams caught, zero genuine messages flagged, and 22 of 24 on a held-out set it had never seen."
+> "The AI understands; our code decides. It never dials 112 or 1930. It never dials the number in a scam. Nothing is dialled without your yes to a plan that names the number and the sentence. An OTP never reaches a model. Every sentence is checked before it's spoken. 508 tests, 39 of 39 scams caught, zero genuine messages flagged, and 22 of 24 on a held-out set it had never seen."
 
 **4:55. Business and next (45 s), slides 7 and 13**
 > "Free for people. Paid for by banks, power boards and cyber cells, who get an office side that answers Roko in seconds and complaints that arrive pre-filled. A call costs ₹2–6 in production. Next: an Indian number, a pilot with one bank or power board, and, from today's conversations, Roko staying with a complaint until the refund or the FIR, because that's exactly where people give up."

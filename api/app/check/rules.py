@@ -479,6 +479,17 @@ def run(f: Found) -> list[Check]:
         out.append(Check("unfreeze_deposit", "What it asks", "fail",
                          "It asks you to pay or deposit money to unfreeze an account. RBI and banks never ask for a deposit to unfreeze anything: "
                          "a frozen account is sorted out at your branch, for free.", weight=2))
+    # Army impersonation (13 Dec, from people at the venue): "I'm from the Indian Army, deployed, send money", and the
+    # marketplace version "army officer, posted far away, pay to receive / CSD canteen / transfer charges".
+    if re.search(r"\b(army|indian army|military|jawan|fauji|faujee|crpf|bsf|cisf|itbp|defen[cs]e personnel|army officer|colonel|major sahab)\b|"
+                 r"सेना|आर्मी|फौजी|फ़ौजी|जवान|ಸೇನೆ|ಯೋಧ|సైన్యం|ఆర్మీ|ராணுவ|সেনা", s) and \
+            re.search(r"posted|posting|deployed|deploy|transfer|border|camp|canteen|\bcsd\b|duty|tainat|तैनात|पोस्टिंग|ड्यूटी|बॉर्डर|कैंप|"
+                      r"advance|scan|qr|to receive|receive (the )?payment|urgent|emergency|jaldi|जल्दी", s) and \
+            re.search(money_ask + r"|pay|payment|qr|scan|advance", s):
+        out.append(Check("army_impersonation", "Who it claims to be", "fail",
+                         "Someone says they're in the Army or another armed force, posted far away, and asks for money, an advance or a QR "
+                         "payment. This is a common scam: a real soldier doesn't need you to pay to receive money. Call the person on a number "
+                         "you already know, or meet them.", weight=2))
     if re.search(r"task|like (and|&) subscribe|youtube like|rating task|part.?time job|work from home.{0,30}(earn|₹|rs)|daily income", s) and re.search(
             r"earn|kamao|कमाओ|₹|rs\.?|income|commission", s):
         out.append(Check("task_job", "What it offers", "fail", "Paid 'tasks' like liking videos are a known trap: small payouts first, then you're asked to invest and the money is gone.", weight=2))

@@ -63,7 +63,7 @@ export default function JudgePage() {
       </section>
 
       <p className="judge-proof">
-        Evidence: 502 automated tests; two held-out message sets scored before they were seen (latest: 22 of 24 scams caught, 2 of 16 genuine
+        Evidence: 508 automated tests; two held-out message sets scored before they were seen (latest: 22 of 24 scams caught, 2 of 16 genuine
         wrongly flagged, both since fixed) in <a href="https://github.com/KartikB3/roko/blob/main/docs/HELDOUT.md">HELDOUT.md</a>;
         live counts and failures on <Link href="/proof">/proof</Link>; every number Roko dials, with its source, on <Link href="/directory">/directory</Link>.
       </p>
